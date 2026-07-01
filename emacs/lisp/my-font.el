@@ -16,14 +16,14 @@
       :variable-pitch-height 1.05
       :line-spacing 0.15)
      (t
-      :default-family "Sarasa Fixed J"
-      :default-weight regular
-      :fixed-pitch-family "Sarasa Fixed J"
+      :default-family "更紗等幅ゴシック J"
+      :default-weight light
+      :fixed-pitch-family "更紗等幅ゴシック J"
       :fixed-pitch-height 1.0
 ;;      :variable-pitch-family "Sarasa UI J"
-      :variable-pitch-family "Sarasa Fixed J"
+      :variable-pitch-family "更紗等幅ゴシック J"
       :variable-pitch-height 1.0
-      :bold-weight semibold
+      :bold-weight regular
       :italic-slant italic)))
   :config
   (fontaine-set-preset 'regular))
