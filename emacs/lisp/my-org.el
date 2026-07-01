@@ -29,6 +29,7 @@
   (dolist (dir (list my/org-directory
                      (my/org-file "Daily/")
                      my/org-notes-directory
+                     (my/org-file "Notes/Inbox/")
                      my/org-paper-notes-directory
                      (file-name-directory my/org-bibliography-file)))
     (make-directory dir t)))
@@ -87,25 +88,35 @@
       (goto-char day-position)
       (org-narrow-to-subtree))))
 
-(defun my/org-open-weekly-review ()
-  "Open the weekly task review agenda."
-  (interactive)
-  (org-agenda nil "w"))
+(defun my/org-notes-buffer-p ()
+  "Return non-nil when the current buffer visits a note under `my/org-notes-directory'."
+  (and buffer-file-name
+       (file-in-directory-p (expand-file-name buffer-file-name)
+                            (file-truename my/org-notes-directory))))
 
-(defun my/org-open-goals ()
-  "Open the long and mid term goals Org file."
-  (interactive)
-  (my/org-ensure-directories)
-  (let* ((file (my/org-file "goals.org"))
-         (new-file (not (file-exists-p file))))
-    (find-file file)
-    (when new-file
-      (insert "#+title: Goals\n\n"
-              "* Long Term\n"
-              "** TODO \n\n"
-              "* Mid Term\n"
-              "** TODO \n\n"
-              "* Areas\n"))))
+(defun my/org-notes-ensure-metadata ()
+  "Ensure manually created notes have an Org-roam ID and title."
+  (when (my/org-notes-buffer-p)
+    (require 'org-id)
+    (save-excursion
+      (save-restriction
+        (widen)
+        (let ((case-fold-search t))
+          (unless (save-excursion
+                    (goto-char (point-min))
+                    (re-search-forward "^:ID:" nil t))
+            (goto-char (point-min))
+            (insert ":PROPERTIES:\n"
+                    ":ID:       " (org-id-new) "\n"
+                    ":END:\n\n"))
+          (unless (save-excursion
+                    (goto-char (point-min))
+                    (re-search-forward "^#\\+title:" nil t))
+            (goto-char (point-min))
+            (when (and (looking-at-p ":PROPERTIES:")
+                       (re-search-forward "^:END:[ \t]*$" nil t))
+              (forward-line 1))
+            (insert "#+title: " (file-name-base buffer-file-name) "\n\n")))))))
 
 (defun my/org-mode-setup ()
   "Set buffer-local Org editing preferences."
@@ -113,19 +124,18 @@
   (org-indent-mode 1)
   (setq-local truncate-lines nil)
   (setq-local line-spacing 0.2)
-  (setq-local word-wrap-by-category t))
+  (setq-local word-wrap-by-category t)
+  (add-hook 'before-save-hook #'my/org-notes-ensure-metadata nil t))
 
 ;;; Org
 
 (use-package org
   :demand t
   :bind
-  (("C-c b" . org-cite-insert)
-   ("C-c o a" . org-agenda)
-   ("C-c o c" . org-capture)
-   ("C-c o g" . my/org-open-goals)
-   ("C-c o t" . my/org-open-today)
-   ("C-c o w" . my/org-open-weekly-review))
+  (("C-c a" . org-agenda)
+   ("C-c b" . org-cite-insert)
+   ("C-c c" . org-capture)
+   ("C-c l" . org-store-link))
   :hook (org-mode . my/org-mode-setup)
   :custom
   (org-directory my/org-directory)
@@ -232,8 +242,7 @@
   :after org
   :demand t
   :bind
-  (("C-c o b" . citar-open)
-   ("C-c o B" . citar-open-notes)
+  (("C-c n p" . citar-open-notes)
    :map minibuffer-local-map
    ("M-b" . citar-insert-preset))
   :custom
@@ -248,25 +257,18 @@
   :after org
   :demand t
   :bind
-  (("C-c o n" . org-roam-node-find)
-   ("C-c o i" . org-roam-node-insert)
-   ("C-c o r" . org-roam-buffer-toggle))
+  (("C-c n f" . org-roam-node-find)
+   ("C-c n i" . org-roam-node-insert))
   :custom
   (org-roam-directory (file-truename my/org-notes-directory))
   (org-roam-completion-everywhere t)
   (org-roam-capture-templates
    `(("d" "default" plain "%?"
-      :target (file+head "%<%Y%m%d%H%M%S>-${slug}.org"
+      :target (file+head "Inbox/%<%Y%m%d%H%M%S>-${slug}.org"
                          "#+title: ${title}\n")
       :unnarrowed t)
      ("p" "paper" plain
-      ,(concat ":PROPERTIES:\n"
-               ":ID: %(org-id-new)\n"
-               ":CITEKEY: ${citar-citekey}\n"
-               ":STATUS: pass1\n"
-               ":RELEVANCE:\n"
-               ":END:\n\n"
-               "* Pass 1: Screening\n"
+      ,(concat "* Pass 1: Screening\n"
                "** Category: \n"
                "** Context: \n"
                "** Correctness: \n"
