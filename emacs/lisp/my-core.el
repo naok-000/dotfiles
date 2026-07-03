@@ -26,16 +26,6 @@
 
 (package-initialize)
 
-(setq package-selected-packages
-      '(adaptive-wrap agent-shell citar citar-org-roam consult consult-ghq dashboard ddskk
-                      exec-path-from-shell fontaine markdown-mode mixed-pitch
-                      magit marginalia nerd-icons nerd-icons-dired no-littering
-                      orderless org-appear org-fragtog org-roam spacious-padding vertico vterm
-                      which-key))
-
-(unless noninteractive
-  (package-install-selected-packages t))
-
 (use-package no-littering
   :ensure t
   :init
@@ -47,6 +37,7 @@
          (my/xdg-emacs-directory "XDG_STATE_HOME" "~/.local/state" "var/"))))
 
 (setq custom-file (expand-file-name "custom.el" no-littering-etc-directory))
+(load custom-file 'noerror)
 
 (setopt initial-major-mode 'fundamental-mode)
 (setopt display-time-default-load-average nil)

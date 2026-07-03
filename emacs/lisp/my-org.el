@@ -1,8 +1,6 @@
-;;; my-org.el --- Org mode settings -*- lexical-binding: t -*-
+;;; my-org.el --- Org editing and task workflow -*- lexical-binding: t -*-
 
 (require 'no-littering)
-
-;;; Personal workflow
 
 (defconst my/org-directory
   (expand-file-name "workspace/ghq/github.com/naok-000/life/org/" (getenv "HOME"))
@@ -25,7 +23,7 @@
   "BibTeX bibliography exported from Zotero Better BibTeX.")
 
 (defun my/org-ensure-directories ()
-  "Create the personal Org directory layout when missing."
+  "Create the personal Org directory layout when needed."
   (dolist (dir (list my/org-directory
                      (my/org-file "Daily/")
                      my/org-notes-directory
@@ -88,52 +86,18 @@
       (goto-char day-position)
       (org-narrow-to-subtree))))
 
-(defun my/org-notes-buffer-p ()
-  "Return non-nil when the current buffer visits a note under `my/org-notes-directory'."
-  (and buffer-file-name
-       (file-in-directory-p (expand-file-name buffer-file-name)
-                            (file-truename my/org-notes-directory))))
-
-(defun my/org-notes-ensure-metadata ()
-  "Ensure manually created notes have an Org-roam ID and title."
-  (when (my/org-notes-buffer-p)
-    (require 'org-id)
-    (save-excursion
-      (save-restriction
-        (widen)
-        (let ((case-fold-search t))
-          (unless (save-excursion
-                    (goto-char (point-min))
-                    (re-search-forward "^:ID:" nil t))
-            (goto-char (point-min))
-            (insert ":PROPERTIES:\n"
-                    ":ID:       " (org-id-new) "\n"
-                    ":END:\n\n"))
-          (unless (save-excursion
-                    (goto-char (point-min))
-                    (re-search-forward "^#\\+title:" nil t))
-            (goto-char (point-min))
-            (when (and (looking-at-p ":PROPERTIES:")
-                       (re-search-forward "^:END:[ \t]*$" nil t))
-              (forward-line 1))
-            (insert "#+title: " (file-name-base buffer-file-name) "\n\n")))))))
-
 (defun my/org-mode-setup ()
   "Set buffer-local Org editing preferences."
   (visual-line-mode 1)
   (org-indent-mode 1)
   (setq-local truncate-lines nil)
   (setq-local line-spacing 0.2)
-  (setq-local word-wrap-by-category t)
-  (add-hook 'before-save-hook #'my/org-notes-ensure-metadata nil t))
-
-;;; Org
+  (setq-local word-wrap-by-category t))
 
 (use-package org
-  :demand t
+  :ensure nil
   :bind
   (("C-c a" . org-agenda)
-   ("C-c b" . org-cite-insert)
    ("C-c c" . org-capture)
    ("C-c l" . org-store-link))
   :hook (org-mode . my/org-mode-setup)
@@ -217,7 +181,7 @@
            (file ,(my/org-file "projects.org"))
            "* PROJECT %?\n:PROPERTIES:\n:CREATED: %U\n:AREA: \n:END:\n\n** NEXT \n:PROPERTIES:\n:EFFORT: 0:30\n:END:\n")))
   (setq org-agenda-custom-commands
-        '(("d" "Daily dashboard"
+        '(("d" "Daily agenda"
            ((agenda "" ((org-agenda-span 1)
                         (org-agenda-start-day nil)))
             (todo "NEXT")
@@ -232,84 +196,7 @@
   (setq org-refile-targets
         `((,(my/org-file "tasks.org") :maxlevel . 3)
           (,(my/org-file "projects.org") :maxlevel . 3)
-          (,(my/org-file "goals.org") :maxlevel . 3)))
-  (my/org-ensure-directories))
-
-;;; Notes and citations
-
-(use-package citar
-  :ensure t
-  :after org
-  :demand t
-  :bind
-  (("C-c n p" . citar-open-notes)
-   :map minibuffer-local-map
-   ("M-b" . citar-insert-preset))
-  :custom
-  (citar-bibliography (list my/org-bibliography-file))
-  (citar-file-open-functions '(("html" . citar-file-open-external)
-                               (t . find-file)))
-  :config
-  (require 'oc-citar nil t))
-
-(use-package org-roam
-  :ensure t
-  :after org
-  :demand t
-  :bind
-  (("C-c n f" . org-roam-node-find)
-   ("C-c n i" . org-roam-node-insert))
-  :custom
-  (org-roam-directory (file-truename my/org-notes-directory))
-  (org-roam-completion-everywhere t)
-  (org-roam-capture-templates
-   `(("d" "default" plain "%?"
-      :target (file+head "Inbox/%<%Y%m%d%H%M%S>-${slug}.org"
-                         "#+title: ${title}\n")
-      :unnarrowed t)
-     ("p" "paper" plain
-      ,(concat "* Pass 1: Screening\n"
-               "** Category: \n"
-               "** Context: \n"
-               "** Correctness: \n"
-               "** Contributions: \n"
-               "** Clarity: \n"
-               "** Decision: read / skip / later\n"
-               "** Why: \n\n"
-               "* Pass 2: Understanding\n"
-               "** One-sentence summary: \n"
-               "** Problem: \n"
-               "** Method: \n"
-               "** Evidence: \n"
-               "** Limitations: \n"
-               "** Questions: \n"
-               "** Important figures/tables: \n"
-               "** References to follow: \n\n"
-               "* Pass 3: Deep Reading\n"
-               "** Reconstructed argument: \n"
-               "** Assumptions: \n"
-               "** Hidden assumptions: \n"
-               "** Weaknesses: \n"
-               "** Missing references: \n"
-               "** Ideas for my work: \n")
-      :target (file+head "Paper/${citar-citekey}.org"
-                         "#+title: ${note-title}\n#+filetags: :paper:\n")
-      :unnarrowed t)))
-  :config
-  (org-roam-db-autosync-mode 1))
-
-(use-package citar-org-roam
-  :ensure t
-  :after (citar org-roam)
-  :demand t
-  :custom
-  (citar-org-roam-subdir "Paper")
-  (citar-org-roam-capture-template-key "p")
-  (citar-org-roam-note-title-template "${author editor} - ${title}")
-  :config
-  (citar-org-roam-mode 1))
-
-;;; Visual helpers
+          (,(my/org-file "goals.org") :maxlevel . 3))))
 
 (use-package org-appear
   :ensure t
@@ -325,10 +212,7 @@
 
 (use-package mixed-pitch
   :ensure t
-  :hook
-  (org-mode . mixed-pitch-mode))
-
-;;; LaTeX export
+  :hook (org-mode . mixed-pitch-mode))
 
 (use-package ox-latex
   :ensure nil
@@ -361,7 +245,6 @@
      ("\\section{%s}" . "\\section*{%s}")
      ("\\subsection{%s}" . "\\subsection*{%s}")
      ("\\subsubsection{%s}" . "\\subsubsection*{%s}")))
-
   (add-to-list
    'org-latex-classes
    '("jlreq"
