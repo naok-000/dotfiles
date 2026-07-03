@@ -141,6 +141,7 @@
           })
           ./nix/modules/dev/fonts.nix
           ./nix/modules/dev/homebrew.nix
+          ./nix/modules/dev/case-sensitive-src.nix
           ./nix/modules/dev/colima.nix
           ./nix/modules/dev/mlx-lm-server.nix
           home-manager.darwinModules.home-manager
