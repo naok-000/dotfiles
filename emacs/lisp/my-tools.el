@@ -24,11 +24,20 @@
   :ensure t
   :bind (("C-x g" . magit-status)))
 
+(use-package dired
+  :ensure nil
+  :hook ((dired-mode . dired-hide-details-mode)
+         (dired-mode . hl-line-mode))
+  :custom
+  (dired-recursive-copies 'always)
+  (dired-recursive-deletes 'always)
+  (delete-by-moving-to-trash t)
+  (dired-dwim-target t))
+
 (use-package nerd-icons-dired
   :ensure t
-  :after dired
-  :config
-  (add-hook 'dired-mode-hook #'nerd-icons-dired-mode))
+  :after (dired nerd-icons)
+  :hook (dired-mode . nerd-icons-dired-mode))
 
 (defun my/vterm-project ()
   "Open vterm in the current project root."
@@ -50,19 +59,6 @@
     (dired repo)))
 
 (global-set-key (kbd "C-c g") #'my/ghq-dired)
-
-(defun my/find-recent-file ()
-  "Open a file from `recentf-list'."
-  (interactive)
-  (recentf-mode 1)
-  (if recentf-list
-      (find-file (completing-read "Recent file: " recentf-list nil t))
-    (call-interactively #'find-file)))
-
-(defun my/open-init-file ()
-  "Open this Emacs init file."
-  (interactive)
-  (find-file user-init-file))
 
 (use-package project
   :ensure nil

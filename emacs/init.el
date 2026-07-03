@@ -11,19 +11,19 @@
 (require 'my-theme)
 (require 'my-ui)
 (require 'my-font)
-(require 'my-input)
+(require 'my-japanese)
 (require 'my-tools)
-(require 'my-dashboard)
 (require 'my-org)
+(require 'my-org-research)
 
 (unless noninteractive
   (require 'server)
   (unless (server-running-p)
     (server-start)))
 
-(setq gc-cons-threshold (or bedrock--initial-gc-threshold 800000))
-
-;; Keep Customize writes out of the Nix-managed init file.
-(load custom-file 'noerror)
+(setq gc-cons-threshold
+      (if (boundp 'bedrock--initial-gc-threshold)
+          bedrock--initial-gc-threshold
+        800000))
 
 ;;; init.el ends here

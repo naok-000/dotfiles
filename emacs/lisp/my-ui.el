@@ -59,31 +59,6 @@
                       :box nil
                       :weight 'regular))
 
-(use-package spacious-padding
-  :ensure t
-  :custom
-  (spacious-padding-widths
-   '(:internal-border-width 20
-     :header-line-width 4
-     :mode-line-width 6
-     :tab-width 4
-     :right-divider-width 20
-     :scroll-bar-width 0
-     :fringe-width 8))
-  (spacious-padding-subtle-frame-lines
-   '(:mode-line-active shadow
-     :mode-line-inactive shadow))
-  :config
-  (spacious-padding-mode 1)
-  (set-face-attribute 'mode-line nil
-                      :box nil
-                      :height 0.95
-                      :weight 'regular)
-  (set-face-attribute 'mode-line-inactive nil
-                      :box nil
-                      :height 0.95
-                      :weight 'regular))
-
 (provide 'my-ui)
 
 ;;; my-ui.el ends here

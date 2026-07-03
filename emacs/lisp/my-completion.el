@@ -37,6 +37,16 @@
   :init
   (marginalia-mode))
 
+(use-package nerd-icons
+  :ensure t)
+
+(use-package nerd-icons-completion
+  :ensure t
+  :after (marginalia nerd-icons)
+  :config
+  (nerd-icons-completion-mode 1)
+  (add-hook 'marginalia-mode-hook #'nerd-icons-completion-marginalia-setup))
+
 (provide 'my-completion)
 
 ;;; my-completion.el ends here
