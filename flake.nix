@@ -47,11 +47,6 @@
       ${ubuntuProfileName} = "${ubuntuHomeDirectory}/.ssh/id_ed25519-github_sign_ubuntu";
     };
 
-    mkGithubSigningKey = profileName:
-      if builtins.hasAttr profileName githubSigningKeys
-      then githubSigningKeys.${profileName}
-      else throw "github signing key is not defined for profile '${profileName}'";
-
     mkDotfilesMutableRoot = homeDirectory: "${homeDirectory}/workspace/ghq/github.com/naok-000/dotfiles";
 
     mkPkgs = system:
@@ -178,7 +173,7 @@
       username = darwinUsername;
       homeDirectory = darwinHomeDirectory;
       profileName = darwinProfileName;
-      githubSigningKey = mkGithubSigningKey darwinProfileName;
+      githubSigningKey = githubSigningKeys.${darwinProfileName};
       dotfilesMutableRoot = mkDotfilesMutableRoot darwinHomeDirectory;
     };
 
@@ -188,7 +183,7 @@
         username = ubuntuUsername;
         homeDirectory = ubuntuHomeDirectory;
         profileName = ubuntuProfileName;
-        githubSigningKey = mkGithubSigningKey ubuntuProfileName;
+        githubSigningKey = githubSigningKeys.${ubuntuProfileName};
         dotfilesMutableRoot = mkDotfilesMutableRoot ubuntuHomeDirectory;
       };
     };

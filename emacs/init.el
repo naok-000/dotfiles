@@ -8,6 +8,7 @@
 
 (require 'my-core)
 (require 'my-completion)
+(require 'my-dev)
 (require 'my-theme)
 (require 'my-ui)
 (require 'my-font)
@@ -22,8 +23,8 @@
     (server-start)))
 
 (setq gc-cons-threshold
-      (if (boundp 'bedrock--initial-gc-threshold)
-          bedrock--initial-gc-threshold
+      (if (boundp 'my/initial-gc-threshold)
+          my/initial-gc-threshold
         800000))
 
 ;;; init.el ends here

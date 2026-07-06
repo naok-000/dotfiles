@@ -60,8 +60,22 @@
     python3
     python314Packages.pylatexenc
     rustc
-    taplo
     uv
+  ];
+
+  languageToolPackages = with pkgs; [
+    lua-language-server
+    markdown-formatter-ja
+    nil
+    prettier
+    prettierd
+    pyright
+    ruff
+    rust-analyzer
+    stylua
+    taplo
+    texlab
+    vscode-langservers-extracted
   ];
 
   latexPackages = with pkgs; [
@@ -86,9 +100,10 @@
     codex-acp
     hugo
     imagemagick
+    llm-agents.claude-code
     llm-agents.codex
-    poppler-utils
     pandoc
+    poppler-utils
     wezterm
   ];
 
@@ -98,6 +113,7 @@
     gitPackages
     buildPackages
     languagePackages
+    languageToolPackages
     latexPackages
     cloudPackages
     embeddedPackages
