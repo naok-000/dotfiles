@@ -31,18 +31,6 @@
     name = "nix-treesitter-bundle";
     paths = [tsSelected] ++ tsSelected.dependencies;
   };
-  nvimPackages = with pkgs; [
-    # clang-tools
-    lua-language-server
-    markdown-formatter-ja
-    prettier
-    vscode-langservers-extracted
-    prettierd
-    pyright
-    ruff
-    stylua
-    texlab
-  ];
 in {
   programs.neovim = {
     enable = true;
@@ -52,7 +40,6 @@ in {
     withPython3 = true;
   };
 
-  home.packages = nvimPackages;
   home.sessionVariables.NVIM_LAZY_LOCKFILE = "${dotfilesMutableRoot}/nvim/lazy-lock.json";
   xdg.configFile."nvim".source = dotfilesRoot + /nvim;
   home.file.".local/share/nvim/nix-treesitter".source = tsBundle;

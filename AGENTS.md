@@ -42,3 +42,16 @@ $ git add . && sudo darwin-rebuild -- switch --flake .#kobayashinaoto
 - Prefer built-in features, standard library functions, and package-provided APIs over custom helper functions.
 - Before adding a new helper, check whether Nix, Home Manager, Emacs, NeoVim, or the relevant package already provides the behavior.
 - Add local abstractions only when they clearly reduce repeated complexity and remain simpler than using the existing tool directly.
+
+## Verification
+
+Before reporting a change as done, run the checks that apply:
+
+- Nix: `nix fmt`, then `nix flake check`. For system-level changes,
+  `darwin-rebuild build --flake .#kobayashinaotaro` (build only — never switch).
+- Emacs: `emacs --batch -l emacs/init.el` catches load errors. It cannot
+  verify fonts, faces, or GUI behavior.
+- Neovim: `nvim --headless "+qa"` catches config errors.
+
+Fonts, SKK, and appearance can only be verified in the GUI. For those, report
+the change as unverified and give the user exact steps to check.

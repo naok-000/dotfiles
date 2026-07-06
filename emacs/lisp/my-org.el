@@ -92,7 +92,20 @@
   (org-indent-mode 1)
   (setq-local truncate-lines nil)
   (setq-local line-spacing 0.2)
-  (setq-local word-wrap-by-category t))
+  (setq-local word-wrap-by-category t)
+  (face-remap-add-relative 'default :weight 'regular)
+  (face-remap-add-relative 'bold :weight 'semibold))
+
+(use-package olivetti
+  :ensure t
+  :hook
+  (org-mode . olivetti-mode)
+  :custom
+  (olivetti-body-width 0.72)
+  :config
+  (set-face-attribute 'olivetti-fringe nil
+                      :background (face-background 'default nil t)
+                      :foreground (face-background 'default nil t)))
 
 (use-package org
   :ensure nil
