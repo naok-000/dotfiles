@@ -75,10 +75,12 @@
   (require 'org-roam)
   (call-interactively #'org-roam-node-insert))
 
+;; Prefer binding package commands directly; keep my/ helpers for local workflow policy.
 (keymap-set global-map "C-c b" #'my/org-cite-insert)
 (keymap-set global-map "C-c n p" #'my/citar-open-notes)
 (keymap-set global-map "C-c n f" #'my/org-roam-node-find)
 (keymap-set global-map "C-c n i" #'my/org-roam-node-insert)
+(keymap-set global-map "C-c n u" #'org-roam-ui-mode)
 
 (use-package citar
   :ensure t
@@ -134,6 +136,15 @@
       :unnarrowed t)))
   :config
   (org-roam-db-autosync-mode 1))
+
+(use-package org-roam-ui
+  :ensure t
+  :commands (org-roam-ui-mode)
+  :custom
+  (org-roam-ui-sync-theme t)
+  (org-roam-ui-follow t)
+  (org-roam-ui-update-on-save t)
+  (org-roam-ui-open-on-start t))
 
 (use-package citar-org-roam
   :ensure t

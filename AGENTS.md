@@ -42,6 +42,7 @@ $ git add . && sudo darwin-rebuild -- switch --flake .#kobayashinaoto
 - Prefer built-in features, standard library functions, and package-provided APIs over custom helper functions.
 - Before adding a new helper, check whether Nix, Home Manager, Emacs, NeoVim, or the relevant package already provides the behavior.
 - Add local abstractions only when they clearly reduce repeated complexity and remain simpler than using the existing tool directly.
+- Avoid thin `my/` wrappers around package commands. Use local helpers only when they encode real repository-specific policy or workflow.
 
 ## Verification
 
@@ -52,6 +53,10 @@ Before reporting a change as done, run the checks that apply:
 - Emacs: `emacs --batch -l emacs/init.el` catches load errors. It cannot
   verify fonts, faces, or GUI behavior.
 - Neovim: `nvim --headless "+qa"` catches config errors.
+- After non-trivial implementation changes, run an independent review step
+  when available, such as `codex review` or a review subagent.
+  Prefer a reviewer that has not seen the implementation context. Report
+  what was reviewed and whether any findings remain.
 
 Fonts, SKK, and appearance can only be verified in the GUI. For those, report
 the change as unverified and give the user exact steps to check.
