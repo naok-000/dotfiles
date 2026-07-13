@@ -25,66 +25,11 @@
 (defun my/org-ensure-directories ()
   "Create the personal Org directory layout when needed."
   (dolist (dir (list my/org-directory
-                     (my/org-file "Daily/")
                      my/org-notes-directory
                      (my/org-file "Notes/Inbox/")
                      my/org-paper-notes-directory
                      (file-name-directory my/org-bibliography-file)))
     (make-directory dir t)))
-
-(defun my/org-daily-file ()
-  "Return the yearly daily Org file."
-  (my/org-file (format-time-string "Daily/%Y.org")))
-
-(defun my/org-insert-daily-template ()
-  "Insert the daily execution template under the current datetree day."
-  (org-back-to-heading t)
-  (let* ((heading (concat (make-string (1+ (org-current-level)) ?*) " "))
-         (end (save-excursion (org-end-of-subtree t t))))
-    (unless (save-excursion
-              (re-search-forward "^\\*+ 固定予定$" end t))
-      (org-end-of-subtree t t)
-      (unless (bolp)
-        (insert "\n"))
-      (insert "\n" heading "固定予定\n"
-              "- Googleカレンダーを確認する\n\n"
-              heading "可処分時間\n"
-              "- 自由時間: \n"
-              "- 今日入れる量: \n"
-              "- バッファ: \n\n"
-              heading "今日の時間割\n"
-              "| 時間 | 内容 | 見積 | 実績 | 結果 |\n"
-              "|---+---+---+---+---|\n"
-              "|  |  |  |  |  |\n\n"
-              heading "実行ログ\n"
-              "- \n\n"
-              heading "ズレ\n"
-              "- \n\n"
-              heading "原因\n"
-              "- \n\n"
-              heading "明日の修正\n"
-              "- \n")
-      t)))
-
-(defun my/org-open-today ()
-  "Open today's daily execution note in the yearly datetree."
-  (interactive)
-  (require 'org-datetree)
-  (my/org-ensure-directories)
-  (let* ((file (my/org-daily-file))
-         (new-file (not (file-exists-p file))))
-    (find-file file)
-    (when new-file
-      (insert "#+title: " (format-time-string "Daily %Y") "\n\n"))
-    (widen)
-    (goto-char (point-min))
-    (org-datetree-find-date-create (calendar-current-date))
-    (org-back-to-heading t)
-    (let ((day-position (point)))
-      (when (or (my/org-insert-daily-template) new-file)
-        (save-buffer))
-      (goto-char day-position)
-      (org-narrow-to-subtree))))
 
 (defun my/org-mode-setup ()
   "Set buffer-local Org editing preferences."

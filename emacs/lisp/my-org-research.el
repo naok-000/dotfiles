@@ -80,6 +80,7 @@
 (keymap-set global-map "C-c n p" #'my/citar-open-notes)
 (keymap-set global-map "C-c n f" #'my/org-roam-node-find)
 (keymap-set global-map "C-c n i" #'my/org-roam-node-insert)
+(keymap-set global-map "C-c n j" #'org-roam-dailies-capture-today)
 (keymap-set global-map "C-c n u" #'org-roam-ui-mode)
 
 (use-package citar
@@ -101,6 +102,14 @@
   (org-roam-directory (file-name-as-directory
                        (expand-file-name my/org-notes-directory)))
   (org-roam-completion-everywhere t)
+  (org-roam-dailies-directory "Daily/")
+  (org-roam-dailies-capture-templates
+   '(("d" "daily" plain
+      "%?"
+      :target
+      (file+head "%<%Y-%m-%d>.org"
+                 "#+title: %<%Y-%m-%d>\n\n* 計画\n- 利用可能時間: \n- バッファ: \n\n* 時間割\n| 時間帯 | タスク | 見積 | 実績 | 結果 |\n|--------+--------+------+------+------|\n|        |        |      |      |      |\n\n* メモ\n\n* 振り返り\n- 計画との差: \n- 原因: \n- 次回の修正: \n")
+      :unnarrowed t)))
   (org-roam-capture-templates
    `(("d" "default" plain "%?"
       :target (file+head "Inbox/%<%Y%m%d%H%M%S>-${slug}.org"
@@ -155,6 +164,11 @@
   (citar-org-roam-note-title-template "${author editor} - ${title}")
   :config
   (citar-org-roam-mode 1))
+
+(use-package orgo
+  :vc (:url "https://github.com/naok-000/orgo" :rev :newest)
+  :custom
+  (orgo-directory my/org-notes-directory))
 
 (provide 'my-org-research)
 

@@ -96,7 +96,7 @@ on-mode-changed = []
     S = 'main' # Slides (Powerpoint)
     V = 'main' # VSCode
     W = 'main' # WezTerm
-    Z = ['EV2780', 'secondary'] # zotero
+    Z = ['EV2780', 'main'] # zotero
 
 # 'main' binding mode declaration
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
