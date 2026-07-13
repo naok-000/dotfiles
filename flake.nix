@@ -39,7 +39,9 @@
     dotfilesRoot = ./.;
     overlays = [
       neovim-nightly-overlay.overlays.default
-      llm-agents.overlays.default
+      (final: _: {
+        llm-agents = llm-agents.packages.${final.stdenv.hostPlatform.system} or {};
+      })
       (import ./nix/overlays/default.nix {inherit markdown-formatter-ja;})
     ];
     githubSigningKeys = {
