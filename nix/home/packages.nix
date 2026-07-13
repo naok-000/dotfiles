@@ -102,6 +102,7 @@
     imagemagick
     llm-agents.claude-code
     llm-agents.codex
+    orgo
     pandoc
     poppler-utils
     wezterm

@@ -18,6 +18,10 @@
     };
     llm-agents.url = "github:numtide/llm-agents.nix";
     markdown-formatter-ja.url = "github:naok-000/markdown-formatter-ja";
+    orgo = {
+      url = "github:naok-000/orgo";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = inputs @ {
@@ -28,6 +32,7 @@
     home-manager,
     llm-agents,
     markdown-formatter-ja,
+    orgo,
     ...
   }: let
     darwinUsername = "kobayashinaotaro";
@@ -43,6 +48,7 @@
         llm-agents = llm-agents.packages.${final.stdenv.hostPlatform.system} or {};
       })
       (import ./nix/overlays/default.nix {inherit markdown-formatter-ja;})
+      (final: _: {orgo = orgo.packages.${final.system}.default;})
     ];
     githubSigningKeys = {
       ${darwinProfileName} = "${darwinHomeDirectory}/.ssh/id_ed25519-github_sign";
