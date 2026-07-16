@@ -36,7 +36,7 @@
     ...
   }: let
     darwinUsername = "kobayashinaotaro";
-    ubuntuUsername = "kobayashinaotaro";
+    ubuntuUsername = "naotaro-kobayashi";
     darwinProfileName = darwinUsername;
     ubuntuProfileName = "ubuntu";
     darwinHomeDirectory = "/Users/${darwinUsername}";
