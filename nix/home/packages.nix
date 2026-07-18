@@ -97,7 +97,7 @@
 
   appPackages = with pkgs; [
     bibtex-tidy
-    codex-acp
+    llm-agents.codex-acp
     hugo
     imagemagick
     llm-agents.claude-code
