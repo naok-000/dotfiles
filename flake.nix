@@ -7,10 +7,15 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
     neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nixos-wsl = {
+      url = "github:nix-community/NixOS-WSL/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
     };
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -28,6 +33,8 @@
     self,
     nix-darwin,
     nixpkgs,
+    nixpkgs-stable,
+    nixos-wsl,
     neovim-nightly-overlay,
     home-manager,
     llm-agents,
@@ -36,12 +43,32 @@
     ...
   }: let
     darwinUsername = "kobayashinaotaro";
-    ubuntuUsername = "naotaro-kobayashi";
+    wslUsername = "naotaro-kobayashi";
     darwinProfileName = darwinUsername;
-    ubuntuProfileName = "ubuntu";
+    nixosWslProfileName = "nixos-wsl";
     darwinHomeDirectory = "/Users/${darwinUsername}";
-    ubuntuHomeDirectory = "/home/${ubuntuUsername}";
+    wslHomeDirectory = "/home/${wslUsername}";
     dotfilesRoot = ./.;
+    allFeatures = {
+      languages = true;
+      apps = true;
+      latex = true;
+      gui = true;
+      cloud = true;
+      containers = true;
+      virtualization = true;
+      embedded = true;
+    };
+    nixosWslFeatures = {
+      languages = true;
+      apps = true;
+      latex = false;
+      gui = false;
+      cloud = false;
+      containers = false;
+      virtualization = false;
+      embedded = false;
+    };
     overlays = [
       neovim-nightly-overlay.overlays.default
       (final: _: {
@@ -52,7 +79,7 @@
     ];
     githubSigningKeys = {
       ${darwinProfileName} = "${darwinHomeDirectory}/.ssh/id_ed25519-github_sign";
-      ${ubuntuProfileName} = "${ubuntuHomeDirectory}/.ssh/id_ed25519-github_sign_ubuntu";
+      ${nixosWslProfileName} = "${wslHomeDirectory}/.ssh/id_ed25519-github_sign_nixos";
     };
 
     mkDotfilesMutableRoot = homeDirectory: "${homeDirectory}/workspace/ghq/github.com/naok-000/dotfiles";
@@ -93,12 +120,13 @@
       profileName,
       githubSigningKey,
       dotfilesMutableRoot,
+      features,
     }: {
       home-manager.useGlobalPkgs = true;
       home-manager.useUserPackages = true;
       home-manager.backupFileExtension = "backup";
       home-manager.extraSpecialArgs = {
-        inherit dotfilesRoot dotfilesMutableRoot profileName githubSigningKey;
+        inherit dotfilesRoot dotfilesMutableRoot profileName githubSigningKey features;
       };
       home-manager.users.${username} =
         {
@@ -150,6 +178,7 @@
           home-manager.darwinModules.home-manager
           (mkHomeManagerModule {
             inherit username homeDirectory profileName githubSigningKey dotfilesMutableRoot;
+            features = allFeatures;
           })
         ];
       };
@@ -162,11 +191,12 @@
       profileName,
       githubSigningKey,
       dotfilesMutableRoot,
+      features,
     }:
       home-manager.lib.homeManagerConfiguration {
         pkgs = mkPkgs system;
         extraSpecialArgs = {
-          inherit dotfilesRoot dotfilesMutableRoot profileName githubSigningKey;
+          inherit dotfilesRoot dotfilesMutableRoot profileName githubSigningKey features;
         };
         modules = [
           ./nix/home/default.nix
@@ -185,15 +215,25 @@
       dotfilesMutableRoot = mkDotfilesMutableRoot darwinHomeDirectory;
     };
 
-    homeConfigurations = {
-      ubuntu = mkHome {
-        system = "x86_64-linux";
-        username = ubuntuUsername;
-        homeDirectory = ubuntuHomeDirectory;
-        profileName = ubuntuProfileName;
-        githubSigningKey = githubSigningKeys.${ubuntuProfileName};
-        dotfilesMutableRoot = mkDotfilesMutableRoot ubuntuHomeDirectory;
+    nixosConfigurations.nixos-wsl = nixpkgs-stable.lib.nixosSystem {
+      system = "x86_64-linux";
+      specialArgs = {
+        username = wslUsername;
       };
+      modules = [
+        nixos-wsl.nixosModules.default
+        ./nix/nixos/wsl.nix
+      ];
+    };
+
+    homeConfigurations.nixos-wsl = mkHome {
+      system = "x86_64-linux";
+      username = wslUsername;
+      homeDirectory = wslHomeDirectory;
+      profileName = nixosWslProfileName;
+      githubSigningKey = githubSigningKeys.${nixosWslProfileName};
+      dotfilesMutableRoot = mkDotfilesMutableRoot wslHomeDirectory;
+      features = nixosWslFeatures;
     };
 
     packages = {
