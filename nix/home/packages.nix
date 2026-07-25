@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  features,
   ...
 }: let
   gdk = pkgs.google-cloud-sdk.withExtraComponents (
@@ -78,25 +79,7 @@
     vscode-langservers-extracted
   ];
 
-  latexPackages = with pkgs; [
-    inkscape
-    texliveFull
-  ];
-
-  cloudPackages = with pkgs; [
-    docker
-    docker-compose
-    gdk
-    qemu
-  ];
-
-  embeddedPackages = with pkgs; [
-    minicom
-    openocd
-  ];
-
   appPackages = with pkgs; [
-    bibtex-tidy
     llm-agents.codex-acp
     hugo
     imagemagick
@@ -105,20 +88,41 @@
     orgo
     pandoc
     poppler-utils
+  ];
+
+  latexPackages = with pkgs; [
+    bibtex-tidy
+    inkscape
+    texliveFull
+  ];
+
+  cloudPackages = with pkgs; [
+    gdk
+  ];
+
+  containerPackages = with pkgs; [
+    docker
+    docker-compose
+  ];
+
+  virtualizationPackages = with pkgs; [
+    qemu
+  ];
+
+  guiPackages = with pkgs; [
     wezterm
   ];
 
-  packages = lib.concatLists [
+  embeddedPackages = with pkgs; [
+    minicom
+    openocd
+  ];
+
+  commonPackages = lib.concatLists [
     nixPackages
     shellPackages
     gitPackages
     buildPackages
-    languagePackages
-    languageToolPackages
-    latexPackages
-    cloudPackages
-    embeddedPackages
-    appPackages
   ];
 
   darwinOnlyPackages = with pkgs; [
@@ -133,7 +137,15 @@
   ];
 in {
   home.packages =
-    packages
+    commonPackages
+    ++ lib.optionals features.languages (languagePackages ++ languageToolPackages)
+    ++ lib.optionals features.apps appPackages
+    ++ lib.optionals features.latex latexPackages
+    ++ lib.optionals features.gui guiPackages
+    ++ lib.optionals features.cloud cloudPackages
+    ++ lib.optionals features.containers containerPackages
+    ++ lib.optionals features.virtualization virtualizationPackages
+    ++ lib.optionals features.embedded embeddedPackages
     ++ lib.optionals pkgs.stdenv.isDarwin darwinOnlyPackages
     ++ lib.optionals pkgs.stdenv.isLinux linuxOnlyPackages;
 }
