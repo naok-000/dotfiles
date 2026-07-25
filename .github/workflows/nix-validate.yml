@@ -36,3 +36,5 @@ jobs:
         run: nix build .#packages.x86_64-linux.mo
       - name: Build Ubuntu home-manager activation package
         run: nix build .#homeConfigurations.ubuntu.activationPackage
+      - name: Build NixOS-WSL home-manager activation package
+        run: nix build .#homeConfigurations.nixos-wsl.activationPackage
