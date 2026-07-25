@@ -52,6 +52,7 @@
   languagePackages = with pkgs; [
     cargo
     deno
+    go
     golangci-lint
     lua
     luarocks
