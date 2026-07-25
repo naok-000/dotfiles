@@ -37,6 +37,11 @@ See `README.md` for the NixOS-WSL and Ubuntu profiles.
   - Keep platform-specific additions in `darwinOnlyPackages`.
   - Groups that only some profiles want go behind a `features` flag, which is
     set per profile in `flake.nix`.
+- Choose which build of a tool is used: `nix/overlays/default.nix`
+  - Default to the plain nixpkgs package so it comes from the binary cache.
+    Avoid `overrideAttrs` unless a local rebuild is genuinely worth it.
+  - HEAD/nightly builds go behind a `features` flag set in `flake.nix`
+    (`nightlyEditors` today).
 - Manage config files: `nix/home/config-files.nix`
   - Use `xdg.configFile` for files under `~/.config`.
   - Use `home.file` only for minimal exceptions (for example dotfiles in `$HOME` root).
