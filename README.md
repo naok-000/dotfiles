@@ -53,6 +53,6 @@ $ git add . && sudo darwin-rebuild switch --flake .#kobayashinaotaro
   Do not install Nix or Home Manager there.
 - Repositories are cloned separately in each distribution and synchronized
   through Git rather than a shared `/mnt/c` working tree.
-- Heavy package groups such as LaTeX, GUI applications, cloud tooling,
-  containers, virtualization, and embedded tooling are disabled by default
-  on the NixOS-WSL profile.
+- Heavy package groups such as LLM agents, LaTeX, GUI applications, cloud
+  tooling, containers, virtualization, and embedded tooling are disabled by
+  default on the NixOS-WSL profile.
