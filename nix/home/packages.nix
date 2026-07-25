@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  features,
   ...
 }: let
   gdk = pkgs.google-cloud-sdk.withExtraComponents (
@@ -51,6 +52,7 @@
   languagePackages = with pkgs; [
     cargo
     deno
+    go
     golangci-lint
     lua
     luarocks
@@ -78,16 +80,41 @@
     vscode-langservers-extracted
   ];
 
+  appPackages = with pkgs; [
+    hugo
+    imagemagick
+    orgo
+    pandoc
+    poppler-utils
+  ];
+
+  llmAgentPackages = with pkgs; [
+    llm-agents.claude-code
+    llm-agents.codex
+    llm-agents.codex-acp
+  ];
+
   latexPackages = with pkgs; [
+    bibtex-tidy
     inkscape
     texliveFull
   ];
 
   cloudPackages = with pkgs; [
+    gdk
+  ];
+
+  containerPackages = with pkgs; [
     docker
     docker-compose
-    gdk
+  ];
+
+  virtualizationPackages = with pkgs; [
     qemu
+  ];
+
+  guiPackages = with pkgs; [
+    wezterm
   ];
 
   embeddedPackages = with pkgs; [
@@ -95,29 +122,13 @@
     openocd
   ];
 
-  appPackages = with pkgs; [
-    bibtex-tidy
-    llm-agents.codex-acp
-    hugo
-    imagemagick
-    llm-agents.claude-code
-    llm-agents.codex
-    orgo
-    pandoc
-    poppler-utils
-    wezterm
-  ];
-
-  packages = lib.concatLists [
+  commonPackages = lib.concatLists [
     nixPackages
     shellPackages
     gitPackages
     buildPackages
     languagePackages
     languageToolPackages
-    latexPackages
-    cloudPackages
-    embeddedPackages
     appPackages
   ];
 
@@ -129,11 +140,19 @@
   ];
 
   linuxOnlyPackages = with pkgs; [
+    gcc
     mo
   ];
 in {
   home.packages =
-    packages
+    commonPackages
+    ++ lib.optionals features.llmAgents llmAgentPackages
+    ++ lib.optionals features.latex latexPackages
+    ++ lib.optionals features.gui guiPackages
+    ++ lib.optionals features.cloud cloudPackages
+    ++ lib.optionals features.containers containerPackages
+    ++ lib.optionals features.virtualization virtualizationPackages
+    ++ lib.optionals features.embedded embeddedPackages
     ++ lib.optionals pkgs.stdenv.isDarwin darwinOnlyPackages
     ++ lib.optionals pkgs.stdenv.isLinux linuxOnlyPackages;
 }

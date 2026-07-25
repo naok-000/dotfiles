@@ -9,90 +9,42 @@
   skkUserDictionary = "skk-jisyo.utf8";
   userDictionary = "${skkDir}/${skkUserDictionary}";
 
-  dictionaries = with pkgs.skkDictionaries; [
-    {
-      package = l;
-      file = "SKK-JISYO.L";
-    }
-    {
-      package = itaiji;
-      file = "SKK-JISYO.itaiji";
-    }
-    {
-      package = itaiji_jis3_4;
-      file = "SKK-JISYO.itaiji.JIS3_4";
-    }
-    {
-      package = jis2;
-      file = "SKK-JISYO.JIS2";
-    }
-    {
-      package = jis2004;
-      file = "SKK-JISYO.JIS2004";
-    }
-    {
-      package = jis3_4;
-      file = "SKK-JISYO.JIS3_4";
-    }
-    {
-      package = law;
-      file = "SKK-JISYO.law";
-    }
-    {
-      package = mazegaki;
-      file = "SKK-JISYO.mazegaki";
-    }
-    {
-      package = geo;
-      file = "SKK-JISYO.geo";
-    }
-    {
-      package = station;
-      file = "SKK-JISYO.station";
-    }
-    {
-      package = zipcode;
-      file = "SKK-JISYO.zipcode";
-    }
-    {
-      package = zipcode;
-      file = "SKK-JISYO.office.zipcode";
-    }
-    {
-      package = china_taiwan;
-      file = "SKK-JISYO.china_taiwan";
-    }
-    {
-      package = okinawa;
-      file = "SKK-JISYO.okinawa";
-    }
-    {
-      package = edict;
-      file = "SKK-JISYO.edict";
-    }
-    {
-      package = propernoun;
-      file = "SKK-JISYO.propernoun";
-    }
-    {
-      package = jinmei;
-      file = "SKK-JISYO.jinmei";
-    }
-    {
-      package = fullname;
-      file = "SKK-JISYO.fullname";
-    }
-  ];
+  # SKK dictionary packages mapped to the files taken from each one. The same
+  # file list is mirrored in emacs/lisp/my-japanese.el for DDSKK; keep both in
+  # sync when adding a dictionary.
+  dictionaries = {
+    l = ["SKK-JISYO.L"];
+    itaiji = ["SKK-JISYO.itaiji"];
+    itaiji_jis3_4 = ["SKK-JISYO.itaiji.JIS3_4"];
+    jis2 = ["SKK-JISYO.JIS2"];
+    jis2004 = ["SKK-JISYO.JIS2004"];
+    jis3_4 = ["SKK-JISYO.JIS3_4"];
+    law = ["SKK-JISYO.law"];
+    mazegaki = ["SKK-JISYO.mazegaki"];
+    geo = ["SKK-JISYO.geo"];
+    station = ["SKK-JISYO.station"];
+    zipcode = ["SKK-JISYO.zipcode" "SKK-JISYO.office.zipcode"];
+    china_taiwan = ["SKK-JISYO.china_taiwan"];
+    okinawa = ["SKK-JISYO.okinawa"];
+    edict = ["SKK-JISYO.edict"];
+    propernoun = ["SKK-JISYO.propernoun"];
+    jinmei = ["SKK-JISYO.jinmei"];
+    fullname = ["SKK-JISYO.fullname"];
+  };
 
-  dictionarySource = dictionary: "${dictionary.package}/share/skk/${dictionary.file}";
-in {
-  home.file =
-    lib.listToAttrs
-    (map (dictionary: {
-        name = "${skkDataDir}/${dictionary.file}";
-        value.source = dictionarySource dictionary;
-      })
+  dictionaryFiles =
+    lib.concatLists
+    (lib.mapAttrsToList (
+        package: files:
+          map (file: {
+            name = "${skkDataDir}/${file}";
+            value.source = "${pkgs.skkDictionaries.${package}}/share/skk/${file}";
+          })
+          files
+      )
       dictionaries);
+in {
+  home.file = lib.listToAttrs dictionaryFiles;
 
   home.activation.skkUserDictionary =
     lib.hm.dag.entryAfter [
