@@ -14,22 +14,29 @@ This repository is for managing dotfiles and system configuration using Nix, Nix
 ### Initial Setup
 
 ```console
-$ sudo nix run nix-darwin -- switch --flake .#kobayashinaoto
+$ sudo nix run nix-darwin -- switch --flake .#kobayashinaotaro
 ```
 
 ### Update
 
 ```console
-$ git add . && sudo darwin-rebuild -- switch --flake .#kobayashinaoto
+$ git add . && sudo darwin-rebuild -- switch --flake .#kobayashinaotaro
 ```
+
+See `README.md` for the NixOS-WSL and Ubuntu profiles.
 
 ## Quick Guide
 
 - Entry point: `flake.nix`
-  - Home Manager is loaded from `nix/home/default.nix`.
+  - Profiles (`kobayashinaotaro`, `ubuntu`, `nixos-wsl`) are declared in one
+    `profiles` attrset; each carries its identity, signing key, and features.
+  - Home Manager is loaded from `nix/home/default.nix` for every profile.
+- System-level configuration: `nix/darwin/system.nix`, `nix/nixos/wsl.nix`
 - Add packages: `nix/home/packages.nix`
   - Put CLI and development tools in a single `packages` list.
   - Keep platform-specific additions in `darwinOnlyPackages`.
+  - Groups that only some profiles want go behind a `features` flag, which is
+    set per profile in `flake.nix`.
 - Manage config files: `nix/home/config-files.nix`
   - Use `xdg.configFile` for files under `~/.config`.
   - Use `home.file` only for minimal exceptions (for example dotfiles in `$HOME` root).

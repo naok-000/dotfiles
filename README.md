@@ -16,6 +16,14 @@ $ sudo nixos-rebuild switch --flake .#nixos-wsl
 $ nix run home-manager -- switch --flake .#nixos-wsl
 ```
 
+## Initial setup (Ubuntu)
+
+Standalone Home Manager only; there is no system configuration to apply:
+
+```console
+$ nix run home-manager -- switch --flake .#ubuntu
+```
+
 ## Update
 
 ```console
@@ -28,6 +36,12 @@ $ sudo darwin-rebuild switch --flake .#kobayashinaotaro
 $ sudo nixos-rebuild test --flake .#nixos-wsl
 $ sudo nixos-rebuild switch --flake .#nixos-wsl
 $ home-manager switch --flake .#nixos-wsl
+```
+
+## Update (Ubuntu)
+
+```console
+$ home-manager switch --flake .#ubuntu
 ```
 
 ## Update codex (llm-agents)
@@ -47,12 +61,24 @@ $ git add . && sudo darwin-rebuild switch --flake .#kobayashinaotaro
 ## WSL policy
 
 - NixOS-WSL is the default development environment.
-- Ubuntu 26.04 is reserved for projects that require apt, a conventional
-  FHS layout, or Ubuntu-specific vendor tooling.
-- Ubuntu is managed with apt and project-local setup instructions only.
-  Do not install Nix or Home Manager there.
+- Ubuntu 26.04 is used for projects that require apt, a conventional FHS
+  layout, or Ubuntu-specific vendor tooling.
+- Whether Ubuntu uses Home Manager is decided per machine. Use apt and
+  project-local setup instructions where that is enough; apply the `ubuntu`
+  profile when the same dotfiles are wanted there.
 - Repositories are cloned separately in each distribution and synchronized
   through Git rather than a shared `/mnt/c` working tree.
-- Heavy package groups such as LLM agents, LaTeX, GUI applications, cloud
-  tooling, containers, virtualization, and embedded tooling are disabled by
-  default on the NixOS-WSL profile.
+
+## Profiles
+
+| Profile | Output | Applied with |
+| --- | --- | --- |
+| `kobayashinaotaro` | `darwinConfigurations` | `darwin-rebuild` |
+| `nixos-wsl` | `nixosConfigurations` + `homeConfigurations` | `nixos-rebuild` then `home-manager` |
+| `ubuntu` | `homeConfigurations` | `home-manager` |
+
+Optional package groups are selected per profile through the `features`
+attrset in `flake.nix`. macOS enables every group; both Linux profiles share
+the same lighter set, which drops LaTeX, GUI applications, cloud tooling,
+containers, virtualization, and embedded tooling. LLM agents stay enabled
+everywhere.
