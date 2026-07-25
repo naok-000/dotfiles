@@ -80,14 +80,17 @@
   ];
 
   appPackages = with pkgs; [
-    llm-agents.codex-acp
     hugo
     imagemagick
-    llm-agents.claude-code
-    llm-agents.codex
     orgo
     pandoc
     poppler-utils
+  ];
+
+  llmAgentPackages = with pkgs; [
+    llm-agents.claude-code
+    llm-agents.codex
+    llm-agents.codex-acp
   ];
 
   latexPackages = with pkgs; [
@@ -140,6 +143,7 @@ in {
     commonPackages
     ++ lib.optionals features.languages (languagePackages ++ languageToolPackages)
     ++ lib.optionals features.apps appPackages
+    ++ lib.optionals features.llmAgents llmAgentPackages
     ++ lib.optionals features.latex latexPackages
     ++ lib.optionals features.gui guiPackages
     ++ lib.optionals features.cloud cloudPackages
