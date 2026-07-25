@@ -43,11 +43,12 @@
     ...
   }: let
     darwinUsername = "kobayashinaotaro";
-    wslUsername = "naotaro-kobayashi";
+    linuxUsername = "naotaro-kobayashi";
     darwinProfileName = darwinUsername;
+    ubuntuProfileName = "ubuntu";
     nixosWslProfileName = "nixos-wsl";
     darwinHomeDirectory = "/Users/${darwinUsername}";
-    wslHomeDirectory = "/home/${wslUsername}";
+    linuxHomeDirectory = "/home/${linuxUsername}";
     dotfilesRoot = ./.;
     allFeatures = {
       languages = true;
@@ -60,10 +61,11 @@
       virtualization = true;
       embedded = true;
     };
-    nixosWslFeatures = {
+    # Shared by every Linux profile (Ubuntu and NixOS-WSL alike).
+    linuxFeatures = {
       languages = true;
       apps = true;
-      llmAgents = false;
+      llmAgents = true;
       latex = false;
       gui = false;
       cloud = false;
@@ -81,6 +83,9 @@
     ];
     githubSigningKeys = {
       ${darwinProfileName} = "${darwinHomeDirectory}/.ssh/id_ed25519-github_sign";
+      ${ubuntuProfileName} = "${linuxHomeDirectory}/.ssh/id_ed25519-github_sign_ubuntu";
+      # NixOS-WSL forwards the Windows SSH agent, so the signing key is resolved
+      # at runtime with `ssh-add -L` instead of a fixed path.
       ${nixosWslProfileName} = null;
     };
 
@@ -220,7 +225,7 @@
     nixosConfigurations.nixos-wsl = nixpkgs-stable.lib.nixosSystem {
       system = "x86_64-linux";
       specialArgs = {
-        username = wslUsername;
+        username = linuxUsername;
       };
       modules = [
         nixos-wsl.nixosModules.default
@@ -228,14 +233,26 @@
       ];
     };
 
-    homeConfigurations.nixos-wsl = mkHome {
-      system = "x86_64-linux";
-      username = wslUsername;
-      homeDirectory = wslHomeDirectory;
-      profileName = nixosWslProfileName;
-      githubSigningKey = githubSigningKeys.${nixosWslProfileName};
-      dotfilesMutableRoot = mkDotfilesMutableRoot wslHomeDirectory;
-      features = nixosWslFeatures;
+    homeConfigurations = {
+      ubuntu = mkHome {
+        system = "x86_64-linux";
+        username = linuxUsername;
+        homeDirectory = linuxHomeDirectory;
+        profileName = ubuntuProfileName;
+        githubSigningKey = githubSigningKeys.${ubuntuProfileName};
+        dotfilesMutableRoot = mkDotfilesMutableRoot linuxHomeDirectory;
+        features = linuxFeatures;
+      };
+
+      nixos-wsl = mkHome {
+        system = "x86_64-linux";
+        username = linuxUsername;
+        homeDirectory = linuxHomeDirectory;
+        profileName = nixosWslProfileName;
+        githubSigningKey = githubSigningKeys.${nixosWslProfileName};
+        dotfilesMutableRoot = mkDotfilesMutableRoot linuxHomeDirectory;
+        features = linuxFeatures;
+      };
     };
 
     packages = {
