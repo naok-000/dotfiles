@@ -137,6 +137,7 @@
   ];
 
   linuxOnlyPackages = with pkgs; [
+    gcc
     mo
   ];
 in {
@@ -154,3 +155,4 @@ in {
     ++ lib.optionals pkgs.stdenv.isDarwin darwinOnlyPackages
     ++ lib.optionals pkgs.stdenv.isLinux linuxOnlyPackages;
 }
+
