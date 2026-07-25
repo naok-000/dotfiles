@@ -21,7 +21,10 @@
     ];
   };
 
-  programs.zsh.enable = true;
+  programs = {
+    ssh.startAgent = true;
+    zsh.enable = true;
+  };
 
   users.users.${username} = {
     isNormalUser = true;
