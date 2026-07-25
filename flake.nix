@@ -81,7 +81,7 @@
     ];
     githubSigningKeys = {
       ${darwinProfileName} = "${darwinHomeDirectory}/.ssh/id_ed25519-github_sign";
-      ${nixosWslProfileName} = "${wslHomeDirectory}/.ssh/id_ed25519-github_sign_nixos";
+      ${nixosWslProfileName} = null;
     };
 
     mkDotfilesMutableRoot = homeDirectory: "${homeDirectory}/workspace/ghq/github.com/naok-000/dotfiles";
