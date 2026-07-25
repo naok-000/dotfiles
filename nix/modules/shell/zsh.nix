@@ -3,8 +3,7 @@
   pkgs,
   lib,
   ...
-}: let
-in {
+}: {
   home.sessionPath =
     [
       "$HOME/.local/bin"

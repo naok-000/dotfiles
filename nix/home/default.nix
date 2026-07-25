@@ -14,8 +14,11 @@
     ../modules/dev/emacs.nix
     ../modules/dev/nvim.nix
     ../modules/dev/skk.nix
+    # darwin-only; the module guards itself with mkIf.
+    ../modules/dev/aerospace.nix
   ];
 
   home.stateVersion = "25.11";
   programs.home-manager.enable = true;
+  xdg.enable = true;
 }
