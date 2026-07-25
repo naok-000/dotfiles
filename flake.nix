@@ -52,6 +52,7 @@
     allFeatures = {
       languages = true;
       apps = true;
+      llmAgents = true;
       latex = true;
       gui = true;
       cloud = true;
@@ -62,6 +63,7 @@
     nixosWslFeatures = {
       languages = true;
       apps = true;
+      llmAgents = false;
       latex = false;
       gui = false;
       cloud = false;
