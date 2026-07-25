@@ -30,6 +30,7 @@
     isNormalUser = true;
     description = "Naotaro Kobayashi";
     extraGroups = ["wheel"];
+    linger = true;
     shell = pkgs.zsh;
   };
 
