@@ -42,17 +42,25 @@
     orgo,
     ...
   }: let
-    darwinUsername = "kobayashinaotaro";
-    linuxUsername = "naotaro-kobayashi";
-    darwinProfileName = darwinUsername;
-    ubuntuProfileName = "ubuntu";
-    nixosWslProfileName = "nixos-wsl";
-    darwinHomeDirectory = "/Users/${darwinUsername}";
-    linuxHomeDirectory = "/home/${linuxUsername}";
+    inherit (nixpkgs) lib;
+
+    systems = ["aarch64-darwin" "x86_64-linux"];
+    forAllSystems = lib.genAttrs systems;
+
     dotfilesRoot = ./.;
+
+    overlays = import ./nix/overlays/default.nix {
+      inherit neovim-nightly-overlay llm-agents markdown-formatter-ja orgo;
+    };
+
+    mkPkgs = system:
+      import nixpkgs {
+        inherit system overlays;
+      };
+
+    # Optional package groups from nix/home/packages.nix. macOS gets everything;
+    # Linux profiles opt out of the heavy groups they have no use for.
     allFeatures = {
-      languages = true;
-      apps = true;
       llmAgents = true;
       latex = true;
       gui = true;
@@ -61,40 +69,50 @@
       virtualization = true;
       embedded = true;
     };
-    # Shared by every Linux profile (Ubuntu and NixOS-WSL alike).
-    linuxFeatures = {
-      languages = true;
-      apps = true;
-      llmAgents = true;
-      latex = false;
-      gui = false;
-      cloud = false;
-      containers = false;
-      virtualization = false;
-      embedded = false;
-    };
-    overlays = [
-      neovim-nightly-overlay.overlays.default
-      (final: _: {
-        llm-agents = llm-agents.packages.${final.stdenv.hostPlatform.system} or {};
-      })
-      (import ./nix/overlays/default.nix {inherit markdown-formatter-ja;})
-      (final: _: {orgo = orgo.packages.${final.system}.default;})
-    ];
-    githubSigningKeys = {
-      ${darwinProfileName} = "${darwinHomeDirectory}/.ssh/id_ed25519-github_sign";
-      ${ubuntuProfileName} = "${linuxHomeDirectory}/.ssh/id_ed25519-github_sign_ubuntu";
-      # NixOS-WSL forwards the Windows SSH agent, so the signing key is resolved
-      # at runtime with `ssh-add -L` instead of a fixed path.
-      ${nixosWslProfileName} = null;
-    };
-
-    mkDotfilesMutableRoot = homeDirectory: "${homeDirectory}/workspace/ghq/github.com/naok-000/dotfiles";
-
-    mkPkgs = system:
-      import nixpkgs {
-        inherit system overlays;
+    linuxFeatures =
+      allFeatures
+      // {
+        latex = false;
+        gui = false;
+        cloud = false;
+        containers = false;
+        virtualization = false;
+        embedded = false;
       };
+
+    mkProfile = profile @ {homeDirectory, ...}:
+      profile
+      // {
+        dotfilesMutableRoot = "${homeDirectory}/workspace/ghq/github.com/naok-000/dotfiles";
+      };
+
+    profiles = {
+      kobayashinaotaro = mkProfile {
+        system = "aarch64-darwin";
+        username = "kobayashinaotaro";
+        homeDirectory = "/Users/kobayashinaotaro";
+        githubSigningKey = "/Users/kobayashinaotaro/.ssh/id_ed25519-github_sign";
+        features = allFeatures;
+      };
+
+      ubuntu = mkProfile {
+        system = "x86_64-linux";
+        username = "naotaro-kobayashi";
+        homeDirectory = "/home/naotaro-kobayashi";
+        githubSigningKey = "/home/naotaro-kobayashi/.ssh/id_ed25519-github_sign_ubuntu";
+        features = linuxFeatures;
+      };
+
+      nixos-wsl = mkProfile {
+        system = "x86_64-linux";
+        username = "naotaro-kobayashi";
+        homeDirectory = "/home/naotaro-kobayashi";
+        # NixOS-WSL forwards the Windows SSH agent, so the signing key is
+        # resolved at runtime with `ssh-add -L` instead of a fixed path.
+        githubSigningKey = null;
+        features = linuxFeatures;
+      };
+    };
 
     mkFormatter = system: let
       pkgs = mkPkgs system;
@@ -124,16 +142,16 @@
     mkHomeManagerModule = {
       username,
       homeDirectory,
-      profileName,
       githubSigningKey,
       dotfilesMutableRoot,
       features,
+      ...
     }: {
       home-manager.useGlobalPkgs = true;
       home-manager.useUserPackages = true;
       home-manager.backupFileExtension = "backup";
       home-manager.extraSpecialArgs = {
-        inherit dotfilesRoot dotfilesMutableRoot profileName githubSigningKey features;
+        inherit dotfilesRoot dotfilesMutableRoot githubSigningKey features;
       };
       home-manager.users.${username} =
         {
@@ -145,48 +163,28 @@
     };
 
     # Build a nix-darwin system with shared overlays and Home Manager integration.
-    mkDarwin = {
+    mkDarwin = profile @ {
       system,
       username,
       homeDirectory,
-      profileName,
-      githubSigningKey,
-      dotfilesMutableRoot,
+      ...
     }:
       nix-darwin.lib.darwinSystem {
         inherit system;
+        specialArgs = {
+          inherit username homeDirectory overlays;
+          hostPlatform = system;
+          configurationRevision = self.rev or self.dirtyRev or null;
+        };
         modules = [
-          ({pkgs, ...}: {
-            users.users.${username} = {
-              home = homeDirectory;
-            };
-            nixpkgs.overlays = overlays;
-            environment.systemPackages = [
-              pkgs.vim
-            ];
-            security.pam.services.sudo_local = {
-              touchIdAuth = true;
-              reattach = true;
-            };
-            # Disable nix-darwin's nix management; use Determinate Nix instead.
-            nix.enable = false;
-            system = {
-              configurationRevision = self.rev or self.dirtyRev or null;
-              stateVersion = 6;
-              primaryUser = username;
-            };
-            nixpkgs.hostPlatform = system;
-          })
+          ./nix/darwin/system.nix
           ./nix/modules/dev/fonts.nix
           ./nix/modules/dev/homebrew.nix
           ./nix/modules/dev/case-sensitive-src.nix
           ./nix/modules/dev/colima.nix
           ./nix/modules/dev/mlx-lm-server.nix
           home-manager.darwinModules.home-manager
-          (mkHomeManagerModule {
-            inherit username homeDirectory profileName githubSigningKey dotfilesMutableRoot;
-            features = allFeatures;
-          })
+          (mkHomeManagerModule profile)
         ];
       };
 
@@ -195,7 +193,6 @@
       system,
       username,
       homeDirectory,
-      profileName,
       githubSigningKey,
       dotfilesMutableRoot,
       features,
@@ -203,7 +200,7 @@
       home-manager.lib.homeManagerConfiguration {
         pkgs = mkPkgs system;
         extraSpecialArgs = {
-          inherit dotfilesRoot dotfilesMutableRoot profileName githubSigningKey features;
+          inherit dotfilesRoot dotfilesMutableRoot githubSigningKey features;
         };
         modules = [
           ./nix/home/default.nix
@@ -213,19 +210,16 @@
         ];
       };
   in {
-    darwinConfigurations.${darwinUsername} = mkDarwin {
-      system = "aarch64-darwin";
-      username = darwinUsername;
-      homeDirectory = darwinHomeDirectory;
-      profileName = darwinProfileName;
-      githubSigningKey = githubSigningKeys.${darwinProfileName};
-      dotfilesMutableRoot = mkDotfilesMutableRoot darwinHomeDirectory;
-    };
+    darwinConfigurations.kobayashinaotaro = mkDarwin profiles.kobayashinaotaro;
 
+    # The NixOS system stays on stable nixpkgs without the overlays above: it
+    # only needs a base WSL system, and pulling neovim-nightly or the Emacs
+    # patch into it would rebuild the world for no benefit. User-level packages
+    # come from the standalone Home Manager profile below, which uses unstable.
     nixosConfigurations.nixos-wsl = nixpkgs-stable.lib.nixosSystem {
       system = "x86_64-linux";
       specialArgs = {
-        username = linuxUsername;
+        inherit (profiles.nixos-wsl) username;
       };
       modules = [
         nixos-wsl.nixosModules.default
@@ -234,44 +228,23 @@
     };
 
     homeConfigurations = {
-      ubuntu = mkHome {
-        system = "x86_64-linux";
-        username = linuxUsername;
-        homeDirectory = linuxHomeDirectory;
-        profileName = ubuntuProfileName;
-        githubSigningKey = githubSigningKeys.${ubuntuProfileName};
-        dotfilesMutableRoot = mkDotfilesMutableRoot linuxHomeDirectory;
-        features = linuxFeatures;
-      };
-
-      nixos-wsl = mkHome {
-        system = "x86_64-linux";
-        username = linuxUsername;
-        homeDirectory = linuxHomeDirectory;
-        profileName = nixosWslProfileName;
-        githubSigningKey = githubSigningKeys.${nixosWslProfileName};
-        dotfilesMutableRoot = mkDotfilesMutableRoot linuxHomeDirectory;
-        features = linuxFeatures;
-      };
+      ubuntu = mkHome profiles.ubuntu;
+      nixos-wsl = mkHome profiles.nixos-wsl;
     };
 
-    packages = {
-      aarch64-darwin = let
-        pkgs = mkPkgs "aarch64-darwin";
-      in {
-        inherit (pkgs) czg;
-      };
+    packages = forAllSystems (
+      system: let
+        pkgs = mkPkgs system;
+      in
+        {
+          inherit (pkgs) czg;
+        }
+        # mo only ships a linux_amd64 binary; see nix/pkgs/mo.nix.
+        // lib.optionalAttrs (system == "x86_64-linux") {
+          inherit (pkgs) mo;
+        }
+    );
 
-      x86_64-linux = let
-        pkgs = mkPkgs "x86_64-linux";
-      in {
-        inherit (pkgs) czg mo;
-      };
-    };
-
-    formatter = {
-      aarch64-darwin = mkFormatter "aarch64-darwin";
-      x86_64-linux = mkFormatter "x86_64-linux";
-    };
+    formatter = forAllSystems mkFormatter;
   };
 }
