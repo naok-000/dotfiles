@@ -127,6 +127,9 @@
     shellPackages
     gitPackages
     buildPackages
+    languagePackages
+    languageToolPackages
+    appPackages
   ];
 
   darwinOnlyPackages = with pkgs; [
@@ -143,8 +146,6 @@
 in {
   home.packages =
     commonPackages
-    ++ lib.optionals features.languages (languagePackages ++ languageToolPackages)
-    ++ lib.optionals features.apps appPackages
     ++ lib.optionals features.llmAgents llmAgentPackages
     ++ lib.optionals features.latex latexPackages
     ++ lib.optionals features.gui guiPackages
