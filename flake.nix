@@ -1,8 +1,14 @@
 {
   description = "naok-000 Home Manager configuration";
   nixConfig = {
-    extra-substituters = ["https://cache.numtide.com"];
-    extra-trusted-public-keys = ["niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="];
+    extra-substituters = [
+      "https://cache.numtide.com"
+      "https://nix-community.cachix.org"
+    ];
+    extra-trusted-public-keys = [
+      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+    ];
   };
 
   inputs = {
@@ -49,17 +55,23 @@
 
     dotfilesRoot = ./.;
 
-    overlays = import ./nix/overlays/default.nix {
-      inherit neovim-nightly-overlay llm-agents markdown-formatter-ja orgo;
-    };
-
-    mkPkgs = system:
-      import nixpkgs {
-        inherit system overlays;
+    overlaysFor = {nightlyEditors}:
+      import ./nix/overlays/default.nix {
+        inherit lib neovim-nightly-overlay llm-agents markdown-formatter-ja orgo nightlyEditors;
       };
 
-    # Optional package groups from nix/home/packages.nix. macOS gets everything;
-    # Linux profiles opt out of the heavy groups they have no use for.
+    mkPkgs = {
+      system,
+      nightlyEditors ? false,
+    }:
+      import nixpkgs {
+        inherit system;
+        overlays = overlaysFor {inherit nightlyEditors;};
+      };
+
+    # Optional package groups from nix/home/packages.nix, plus the toggle that
+    # picks which build of an editor a profile gets. macOS gets every group;
+    # Linux profiles opt out of the heavy ones they have no use for.
     allFeatures = {
       llmAgents = true;
       latex = true;
@@ -68,6 +80,10 @@
       containers = true;
       virtualization = true;
       embedded = true;
+      # Build Neovim from upstream HEAD instead of the cached nixpkgs release.
+      # Off everywhere by default: the nightly is a full local build and it
+      # sometimes fails to compile.
+      nightlyEditors = false;
     };
     linuxFeatures =
       allFeatures
@@ -115,7 +131,7 @@
     };
 
     mkFormatter = system: let
-      pkgs = mkPkgs system;
+      pkgs = mkPkgs {inherit system;};
     in
       pkgs.writeShellApplication {
         name = "dotfiles-fmt";
@@ -167,12 +183,14 @@
       system,
       username,
       homeDirectory,
+      features,
       ...
     }:
       nix-darwin.lib.darwinSystem {
         inherit system;
         specialArgs = {
-          inherit username homeDirectory overlays;
+          inherit username homeDirectory;
+          overlays = overlaysFor {inherit (features) nightlyEditors;};
           hostPlatform = system;
           configurationRevision = self.rev or self.dirtyRev or null;
         };
@@ -198,7 +216,10 @@
       features,
     }:
       home-manager.lib.homeManagerConfiguration {
-        pkgs = mkPkgs system;
+        pkgs = mkPkgs {
+          inherit system;
+          inherit (features) nightlyEditors;
+        };
         extraSpecialArgs = {
           inherit dotfilesRoot dotfilesMutableRoot githubSigningKey features;
         };
@@ -234,7 +255,7 @@
 
     packages = forAllSystems (
       system: let
-        pkgs = mkPkgs system;
+        pkgs = mkPkgs {inherit system;};
       in
         {
           inherit (pkgs) czg;

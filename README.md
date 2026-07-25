@@ -82,3 +82,9 @@ attrset in `flake.nix`. macOS enables every group; both Linux profiles share
 the same lighter set, which drops LaTeX, GUI applications, cloud tooling,
 containers, virtualization, and embedded tooling. LLM agents stay enabled
 everywhere.
+
+The same attrset carries `nightlyEditors`, which is off on every profile. Left
+off, Neovim comes from the nixpkgs release and is fetched from the binary cache.
+Turned on for a profile, Neovim is built from upstream HEAD through
+`neovim-nightly-overlay`: expect a full local compile on every input bump, and
+an occasional build failure when HEAD is broken.

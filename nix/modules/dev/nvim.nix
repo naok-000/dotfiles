@@ -32,9 +32,10 @@
     paths = [tsSelected] ++ tsSelected.dependencies;
   };
 in {
+  # package is left at the Home Manager default, pkgs.neovim-unwrapped, so the
+  # nightly overlay swaps the build in without this module knowing about it.
   programs.neovim = {
     enable = true;
-    package = pkgs.neovim;
     defaultEditor = true;
     withRuby = true;
     withPython3 = true;
