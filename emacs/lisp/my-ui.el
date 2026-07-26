@@ -14,7 +14,8 @@
         use-file-dialog nil
         inhibit-startup-screen t)
 
-(when (display-graphic-p)
+;; display-graphic-p is nil at daemon init; client frames are still graphical.
+(when (or (daemonp) (display-graphic-p))
   (context-menu-mode 1))
 
 (blink-cursor-mode -1)

@@ -2,7 +2,11 @@
 
 (use-package exec-path-from-shell
   :ensure t
-  :if (memq window-system '(mac ns x pgtk))
+  ;; window-system is nil at daemon init, so the old guard skipped
+  ;; exec-path-from-shell-initialize entirely and the daemon would keep
+  ;; launchd's bare /usr/bin:/bin:/usr/sbin:/sbin PATH, breaking every
+  ;; external tool (LSP servers, rg).
+  :if (or (daemonp) (memq window-system '(mac ns x pgtk)))
   :config
   (exec-path-from-shell-initialize))
 
@@ -93,6 +97,42 @@
   (setq-default skk-kutouten-type 'en)
   (setopt skk-rom-kana-rule-list
           (append my/skk-rom-kana-rule-list skk-rom-kana-rule-list)))
+
+;; DDSKK's autoloads register (when window-system (ccc-setup)) on
+;; after-init-hook (skk.el:5336). window-system is nil in a daemon, so ccc
+;; never initialises: ccc-default-cursor-color stays nil and both
+;; skk-cursor-set-1 and skk-cursor-off-1 are wrapped in
+;; (when ccc-default-cursor-color ...), making every input-mode cursor colour
+;; change a no-op.
+;;
+;; after-make-frame-functions rather than server-after-make-frame-hook, because
+;; it has to run before any buffer turns skk-mode on. server creates the client
+;; frame (server.el:1429) and only then calls server-execute (:1456), which
+;; visits the client's files -- running their major-mode hooks, so
+;; my/skk-latin-mode and in turn skk-cursor-set -- as the first thing it does
+;; (:1487); server-after-make-frame-hook is not reached until :1528. Hooking
+;; frame creation instead means ccc is ready first, so `emacsclient -c FILE'
+;; buffers get their colour on the spot and no replay over buffer-list is
+;; needed. It also covers frames made outside the server.
+;;
+;; ccc-setup is idempotent (add-hook dedups; the three colour defaults are set
+;; with or) and installs ccc-setup-new-frame on this same hook, which is safe:
+;; add-hook rebinds the symbol while run-hook-with-args walks the old list, and
+;; ccc-setup has already handled the frame in hand. The skk-use-color-cursor
+;; setq is insurance: DDSKK only ever disables it (skk-adjust-user-option,
+;; skk-cursor-set) and has no re-enable path, so a tty emacsclient -t frame
+;; loading skk first would otherwise break colours for the daemon's lifetime.
+(declare-function ccc-setup "ccc")
+
+(defun my/skk-setup-color-cursor (&optional frame)
+  "Run the ccc setup a daemon start skips, once FRAME can show colours."
+  (when (display-graphic-p frame)
+    (setq skk-use-color-cursor t)
+    (with-selected-frame (or frame (selected-frame))
+      (ccc-setup))))
+
+(when (daemonp)
+  (add-hook 'after-make-frame-functions #'my/skk-setup-color-cursor))
 
 (set-language-environment "Japanese")
 (prefer-coding-system 'utf-8)

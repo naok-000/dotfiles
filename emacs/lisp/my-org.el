@@ -41,6 +41,16 @@
   (face-remap-add-relative 'default :weight 'regular)
   (face-remap-add-relative 'bold :weight 'semibold))
 
+(defun my/olivetti-hide-fringe (&optional frame)
+  "Make olivetti's fringes invisible by matching FRAME's default background.
+Does nothing on a terminal frame, which has no fringes and no resolvable
+background colour."
+  (when (display-graphic-p frame)
+    (with-selected-frame (or frame (selected-frame))
+      (set-face-attribute 'olivetti-fringe nil
+                          :background (face-background 'default nil t)
+                          :foreground (face-background 'default nil t)))))
+
 (use-package olivetti
   :ensure t
   :hook
@@ -48,12 +58,26 @@
   :custom
   (olivetti-body-width 0.72)
   :config
-  (set-face-attribute 'olivetti-fringe nil
-                      :background (face-background 'default nil t)
-                      :foreground (face-background 'default nil t)))
+  (my/olivetti-hide-fringe)
+  ;; Also on frame creation, because :config runs exactly once, whenever
+  ;; olivetti first loads. In a daemon that can be a terminal client, where
+  ;; face-background yields "unspecified-bg" -- so the attributes must not be
+  ;; taken from there, and skipping them would leave the plain `fringe' face in
+  ;; every later GUI frame for the rest of the session.
+  (add-hook 'after-make-frame-functions #'my/olivetti-hide-fringe))
 
+;; :demand t loads org at daemon init instead of on first org-mode. That moves
+;; org (0.32s measured) and ox-latex (0.18s, pulled in immediately by its own
+;; :after org) off the first org-mode. It also makes org-persist's
+;; (add-hook 'after-init-hook #'org-persist-load-all) actually fire, so the
+;; 2.0 MB index under ~/.local/state/emacs/var/org/persist is read at startup
+;; rather than lazily on first use -- deferred, org loads long after that hook
+;; has run. Note that org.el itself does not require org-element at top level;
+;; the registration arrives via ox-latex -> ox -> org-element -> org-persist,
+;; so dropping the ox-latex block below would quietly take this with it.
 (use-package org
   :ensure nil
+  :demand t
   :bind
   (("C-c a" . org-agenda)
    ("C-c c" . org-capture)
