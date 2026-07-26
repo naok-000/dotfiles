@@ -4,7 +4,7 @@
   fetchurl,
   nix-update-script,
 }: let
-  version = "1.6.3";
+  version = "1.6.5";
 in
   stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "mo";
@@ -12,7 +12,7 @@ in
 
     src = fetchurl {
       url = "https://github.com/k1LoW/mo/releases/download/v${finalAttrs.version}/mo_v${finalAttrs.version}_linux_amd64.tar.gz";
-      hash = "sha256-sobqdBSeLI9zzbjjioK9YiOnhpYoAb3pq2p1CcJcjfA=";
+      hash = "sha256-moBJ21rkKRA49nn2CiodFrp0Fha7k61VDYB1EJWmg4A=";
     };
 
     sourceRoot = ".";
