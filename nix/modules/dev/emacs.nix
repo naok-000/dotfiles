@@ -29,4 +29,93 @@
       tree-sitter-dockerfile
       tree-sitter-nix
     ])}/lib";
+
+  # Run Cocoa Emacs as a launchd daemon so `emacsclient` always has a warm
+  # Emacs to attach to, instead of paying startup cost (package loads,
+  # skk/tree-sitter setup) on every new frame.
+  #
+  # 1. ProgramArguments points at the app-bundle binary
+  #    (Applications/Emacs.app/Contents/MacOS/Emacs), not ${pkgs.emacs}/bin/emacs
+  #    -- these are two distinct binaries in the same store path. Only the
+  #    bundle binary lives inside a .app whose Info.plist declares
+  #    CFBundleIdentifier = org.gnu.Emacs; macOS derives a process's bundle
+  #    identity from its executable's enclosing .app, so a daemon started
+  #    from bin/emacs has no bundle identifier, and the GUI frames it creates
+  #    for `emacsclient -c` would not match the if.app-id = "org.gnu.Emacs"
+  #    rule in nix/modules/dev/aerospace.nix -- they would never be moved to
+  #    workspace E. Home Manager wraps ProgramArguments in
+  #    `/bin/sh -c "/bin/wait4path /nix/store && exec ..."`, and exec
+  #    replaces the process image, so bundle identity survives the wrapper.
+  # 2. `enable = isDarwin` rather than `lib.mkIf`: Home Manager's launchd
+  #    module filters out disabled agents before generating any plist, so
+  #    the non-Darwin hosts that import this module (WSL, NixOS) build
+  #    nothing and trip no assertion.
+  # 3. The store path is interpolated into ProgramArguments even though that
+  #    means the daemon restarts on every Emacs closure bump: the plist
+  #    changes, so Home Manager's activation boots the agent out and back
+  #    in. That trades "unsaved buffers can be lost on a flake bump"
+  #    (auto-save/recovery files survive) for never silently running a stale
+  #    daemon -- the same call made for the same reason in
+  #    nix/modules/dev/aerospace.nix. Note this is deliberately the opposite
+  #    trade-off from aerospace-helpers.nix, which keeps store paths *out*
+  #    of the aerospace config so it doesn't have to reload on every Emacs
+  #    rebuild.
+  # 4. KeepAlive plus a long ThrottleInterval, which together handle a socket
+  #    conflict without either of the two obvious failure modes.
+  #
+  #    The conflict is reachable in normal use: the `open Emacs.app` fallback
+  #    in aerospace-helpers.nix starts a standalone Emacs, emacs/init.el gives
+  #    it a server on $TMPDIR/emacs$UID/server, and a later switch that
+  #    changes this plist then tries to bootstrap a daemon against a socket it
+  #    cannot have. startup.el:1652 gives up with `(kill-emacs 1)` -- measured:
+  #    a second `--fg-daemon` against the live daemon exits 1.
+  #
+  #    Per launchd.plist(5), `SuccessfulExit = false` restarts the job "in the
+  #    inverse condition" of exiting with status zero, i.e. on any non-zero
+  #    exit, so on its own it spins the daemon every ThrottleInterval (10s by
+  #    default) for as long as the standalone Emacs lives, reloading the whole
+  #    config each time. Dropping it stops the spin but loses the self-heal:
+  #    RunAtLoad has already fired, nothing else triggers the job on demand,
+  #    and an activation that leaves the plist unchanged sees the job as
+  #    loaded and skips it -- so the daemon would stay down until logout or a
+  #    manual `launchctl kickstart`, silently giving up the warm daemon this
+  #    module exists to provide.
+  #
+  #    Keeping SuccessfulExit and stretching ThrottleInterval to 300s keeps
+  #    the self-heal (a retry succeeds within five minutes of the standalone
+  #    Emacs quitting) while cutting the retry cost by thirty. Crashed covers
+  #    death by SIGILL/SIGSEGV and friends. A deliberate `kill-emacs` exits
+  #    zero and stops the daemon under any of these shapes.
+  #    `Unable to start daemon` lands in StandardErrorPath for diagnosis.
+  # 5. emacs/init.el keeps its own (server-start) on purpose, so a
+  #    standalone `emacs` GUI and the `open Emacs.app` fallback in
+  #    aerospace-helpers.nix still work; under the daemon it is a no-op
+  #    because server-running-p is already true.
+  # 6. LANG has to be passed explicitly. launchd gives an agent none of the
+  #    shell's environment, so home.sessionVariables never reaches the
+  #    daemon; Emacs then derives a locale from the macOS region settings and
+  #    gets "en_JP.UTF-8" (English language, Japan region), which is not a
+  #    locale that exists, and logs `LANG=en_JP.UTF-8 cannot be used`.
+  #    Locale contract: this must track home.sessionVariables.LANG from
+  #    nix/modules/shell/zsh.nix, so that a daemon frame and an Emacs
+  #    started from the shell agree on coding systems.
+  launchd.agents.emacs = {
+    enable = pkgs.stdenv.hostPlatform.isDarwin;
+    config = {
+      ProgramArguments = [
+        "${pkgs.emacs}/Applications/Emacs.app/Contents/MacOS/Emacs"
+        "--fg-daemon"
+      ];
+      EnvironmentVariables.LANG = config.home.sessionVariables.LANG;
+      RunAtLoad = true;
+      KeepAlive = {
+        Crashed = true;
+        SuccessfulExit = false;
+      };
+      ThrottleInterval = 300;
+      ProcessType = "Interactive";
+      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/emacs.stdout.log";
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/emacs.stderr.log";
+    };
+  };
 }
