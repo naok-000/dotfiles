@@ -1,7 +1,7 @@
 local wezterm = require("wezterm")
 
 local M = {
-	color_scheme = "Modus-Operandi-Tinted",
+	color_scheme = "Modus-Operandi-Tinted-Dotfiles",
 	-- color_scheme = "Solarized Light (Gogh)",
 	-- color_scheme = "Solarized (light) (terminal.sexy)",
 	palette = {},
@@ -61,13 +61,12 @@ local function apply_tab_bar_colors(config, palette)
 end
 
 function M.apply(config)
-	local scheme = wezterm.color.get_builtin_schemes()[M.color_scheme]
-
-	if scheme == nil then
-		error("unknown wezterm color scheme: " .. M.color_scheme)
-	end
+	local scheme_file = wezterm.config_dir .. "/colors/" .. M.color_scheme .. ".toml"
+	local scheme = wezterm.color.load_scheme(scheme_file)
 
 	M.palette = palette_from_scheme(scheme)
+	config.color_schemes = config.color_schemes or {}
+	config.color_schemes[M.color_scheme] = scheme
 	config.color_scheme = M.color_scheme
 	apply_tab_bar_colors(config, M.palette)
 end

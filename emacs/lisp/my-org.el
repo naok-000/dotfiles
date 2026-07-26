@@ -130,7 +130,7 @@
         (plist-put org-format-latex-options :scale 1.7))
   (setq org-capture-templates
         `(("i" "Inbox" entry
-           (file+headline ,(my/org-file "inbox.org") "Inbox")
+           (file ,(my/org-file "inbox.org"))
            "* TODO %?\n:PROPERTIES:\n:CREATED: %U\n:EFFORT: 0:30\n:END:\n")
           ("t" "Task" entry
            (file ,(my/org-file "tasks.org"))

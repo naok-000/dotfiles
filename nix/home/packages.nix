@@ -114,7 +114,6 @@
   ];
 
   guiPackages = with pkgs; [
-    wezterm
   ];
 
   embeddedPackages = with pkgs; [

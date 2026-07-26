@@ -11,7 +11,9 @@
          ("C-c C-a" . agent-shell-openai-start-codex))
   :custom
   (agent-shell-openai-authentication
-   (agent-shell-openai-make-authentication :login t))
+   (agent-shell-openai-make-authentication :login t)
+   (agent-shell-session-strategy 'prompt)
+   (agent-shell-session-restore-verbosity 'full))
   :config
   (setopt agent-shell-openai-codex-environment
           (agent-shell-make-environment-variables :inherit-env t)))

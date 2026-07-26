@@ -40,7 +40,6 @@
     ("!" nil "！")
     ("?" nil "？")
     (":" nil "：")
-    (";" nil "；")
     ("(" nil "（")
     (")" nil "）")
     ("[" nil "「")
@@ -87,7 +86,8 @@
   (skk-large-jisyo (car my/skk-global-dictionaries))
   (skk-extra-jisyo-file-list (cdr my/skk-global-dictionaries))
   (skk-kutouten-type 'en)
-  (skk-save-jisyo-instantly t))
+  (skk-save-jisyo-instantly t)
+  (skk-sticky-key ";"))
 
 (with-eval-after-load 'skk
   (setq-default skk-kutouten-type 'en)
