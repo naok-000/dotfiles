@@ -17,7 +17,8 @@ in {
       "ghostty/config".source = dotfilesRoot + /ghostty/config;
       "ghostty/image/1363709.png".source = dotfilesRoot + /ghostty/image/1363709.png;
       "git/ignore".source = dotfilesRoot + /git/ignore;
-      "wezterm".source = dotfilesRoot + /wezterm;
+      "wezterm/config".source = dotfilesRoot + /wezterm/config;
+      "wezterm/wezterm.lua".source = dotfilesRoot + /wezterm/wezterm.lua;
     }
     // lib.optionalAttrs pkgs.stdenv.isDarwin {
       "karabiner".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesMutableRoot}/karabiner";

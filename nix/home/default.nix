@@ -10,6 +10,8 @@
     ../modules/shell/delta.nix
     ../modules/shell/fzf.nix
     ../modules/shell/direnv.nix
+    ../modules/shell/herdr.nix
+    ../modules/shell/wezterm.nix
     ../modules/dev/git.nix
     ../modules/dev/emacs.nix
     ../modules/dev/nvim.nix
