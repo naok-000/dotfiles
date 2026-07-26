@@ -60,10 +60,20 @@
   #    trade-off from aerospace-helpers.nix, which keeps store paths *out*
   #    of the aerospace config so it doesn't have to reload on every Emacs
   #    rebuild.
-  # 4. KeepAlive respawns the daemon after a crash (Crashed = true) but
-  #    respects a deliberate `kill-emacs` (SuccessfulExit = false), so
-  #    `(kill-emacs)` from inside Emacs actually stops the daemon instead of
-  #    launchd immediately bringing it back.
+  # 4. KeepAlive deliberately lists Crashed alone, and *not* Home Manager's
+  #    own `SuccessfulExit = false`. Per launchd.plist(5), SuccessfulExit =
+  #    false restarts the job "in the inverse condition" of exiting with
+  #    status zero -- that is, on any non-zero exit. But a socket conflict is
+  #    exactly a non-zero exit: if a standalone Emacs already holds
+  #    $TMPDIR/emacs$UID/server (say it was started through the
+  #    `open Emacs.app` fallback in aerospace-helpers.nix), startup.el gives
+  #    up with `(kill-emacs 1)`, so launchd would relaunch the daemon every
+  #    ThrottleInterval forever, loading the whole config each time.
+  #    Crashed only covers death by SIGILL/SIGSEGV and friends, which an
+  #    exit(1) is not, so the daemon just stays down and the standalone
+  #    Emacs keeps serving emacsclient -- and `Unable to start daemon` is in
+  #    StandardErrorPath if it needs diagnosing. A deliberate `kill-emacs`
+  #    (status zero) never triggered a restart under either shape.
   # 5. emacs/init.el keeps its own (server-start) on purpose, so a
   #    standalone `emacs` GUI and the `open Emacs.app` fallback in
   #    aerospace-helpers.nix still work; under the daemon it is a no-op
@@ -85,10 +95,7 @@
       ];
       EnvironmentVariables.LANG = config.home.sessionVariables.LANG;
       RunAtLoad = true;
-      KeepAlive = {
-        Crashed = true;
-        SuccessfulExit = false;
-      };
+      KeepAlive.Crashed = true;
       ProcessType = "Interactive";
       StandardOutPath = "${config.home.homeDirectory}/Library/Logs/emacs.stdout.log";
       StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/emacs.stderr.log";
