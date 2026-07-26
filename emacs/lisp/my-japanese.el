@@ -2,7 +2,11 @@
 
 (use-package exec-path-from-shell
   :ensure t
-  :if (memq window-system '(mac ns x pgtk))
+  ;; window-system is nil at daemon init, so the old guard skipped
+  ;; exec-path-from-shell-initialize entirely and the daemon would keep
+  ;; launchd's bare /usr/bin:/bin:/usr/sbin:/sbin PATH, breaking every
+  ;; external tool (LSP servers, rg).
+  :if (or (daemonp) (memq window-system '(mac ns x pgtk)))
   :config
   (exec-path-from-shell-initialize))
 
