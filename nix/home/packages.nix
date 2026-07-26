@@ -132,7 +132,6 @@
   ];
 
   darwinOnlyPackages = with pkgs; [
-    aerospace
     colima
     docker-credential-helpers
     macskk
