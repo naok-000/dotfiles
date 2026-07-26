@@ -60,20 +60,33 @@
   #    trade-off from aerospace-helpers.nix, which keeps store paths *out*
   #    of the aerospace config so it doesn't have to reload on every Emacs
   #    rebuild.
-  # 4. KeepAlive deliberately lists Crashed alone, and *not* Home Manager's
-  #    own `SuccessfulExit = false`. Per launchd.plist(5), SuccessfulExit =
-  #    false restarts the job "in the inverse condition" of exiting with
-  #    status zero -- that is, on any non-zero exit. But a socket conflict is
-  #    exactly a non-zero exit: if a standalone Emacs already holds
-  #    $TMPDIR/emacs$UID/server (say it was started through the
-  #    `open Emacs.app` fallback in aerospace-helpers.nix), startup.el gives
-  #    up with `(kill-emacs 1)`, so launchd would relaunch the daemon every
-  #    ThrottleInterval forever, loading the whole config each time.
-  #    Crashed only covers death by SIGILL/SIGSEGV and friends, which an
-  #    exit(1) is not, so the daemon just stays down and the standalone
-  #    Emacs keeps serving emacsclient -- and `Unable to start daemon` is in
-  #    StandardErrorPath if it needs diagnosing. A deliberate `kill-emacs`
-  #    (status zero) never triggered a restart under either shape.
+  # 4. KeepAlive plus a long ThrottleInterval, which together handle a socket
+  #    conflict without either of the two obvious failure modes.
+  #
+  #    The conflict is reachable in normal use: the `open Emacs.app` fallback
+  #    in aerospace-helpers.nix starts a standalone Emacs, emacs/init.el gives
+  #    it a server on $TMPDIR/emacs$UID/server, and a later switch that
+  #    changes this plist then tries to bootstrap a daemon against a socket it
+  #    cannot have. startup.el:1652 gives up with `(kill-emacs 1)` -- measured:
+  #    a second `--fg-daemon` against the live daemon exits 1.
+  #
+  #    Per launchd.plist(5), `SuccessfulExit = false` restarts the job "in the
+  #    inverse condition" of exiting with status zero, i.e. on any non-zero
+  #    exit, so on its own it spins the daemon every ThrottleInterval (10s by
+  #    default) for as long as the standalone Emacs lives, reloading the whole
+  #    config each time. Dropping it stops the spin but loses the self-heal:
+  #    RunAtLoad has already fired, nothing else triggers the job on demand,
+  #    and an activation that leaves the plist unchanged sees the job as
+  #    loaded and skips it -- so the daemon would stay down until logout or a
+  #    manual `launchctl kickstart`, silently giving up the warm daemon this
+  #    module exists to provide.
+  #
+  #    Keeping SuccessfulExit and stretching ThrottleInterval to 300s keeps
+  #    the self-heal (a retry succeeds within five minutes of the standalone
+  #    Emacs quitting) while cutting the retry cost by thirty. Crashed covers
+  #    death by SIGILL/SIGSEGV and friends. A deliberate `kill-emacs` exits
+  #    zero and stops the daemon under any of these shapes.
+  #    `Unable to start daemon` lands in StandardErrorPath for diagnosis.
   # 5. emacs/init.el keeps its own (server-start) on purpose, so a
   #    standalone `emacs` GUI and the `open Emacs.app` fallback in
   #    aerospace-helpers.nix still work; under the daemon it is a no-op
@@ -95,7 +108,11 @@
       ];
       EnvironmentVariables.LANG = config.home.sessionVariables.LANG;
       RunAtLoad = true;
-      KeepAlive.Crashed = true;
+      KeepAlive = {
+        Crashed = true;
+        SuccessfulExit = false;
+      };
+      ThrottleInterval = 300;
       ProcessType = "Interactive";
       StandardOutPath = "${config.home.homeDirectory}/Library/Logs/emacs.stdout.log";
       StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/emacs.stderr.log";
