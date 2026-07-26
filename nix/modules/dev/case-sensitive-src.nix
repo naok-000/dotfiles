@@ -5,8 +5,8 @@
 }: let
   username = config.system.primaryUser;
   homeDirectory = config.users.users.${username}.home;
-  image = "${homeDirectory}/src-case.sparsebundle";
-  mountpoint = "${homeDirectory}/src-case";
+  image = "${homeDirectory}/workspace-case.sparsebundle";
+  mountpoint = "${homeDirectory}/workspace-case";
   attachSrcCase = pkgs.writeShellScript "attach-src-case" ''
     set -eu
 
