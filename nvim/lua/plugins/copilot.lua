@@ -16,6 +16,13 @@ return {
 		end
 	end,
 	config = function()
+		-- nix が入れた language server を直接使う（nix/home/packages.nix）．
+		-- 未設定だと copilot.vim は既定の npx 経路に入り，起動のたびに
+		-- `npx @github/copilot-language-server` で npm に問い合わせる．
+		-- g:copilot_command を立てると s:Command() の npx 分岐が無効になる．
+		-- --stdio は付けない．copilot.vim 側が自分で足す．
+		vim.g.copilot_command = "copilot-language-server"
+
 		vim.g.copilot_no_tab_map = true
 		vim.api.nvim_set_keymap(
 			"i",

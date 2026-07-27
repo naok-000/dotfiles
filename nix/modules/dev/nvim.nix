@@ -47,6 +47,27 @@ in {
   };
 
   home.sessionVariables.NVIM_LAZY_LOCKFILE = "${dotfilesMutableRoot}/nvim/lazy-lock.json";
+
+  # Stop copilot-language-server from keeping its token-encryption master key
+  # in the macOS keychain, which made every nvim launch pop a password prompt.
+  #
+  # The keychain item's ACL trusts a client by code signature, and for a nix
+  # binary that means a bare cdhash: nixpkgs' node is ad-hoc signed, so it has
+  # no stable designated requirement to anchor to. Every nodejs bump gives it a
+  # new store path and a new cdhash, the ACL stops matching, and "Always Allow"
+  # is undone -- the item here had accumulated grants for two superseded node
+  # versions before this. Using pkgs.copilot-language-server does not help,
+  # since that is a wrapper around the same nix node.
+  #
+  # The server has a first-class switch for this (internal.auth.tokenEncryption,
+  # reachable as GITHUB_COPILOT_-prefixed screaming snake case), and turning it
+  # off skips the keychain entirely, so no node churn can bring the prompt back.
+  #
+  # Trade-off: the OAuth token is then stored unencrypted. That is where it
+  # effectively was already -- ~/.config/github-copilot/apps.json holds ghu_
+  # tokens in plaintext regardless of this setting.
+  home.sessionVariables.GITHUB_COPILOT_AUTH_TOKEN_ENCRYPTION = "false";
+
   xdg.configFile."nvim".source = dotfilesRoot + /nvim;
   home.file.".local/share/nvim/nix-treesitter".source = tsBundle;
 }
