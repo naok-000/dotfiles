@@ -36,7 +36,12 @@ in {
   # nightly overlay swaps the build in without this module knowing about it.
   programs.neovim = {
     enable = true;
-    defaultEditor = true;
+    # defaultEditor is off because it defines home.sessionVariables.EDITOR, and
+    # nix/modules/shell/zsh.nix owns that option now that $EDITOR points at
+    # emacsclient. Two definitions of the same option are a build error unless
+    # they agree, which is the only reason this stayed unnoticed while both
+    # said "nvim".
+    defaultEditor = false;
     withRuby = true;
     withPython3 = true;
   };

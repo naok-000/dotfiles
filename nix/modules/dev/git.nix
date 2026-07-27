@@ -15,7 +15,11 @@ in {
         email = "naotaro.kobayashi.000@gmail.com";
       };
       core = {
-        editor = "nvim";
+        # Editor contract: this must track home.sessionVariables.EDITOR from
+        # nix/modules/shell/zsh.nix. core.editor outranks $EDITOR, so leaving a
+        # literal here would silently keep git on a different editor from every
+        # other CLI tool.
+        editor = config.home.sessionVariables.EDITOR;
       };
       gpg =
         {
