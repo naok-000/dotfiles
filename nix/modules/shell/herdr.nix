@@ -7,6 +7,12 @@ in {
     settings = {
       onboarding = false;
 
+      # herdr's default prefix is ctrl+b, which is backward-char in the Emacs
+      # running inside its panes. ctrl+t only costs transpose-chars. Kept in
+      # sync with the tmux prefix in ./tmux.nix -- pressing it twice sends a
+      # literal C-t, so both the nested tmux and Emacs still see the key.
+      keys.prefix = "ctrl+t";
+
       theme = {
         name = "terminal";
 

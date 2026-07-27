@@ -27,15 +27,26 @@ local function foreground_process_name(pane)
 	return process:match("([^/\\]+)$")
 end
 
-local function is_tmux(pane)
-	return foreground_process_name(pane) == "tmux"
+-- Apps that bind CTRL|ALT h/j/k/l themselves: multiplexers with their own
+-- panes, and Emacs (C-M-h is mark-defun, C-M-k kill-sexp, ...). Emacs running
+-- inside herdr is covered by herdr, which passes keys it has not bound through
+-- to the focused pane -- the foreground process there is herdr, never Emacs.
+local navigation_owners = {
+	emacs = true,
+	emacsclient = true,
+	herdr = true,
+	tmux = true,
+}
+
+local function owns_navigation_keys(pane)
+	return navigation_owners[foreground_process_name(pane)] == true
 end
 
 local function smart_navigate(key)
 	local direction = direction_keys[key]
 
 	return wezterm.action_callback(function(window, pane)
-		if is_vim(pane) or is_tmux(pane) then
+		if is_vim(pane) or owns_navigation_keys(pane) then
 			window:perform_action(act.SendKey({ key = key, mods = "CTRL|ALT" }), pane)
 			return
 		end
@@ -94,7 +105,11 @@ local function copy_selection_and_close()
 end
 
 function M.apply(config)
-	config.leader = { key = "s", mods = "CTRL", timeout_milliseconds = 1000 }
+	-- CMD, not CTRL: macOS never delivers CMD chords to terminal applications,
+	-- so the leader cannot collide with a TUI. C-s was taken from Emacs
+	-- (isearch). Karabiner's "Tap Left Command for ESC" rule only fires on a
+	-- lone tap, so CMD-s still arrives here.
+	config.leader = { key = "s", mods = "SUPER", timeout_milliseconds = 1000 }
 	config.keys = {
 		{
 			key = "Enter",

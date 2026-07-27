@@ -3,7 +3,13 @@
 in {
   programs.tmux = {
     enable = true;
-    prefix = "C-b";
+    # C-b is backward-char in Emacs; C-t only costs transpose-chars. Sharing
+    # the key with the herdr prefix in ./herdr.nix is fine even when tmux is
+    # nested inside a herdr pane: herdr sends a literal prefix when its prefix
+    # is pressed twice, so `C-t C-t` reaches the inner tmux. Home Manager adds
+    # the mirror-image `C-t send-prefix`, which is what lets transpose-chars
+    # through to Emacs.
+    prefix = "C-t";
     mouse = true;
     keyMode = "vi";
     terminal = "tmux-256color";
