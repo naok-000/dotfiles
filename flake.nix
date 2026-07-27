@@ -60,6 +60,24 @@
         inherit lib neovim-nightly-overlay llm-agents markdown-formatter-ja orgo nightlyEditors;
       };
 
+    # Unfree packages are opted into one at a time rather than with a blanket
+    # allowUnfree, so that adding one stays a visible decision.
+    unfreePackages = [
+      # GitHub Copilot Product Specific Terms. Pulled in by
+      # nix/home/packages.nix so copilot.vim can run a pinned language server
+      # instead of shelling out to npx on every startup.
+      "copilot-language-server"
+    ];
+
+    # The nixpkgs `config` every profile shares. It has to be handed out twice:
+    # mkPkgs imports nixpkgs itself, but darwinSystem builds its own pkgs
+    # through the nixpkgs module, so nix/darwin/system.nix takes this through
+    # specialArgs the same way it already takes the overlays.
+    nixpkgsConfig = {
+      allowUnfreePredicate = pkg:
+        builtins.elem (lib.getName pkg) unfreePackages;
+    };
+
     mkPkgs = {
       system,
       nightlyEditors ? false,
@@ -67,6 +85,7 @@
       import nixpkgs {
         inherit system;
         overlays = overlaysFor {inherit nightlyEditors;};
+        config = nixpkgsConfig;
       };
 
     # Optional package groups from nix/home/packages.nix, plus the toggle that
@@ -189,7 +208,7 @@
       nix-darwin.lib.darwinSystem {
         inherit system;
         specialArgs = {
-          inherit username homeDirectory;
+          inherit username homeDirectory nixpkgsConfig;
           overlays = overlaysFor {inherit (features) nightlyEditors;};
           hostPlatform = system;
           configurationRevision = self.rev or self.dirtyRev or null;

@@ -5,6 +5,7 @@
   homeDirectory,
   hostPlatform,
   overlays,
+  nixpkgsConfig,
   configurationRevision,
   ...
 }: {
@@ -14,6 +15,9 @@
 
   nixpkgs.hostPlatform = hostPlatform;
   nixpkgs.overlays = overlays;
+  # Shared with the standalone Home Manager profiles; defined in flake.nix so
+  # the unfree allowlist has one home.
+  nixpkgs.config = nixpkgsConfig;
 
   environment.systemPackages = [
     pkgs.vim
