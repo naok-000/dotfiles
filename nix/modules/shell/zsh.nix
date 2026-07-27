@@ -3,7 +3,23 @@
   pkgs,
   lib,
   ...
-}: {
+}: let
+  # Editor contract: nix/modules/dev/git.nix reads this back out of
+  # home.sessionVariables as core.editor.
+  #
+  # emacsclient attaches to the launchd daemon from nix/modules/dev/emacs.nix,
+  # so the frame opens instantly instead of paying a cold Emacs startup on every
+  # `git commit`.
+  #
+  # `--alternate-editor=` (an empty value) makes emacsclient start a daemon
+  # itself and reconnect when none is running -- it covers the hosts with no
+  # launchd agent (WSL, NixOS) and the window before the agent comes up on a
+  # fresh login. It is the same thing as `-a ''`, spelled without quotes because
+  # not every consumer goes through a shell: Claude Code splits the value on
+  # spaces and spawns it directly, so a quoted empty argument would reach
+  # emacsclient as a literal `''`.
+  editorCommand = "emacsclient -nw --alternate-editor=";
+in {
   home.sessionPath =
     [
       "$HOME/.local/bin"
@@ -22,7 +38,13 @@
     {
       COLORTERM = "truecolor";
       LANG = "en_US.UTF-8";
-      EDITOR = "nvim";
+      EDITOR = editorCommand;
+      # VISUAL outranks EDITOR in Claude Code and in plenty of other CLI tools,
+      # and programs.neovim.defaultEditor used to set both -- so defining only
+      # EDITOR would leave a stale VISUAL=nvim in every shell, tmux server, and
+      # long-lived process that predates the switch, and those would keep
+      # opening Neovim. Overwrite it rather than relying on it being absent.
+      VISUAL = editorCommand;
     }
     // lib.optionalAttrs pkgs.stdenv.isDarwin {
       STM32_PRG_PATH = "/Applications/STMicroelectronics/STM32Cube/STM32CubeProgrammer/STM32CubeProgrammer.app/Contents/MacOs/bin";

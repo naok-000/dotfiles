@@ -26,6 +26,18 @@
   :ensure t
   :bind (("C-x g" . magit-status)))
 
+;; git-commit carries no autoload cookie upstream, on purpose: autoloading it
+;; would immediately pull in magit-git/magit-mode/magit-process, so the library
+;; only ever loads because something else loaded magit. With magit deferred to
+;; its :bind, nothing does -- and git spawning `emacsclient` as $EDITOR
+;; (nix/modules/shell/zsh.nix) then leaves COMMIT_EDITMSG in fundamental-mode,
+;; with no text-mode-hook and so no `my/skk-latin-mode'. Demanding it costs
+;; about a second, paid once when the launchd daemon starts, and gives every
+;; commit-message buffer text-mode plus C-c C-c / C-c C-k.
+(use-package git-commit
+  :ensure magit
+  :demand t)
+
 (use-package dired
   :ensure nil
   :hook ((dired-mode . dired-hide-details-mode)
