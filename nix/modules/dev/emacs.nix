@@ -99,6 +99,21 @@
   #    Locale contract: this must track home.sessionVariables.LANG from
   #    nix/modules/shell/zsh.nix, so that a daemon frame and an Emacs
   #    started from the shell agree on coding systems.
+  # 7. COLORTERM is passed for the same reason and under the same contract.
+  #    Emacs decides how many colours a tty has when it initialises the
+  #    terminal, and it takes truecolor from COLORTERM -- terminfo does not
+  #    advertise it (xterm-256color says colors#256, and Emacs ignores the
+  #    `RGB' extension). Without it an `emacsclient -nw' frame is capped at
+  #    256 colours and modus-operandi-tinted's #fbf7f0 background is rounded
+  #    to color-255, #eeeeee: a flat grey with none of the cream in it.
+  #
+  #    Passing it from the client is not enough. emacsclient does forward
+  #    COLORTERM into the frame's environment, but the terminal's colour
+  #    depth is already fixed by then, so the frame reads "truecolor" and
+  #    still draws in 256 colours. It has to be in the daemon's own
+  #    environment, which on a Mac means here. Hosts without launchd start
+  #    the daemon from a shell via `emacsclient --alternate-editor=', where
+  #    it is inherited already.
   launchd.agents.emacs = {
     enable = pkgs.stdenv.hostPlatform.isDarwin;
     config = {
@@ -106,7 +121,10 @@
         "${pkgs.emacs}/Applications/Emacs.app/Contents/MacOS/Emacs"
         "--fg-daemon"
       ];
-      EnvironmentVariables.LANG = config.home.sessionVariables.LANG;
+      EnvironmentVariables = {
+        LANG = config.home.sessionVariables.LANG;
+        COLORTERM = config.home.sessionVariables.COLORTERM;
+      };
       RunAtLoad = true;
       KeepAlive = {
         Crashed = true;
