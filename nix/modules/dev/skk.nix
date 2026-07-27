@@ -6,8 +6,29 @@
 }: let
   skkDataDir = ".local/skk";
   skkDir = "${config.home.homeDirectory}/${skkDataDir}";
-  skkUserDictionary = "skk-jisyo.utf8";
-  userDictionary = "${skkDir}/${skkUserDictionary}";
+
+  # One user dictionary per editor, deliberately not shared. DDSKK and
+  # skkeleton both rewrite their user dictionary *wholesale* on every
+  # registration -- DDSKK because of skk-save-jisyo-instantly, skkeleton
+  # because of its immediatelyDictionaryRW default -- and neither takes a lock.
+  # Pointed at one file they overwrite each other, and whichever saves last
+  # silently drops the other's entries. DDSKK is the only one that notices: its
+  # skk-check-size-and-do-save-jisyo compares what it is about to write against
+  # the file on disk and asks whether to save a dictionary that "got smaller".
+  # That prompt is a real data-loss warning, not noise, so the fix is to stop
+  # the collision rather than to silence the check.
+  #
+  # The two still see each other's words: each side registers the other's file
+  # as a read-only search dictionary. See emacs/lisp/my-japanese.el and
+  # nvim/lua/plugins/skkeleton.lua -- new entries show up there on the next
+  # dictionary load, not instantly.
+  #
+  # ddskk keeps the historical file name so its existing dictionary carries
+  # over untouched.
+  userDictionaries = [
+    "${skkDir}/skk-jisyo.utf8"
+    "${skkDir}/skk-jisyo.skkeleton.utf8"
+  ];
 
   # SKK dictionary packages mapped to the files taken from each one. The same
   # file list is mirrored in emacs/lisp/my-japanese.el for DDSKK; keep both in
@@ -46,17 +67,18 @@
 in {
   home.file = lib.listToAttrs dictionaryFiles;
 
+  # Seed only. An existing dictionary is never touched, so this is safe to
+  # re-run and safe to add a new dictionary to.
   home.activation.skkUserDictionary =
     lib.hm.dag.entryAfter [
       "writeBoundary"
     ] ''
-            mkdir -p "${skkDir}"
+      mkdir -p "${skkDir}"
 
-            if [[ ! -e "${userDictionary}" ]]; then
-              cat > "${userDictionary}" <<'EOF'
-      ;; okuri-ari entries.
-      ;; okuri-nasi entries.
-      EOF
-            fi
+      for jisyo in ${lib.escapeShellArgs userDictionaries}; do
+        if [[ ! -e "$jisyo" ]]; then
+          printf '%s\n' ';; okuri-ari entries.' ';; okuri-nasi entries.' > "$jisyo"
+        fi
+      done
     '';
 }

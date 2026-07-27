@@ -25,12 +25,21 @@ return {
 					skk_dir .. "/SKK-JISYO.propernoun",
 					skk_dir .. "/SKK-JISYO.jinmei",
 					skk_dir .. "/SKK-JISYO.fullname",
+					-- ddskk のユーザ辞書．読み取り専用の検索対象として登録して
+					-- おくことで，Emacs で登録した語をここでも変換できる．
+					-- UTF-8 なので明示指定が必要（他は既定の euc-jp）．
+					-- 反映は次回起動時．
+					{ skk_dir .. "/skk-jisyo.utf8", "utf-8" },
 				},
 				completionRankFile = skk_dir .. "/rank.json",
 				eggLikeNewline = true,
 				markerHenkan = "",
 				markerHenkanSelect = "",
-				userDictionary = skk_dir .. "/skk-jisyo.utf8",
+				-- ddskk とは別ファイル．両者とも確定のたびにユーザ辞書を丸ごと
+				-- 書き換える（skkeleton は immediatelyDictionaryRW，ddskk は
+				-- skk-save-jisyo-instantly）ので，共有すると後に保存した側が
+				-- 相手の登録語を黙って捨てる．詳細は nix/modules/dev/skk.nix．
+				userDictionary = skk_dir .. "/skk-jisyo.skkeleton.utf8",
 			}
 
 			vim.fn["skkeleton#config"](skkeleton_config)

@@ -16,6 +16,15 @@
 (defvar my/skk-user-dictionary
   (expand-file-name "skk-jisyo.utf8" my/skk-directory))
 
+;; skkeleton's user dictionary, which DDSKK reads but never writes. Both
+;; editors rewrite their user dictionary wholesale on every registration, so
+;; they get a file each -- see nix/modules/dev/skk.nix for why sharing one
+;; loses words. Reading it back is what keeps words registered in Neovim
+;; reachable from Emacs; they appear on the next dictionary load, so a running
+;; daemon picks them up when it is restarted.
+(defvar my/skk-skkeleton-dictionary
+  (cons (expand-file-name "skk-jisyo.skkeleton.utf8" my/skk-directory) 'utf-8))
+
 (defvar my/skk-global-dictionaries
   (mapcar
    (lambda (file) (cons (expand-file-name file my/skk-directory) 'euc-jp))
@@ -96,7 +105,36 @@
 (with-eval-after-load 'skk
   (setq-default skk-kutouten-type 'en)
   (setopt skk-rom-kana-rule-list
-          (append my/skk-rom-kana-rule-list skk-rom-kana-rule-list)))
+          (append my/skk-rom-kana-rule-list skk-rom-kana-rule-list))
+
+  ;; Search skkeleton's user dictionary as well, so words registered in Neovim
+  ;; can be converted here. Read-only -- DDSKK never writes it.
+  ;;
+  ;; LIMIT 0 means linear search. skk-extra-jisyo-file-list would have been the
+  ;; obvious home for this, but skk-search-extra-jisyo-files hardcodes LIMIT
+  ;; 10000, i.e. binary search, and skkeleton sorts its output with
+  ;; JavaScript's localeCompare rather than the codepoint order DDSKK's binary
+  ;; search assumes. Where the two collations disagree the search lands in the
+  ;; wrong window and silently finds nothing. DDSKK documents the way out --
+  ;; "if the dictionary is not sorted, LIMIT must be 0" -- and the file is tens
+  ;; of kilobytes, so scanning all of it costs nothing.
+  ;;
+  ;; Inserted right after the personal dictionary so these candidates rank
+  ;; alongside the user's own words instead of behind SKK-JISYO.L.
+  (let* ((entry '(skk-search-jisyo-file my/skk-skkeleton-dictionary 0 t))
+         (personal '(skk-search-jisyo-file skk-jisyo 0 t)))
+    (unless (member entry skk-search-prog-list)
+      (let ((progs (mapcan (lambda (prog)
+                             (if (equal prog personal)
+                                 (list prog entry)
+                               (list prog)))
+                           skk-search-prog-list)))
+        (setopt skk-search-prog-list
+                (if (member entry progs)
+                    progs
+                  ;; Upstream changed the default; fall back to the end rather
+                  ;; than dropping the dictionary.
+                  (append progs (list entry))))))))
 
 ;; DDSKK's autoloads register (when window-system (ccc-setup)) on
 ;; after-init-hook (skk.el:5336). window-system is nil in a daemon, so ccc
