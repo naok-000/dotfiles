@@ -29,7 +29,11 @@ See `README.md` for the NixOS-WSL and Ubuntu profiles.
 
 - Entry point: `flake.nix`
   - Profiles (`kobayashinaotaro`, `ubuntu`, `nixos-wsl`) are declared in one
-    `profiles` attrset; each carries its identity, signing key, and features.
+    `profiles` attrset; each carries its identity and features.
+  - SSH keys are not part of a profile. Both live at fixed paths shared by
+    every machine (`~/.ssh/id_ed25519`, `~/.ssh/id_ed25519_sign`); the signing
+    one is wired up in `nix/modules/dev/git.nix`. See README.md, "SSH keys",
+    before changing either name.
   - Home Manager is loaded from `nix/home/default.nix` for every profile.
 - System-level configuration: `nix/darwin/system.nix`, `nix/nixos/wsl.nix`
 - Add packages: `nix/home/packages.nix`

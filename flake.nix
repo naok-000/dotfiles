@@ -126,7 +126,6 @@
         system = "aarch64-darwin";
         username = "kobayashinaotaro";
         homeDirectory = "/Users/kobayashinaotaro";
-        githubSigningKey = "/Users/kobayashinaotaro/.ssh/id_ed25519-github_sign";
         features = allFeatures;
       };
 
@@ -134,7 +133,6 @@
         system = "x86_64-linux";
         username = "naotaro-kobayashi";
         homeDirectory = "/home/naotaro-kobayashi";
-        githubSigningKey = "/home/naotaro-kobayashi/.ssh/id_ed25519-github_sign_ubuntu";
         features = linuxFeatures;
       };
 
@@ -142,9 +140,6 @@
         system = "x86_64-linux";
         username = "naotaro-kobayashi";
         homeDirectory = "/home/naotaro-kobayashi";
-        # NixOS-WSL forwards the Windows SSH agent, so the signing key is
-        # resolved at runtime with `ssh-add -L` instead of a fixed path.
-        githubSigningKey = null;
         features = linuxFeatures;
       };
     };
@@ -177,7 +172,6 @@
     mkHomeManagerModule = {
       username,
       homeDirectory,
-      githubSigningKey,
       dotfilesMutableRoot,
       features,
       ...
@@ -186,7 +180,7 @@
       home-manager.useUserPackages = true;
       home-manager.backupFileExtension = "backup";
       home-manager.extraSpecialArgs = {
-        inherit dotfilesRoot dotfilesMutableRoot githubSigningKey features;
+        inherit dotfilesRoot dotfilesMutableRoot features;
       };
       home-manager.users.${username} =
         {
@@ -231,7 +225,6 @@
       system,
       username,
       homeDirectory,
-      githubSigningKey,
       dotfilesMutableRoot,
       features,
     }:
@@ -241,7 +234,7 @@
           inherit (features) nightlyEditors;
         };
         extraSpecialArgs = {
-          inherit dotfilesRoot dotfilesMutableRoot githubSigningKey features;
+          inherit dotfilesRoot dotfilesMutableRoot features;
         };
         modules = [
           ./nix/home/default.nix
