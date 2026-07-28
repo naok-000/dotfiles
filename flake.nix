@@ -258,6 +258,7 @@
       modules = [
         nixos-wsl.nixosModules.default
         ./nix/nixos/wsl.nix
+        ./nix/modules/dev/fonts.nix
       ];
     };
 

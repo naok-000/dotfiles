@@ -29,6 +29,9 @@ require("lazy").setup({
     { import = "plugins" },
   },
   lockfile = lockfile,
+  -- Rock dependencies come from Nix (see nix/modules/dev/nvim.nix), so never
+  -- build them at runtime.
+  rocks = { enabled = false },
   -- Configure any other settings here. See the documentation for more details.
   -- colorscheme that will be used when installing plugins.
   -- install = { colorscheme = { "habamax" } },
