@@ -25,9 +25,13 @@
 (defvar my/skk-skkeleton-dictionary
   (cons (expand-file-name "skk-jisyo.skkeleton.utf8" my/skk-directory) 'utf-8))
 
+;; UTF-8, not the EUC upstream ships: nix/modules/dev/skk.nix converts every
+;; dictionary at build time, because the JIS X 0213 files (JIS3_4 and friends,
+;; which hold ① ❶ ㋐ and the rest) are euc-jis-2004 rather than euc-jp and
+;; skkeleton cannot decode that at all.
 (defvar my/skk-global-dictionaries
   (mapcar
-   (lambda (file) (cons (expand-file-name file my/skk-directory) 'euc-jp))
+   (lambda (file) (cons (expand-file-name file my/skk-directory) 'utf-8))
    '("SKK-JISYO.L"
      "SKK-JISYO.itaiji"
      "SKK-JISYO.itaiji.JIS3_4"
@@ -45,7 +49,8 @@
      "SKK-JISYO.edict"
      "SKK-JISYO.propernoun"
      "SKK-JISYO.jinmei"
-     "SKK-JISYO.fullname")))
+     "SKK-JISYO.fullname"
+     "SKK-JISYO.assoc")))
 
 (defconst my/skk-rom-kana-rule-list
   '(("," nil "，")
