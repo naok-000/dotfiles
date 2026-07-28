@@ -31,6 +31,14 @@
     name = "nix-treesitter-bundle";
     paths = [tsSelected] ++ tsSelected.dependencies;
   };
+
+  # image.nvim's magick_rock processor needs the `magick` rock built against the
+  # same LuaJIT that Neovim embeds. programs.neovim.extraLuaPackages cannot be
+  # used: Home Manager wraps with wrapRc = false, which drops the generated
+  # package.path/package.cpath snippet, so the rock never reaches Neovim. Export
+  # the paths on the wrapper instead, the way nixpkgs' makeNeovimConfig does.
+  nvimLua = pkgs.neovim-unwrapped.lua;
+  nvimLuaEnv = nvimLua.withPackages (ps: [ps.magick]);
 in {
   # package is left at the Home Manager default, pkgs.neovim-unwrapped, so the
   # nightly overlay swaps the build in without this module knowing about it.
@@ -44,6 +52,16 @@ in {
     defaultEditor = false;
     withRuby = true;
     withPython3 = true;
+    extraWrapperArgs = [
+      "--prefix"
+      "LUA_PATH"
+      ";"
+      (nvimLua.pkgs.luaLib.genLuaPathAbsStr nvimLuaEnv)
+      "--prefix"
+      "LUA_CPATH"
+      ";"
+      (nvimLua.pkgs.luaLib.genLuaCPathAbsStr nvimLuaEnv)
+    ];
   };
 
   home.sessionVariables.NVIM_LAZY_LOCKFILE = "${dotfilesMutableRoot}/nvim/lazy-lock.json";

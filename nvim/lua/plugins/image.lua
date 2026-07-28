@@ -1,4 +1,6 @@
 return {
 	"3rd/image.nvim",
-	opts = {},
+	opts = {
+		processor = "magick_rock",
+	},
 }
