@@ -5,31 +5,43 @@ return {
 		config = function()
 			local skk_dir = vim.fn.expand("~/.local/skk")
 
+			-- 全辞書 UTF-8．上流は EUC だが，JIS X 0213 を含む辞書
+			-- （JIS3_4 など．① ❶ ㋐ はここにある）は euc-jis-2004 で，
+			-- skkeleton はこれを復号できない．nix/modules/dev/skk.nix が
+			-- ビルド時に変換している．
+			--
+			-- エンコーディングは省略せず明示する．省略すると skkeleton は
+			-- encoding.detect に委ねるが，これは JIS3_4 系を "UNICODE" と
+			-- 誤判定するなど当てにならない．
+			local function dictionary(name)
+				return { skk_dir .. "/" .. name, "utf-8" }
+			end
+
 			local skkeleton_config = {
 				globalDictionaries = {
-					skk_dir .. "/SKK-JISYO.L",
-					skk_dir .. "/SKK-JISYO.itaiji",
-					skk_dir .. "/SKK-JISYO.itaiji.JIS3_4",
-					skk_dir .. "/SKK-JISYO.JIS2",
-					skk_dir .. "/SKK-JISYO.JIS2004",
-					skk_dir .. "/SKK-JISYO.JIS3_4",
-					skk_dir .. "/SKK-JISYO.law",
-					skk_dir .. "/SKK-JISYO.mazegaki",
-					skk_dir .. "/SKK-JISYO.geo",
-					skk_dir .. "/SKK-JISYO.station",
-					skk_dir .. "/SKK-JISYO.zipcode",
-					skk_dir .. "/SKK-JISYO.office.zipcode",
-					skk_dir .. "/SKK-JISYO.china_taiwan",
-					skk_dir .. "/SKK-JISYO.okinawa",
-					skk_dir .. "/SKK-JISYO.edict",
-					skk_dir .. "/SKK-JISYO.propernoun",
-					skk_dir .. "/SKK-JISYO.jinmei",
-					skk_dir .. "/SKK-JISYO.fullname",
+					dictionary("SKK-JISYO.L"),
+					dictionary("SKK-JISYO.itaiji"),
+					dictionary("SKK-JISYO.itaiji.JIS3_4"),
+					dictionary("SKK-JISYO.JIS2"),
+					dictionary("SKK-JISYO.JIS2004"),
+					dictionary("SKK-JISYO.JIS3_4"),
+					dictionary("SKK-JISYO.law"),
+					dictionary("SKK-JISYO.mazegaki"),
+					dictionary("SKK-JISYO.geo"),
+					dictionary("SKK-JISYO.station"),
+					dictionary("SKK-JISYO.zipcode"),
+					dictionary("SKK-JISYO.office.zipcode"),
+					dictionary("SKK-JISYO.china_taiwan"),
+					dictionary("SKK-JISYO.okinawa"),
+					dictionary("SKK-JISYO.edict"),
+					dictionary("SKK-JISYO.propernoun"),
+					dictionary("SKK-JISYO.jinmei"),
+					dictionary("SKK-JISYO.fullname"),
+					dictionary("SKK-JISYO.assoc"),
 					-- ddskk のユーザ辞書．読み取り専用の検索対象として登録して
 					-- おくことで，Emacs で登録した語をここでも変換できる．
-					-- UTF-8 なので明示指定が必要（他は既定の euc-jp）．
 					-- 反映は次回起動時．
-					{ skk_dir .. "/skk-jisyo.utf8", "utf-8" },
+					dictionary("skk-jisyo.utf8"),
 				},
 				completionRankFile = skk_dir .. "/rank.json",
 				eggLikeNewline = true,
