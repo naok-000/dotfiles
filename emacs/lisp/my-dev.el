@@ -11,8 +11,6 @@
 
 (setopt treesit-font-lock-level 4)
 
-;; Prefer built-in tree-sitter modes where a classic mode already owns
-;; the file extension.
 (setopt major-mode-remap-alist
         '((python-mode . python-ts-mode)
           (c-mode . c-ts-mode)
@@ -22,7 +20,6 @@
           (js-json-mode . json-ts-mode)
           (conf-toml-mode . toml-ts-mode)))
 
-;; File associations Emacs does not provide out of the box.
 ;; Deliberate tiering: modes without an eglot hook below (c/c++, go, bash,
 ;; yaml, dockerfile) get tree-sitter highlighting only, because their
 ;; language servers are not provisioned in nix/home/packages.nix.
@@ -61,7 +58,6 @@
   :custom
   (eglot-autoshutdown t)
   :config
-  ;; Modes missing from the built-in `eglot-server-programs'.
   (add-to-list 'eglot-server-programs '(nix-ts-mode . ("nil")))
   (add-to-list 'eglot-server-programs '(toml-ts-mode . ("taplo" "lsp" "stdio"))))
 

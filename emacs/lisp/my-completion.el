@@ -1,17 +1,11 @@
 ;;; my-completion.el --- Minibuffer and completion settings -*- lexical-binding: t -*-
 
+;; Nothing here configures the stock *Completions* buffer: vertico replaces it
+;; in the minibuffer and corfu replaces it in-buffer, so those options never
+;; reach a display.
 (setopt enable-recursive-minibuffers t)
 (setopt completion-cycle-threshold 1)
-(setopt completions-detailed t)
 (setopt tab-always-indent 'complete)
-(setopt completion-styles '(basic initials substring))
-(setopt completion-auto-help 'always)
-(setopt completions-max-height 20)
-(setopt completions-format 'one-column)
-(setopt completions-group t)
-(setopt completion-auto-select 'second-tab)
-
-(keymap-set minibuffer-mode-map "TAB" #'minibuffer-complete)
 
 (use-package which-key
   :ensure t
@@ -19,7 +13,20 @@
   (which-key-mode))
 
 (use-package consult
-  :ensure t)
+  :ensure t
+  :bind (("C-x b" . consult-buffer)
+         ("M-y" . consult-yank-pop)
+         ("M-g i" . consult-imenu)
+         ("M-s l" . consult-line)
+         ("M-s r" . consult-ripgrep))
+  :custom
+  ;; Without this the source narrowing that consult-buffer is built around has
+  ;; no key to reach it.
+  (consult-narrow-key "<")
+  ;; consult-xref is autoloaded, so pointing xref here still leaves consult
+  ;; itself deferred until something actually lists references.
+  (xref-show-xrefs-function #'consult-xref)
+  (xref-show-definitions-function #'consult-xref))
 
 (use-package vertico
   :ensure t
@@ -64,6 +71,12 @@
   :config
   (nerd-icons-completion-mode 1)
   (add-hook 'marginalia-mode-hook #'nerd-icons-completion-marginalia-setup))
+
+(use-package nerd-icons-corfu
+  :ensure t
+  :after (corfu nerd-icons)
+  :config
+  (add-to-list 'corfu-margin-formatters #'nerd-icons-corfu-formatter))
 
 (provide 'my-completion)
 

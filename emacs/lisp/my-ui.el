@@ -1,11 +1,6 @@
 ;;; my-ui.el --- Interface defaults -*- lexical-binding: t -*-
 
-(setopt line-number-mode t
-        column-number-mode t
-        x-underline-at-descent-line nil
-        switch-to-buffer-obey-display-actions t
-        show-trailing-whitespace nil
-        indicate-buffer-boundaries nil)
+(setopt switch-to-buffer-obey-display-actions t)
 
 (setopt mouse-wheel-tilt-scroll t
         mouse-wheel-flip-direction t)
@@ -47,18 +42,50 @@
      tab-bar-format-global))
   :config
   (tab-bar-mode 1)
-  (tab-bar-history-mode 1)
-  (set-face-attribute 'tab-bar nil
-                      :inherit 'default
-                      :box nil)
-  (set-face-attribute 'tab-bar-tab nil
-                      :inherit 'mode-line
-                      :box nil
-                      :weight 'semibold)
-  (set-face-attribute 'tab-bar-tab-inactive nil
-                      :inherit 'mode-line-inactive
-                      :box nil
-                      :weight 'regular))
+  (tab-bar-history-mode 1))
+
+(use-package spacious-padding
+  :ensure t
+  :custom
+  (spacious-padding-widths
+   '( :internal-border-width 18
+      :header-line-width 4
+      :mode-line-width 6
+      :tab-width 4
+      :right-divider-width 24
+      :scroll-bar-width 8
+      :fringe-width 10))
+  ;; Pinned to the default: enabling it separates the mode line with an overline
+  ;; instead of a background, and tty frames cannot draw one, so they would be
+  ;; left with no visible mode line.  A background band plus :box degrades
+  ;; cleanly, since tty simply ignores the :box.
+  (spacious-padding-subtle-frame-lines nil)
+  :config
+  ;; spacious-padding-set-faces reads (face-background 'default) from the
+  ;; selected frame, and the daemon's initial frame is a terminal one answering
+  ;; "unspecified-bg", which would poison the fringe and :box colours.  Once
+  ;; enabled it tracks later frames on after-make-frame-functions itself.
+  (defun my/spacious-padding-enable (&optional frame)
+    (when (display-graphic-p frame)
+      (remove-hook 'after-make-frame-functions #'my/spacious-padding-enable)
+      (with-selected-frame (or frame (selected-frame))
+        (spacious-padding-mode 1))))
+  (if (display-graphic-p)
+      (spacious-padding-mode 1)
+    (add-hook 'after-make-frame-functions #'my/spacious-padding-enable)))
+
+;; spacious-padding paints vertical-border with bg-main, which is the intent on
+;; GUI frames but erases the only window separator a tty frame has -- it gets no
+;; window divider.  Two subtleties force the exact shape of this: it must be an
+;; override spec rather than custom-set-faces, because spacious-padding enables
+;; a theme of its own after the user theme and so wins the theme ordering; and
+;; the colours must be reset to unspecified before :inherit, which otherwise
+;; supplies nothing over the explicit ones spacious-padding already set.
+(face-spec-set 'vertical-border
+               '((((type tty))
+                  :foreground unspecified :background unspecified
+                  :inherit shadow))
+               'face-override-spec)
 
 (provide 'my-ui)
 

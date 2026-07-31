@@ -20,7 +20,11 @@
 
 (use-package markdown-mode
   :ensure t
-  :mode ("\\.md\\'" . markdown-mode))
+  :mode ("\\.md\\'" . markdown-mode)
+  :hook ((markdown-mode . visual-line-mode)
+         ;; mixed-pitch rather than variable-pitch: code spans, blocks and
+         ;; tables have to stay monospaced to keep their alignment.
+         (markdown-mode . mixed-pitch-mode)))
 
 (use-package magit
   :ensure t
@@ -37,6 +41,23 @@
 (use-package git-commit
   :ensure magit
   :demand t)
+
+;; :demand because :hook alone defers the package until magit refreshes, which
+;; would leave global-diff-hl-mode in :config unrun.
+(use-package diff-hl
+  :ensure t
+  :demand t
+  :hook ((magit-pre-refresh . diff-hl-magit-pre-refresh)
+         (magit-post-refresh . diff-hl-magit-post-refresh))
+  :custom
+  (diff-hl-draw-borders nil)
+  :config
+  (global-diff-hl-mode 1))
+
+(use-package pulsar
+  :ensure t
+  :config
+  (pulsar-global-mode 1))
 
 (use-package dired
   :ensure nil
@@ -74,28 +95,12 @@
 
 (global-set-key (kbd "C-c g") #'my/ghq-dired)
 
+;; The built-in project-prefix-map on C-x p already covers everything a C-c p
+;; prefix would rebind, so only the one command missing from it is added here.
 (use-package project
   :ensure nil
-  :bind
-  (("C-c p p" . project-switch-project)
-   ("C-c p a" . project-remember-projects-under)
-   ("C-c p f" . project-find-file)
-   ("C-c p s" . project-find-regexp)
-   ("C-c p d" . project-dired)
-   ("C-c p b" . project-switch-to-buffer)
-   ("C-c p e" . project-eshell)
-   ("C-c p c" . project-compile)
-   ("C-c p k" . project-kill-buffers)
-   ("C-c p g" . my/ghq-dired))
-  :custom
-  (project-switch-commands
-   '((project-find-file "Find file")
-     (project-find-regexp "Search")
-     (project-dired "Dired")
-     (project-eshell "Eshell")
-     (project-compile "Compile")
-     (project-switch-to-buffer "Buffer")
-     (project-kill-buffers "Kill buffers"))))
+  :bind (:map project-prefix-map
+              ("a" . project-remember-projects-under)))
 
 (provide 'my-tools)
 
