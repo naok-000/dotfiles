@@ -18,6 +18,26 @@
             (agenda-structure . (variable-pitch light 1.20))
             (t . (1.0))))
 
+  ;; Flatten the mode line and tab bar by remapping palette entries rather than
+  ;; by set-face-attribute, so that spacious-padding -- which reapplies its own
+  ;; faces on enable-theme-functions and after-make-frame-functions -- cannot
+  ;; undo them.  Only assignments change; the colours themselves stay as
+  ;; nix/theme/modus-operandi-tinted.nix defines them for the other tools.
+  (setopt modus-themes-common-palette-overrides
+          '((border-mode-line-active unspecified)
+            (border-mode-line-inactive unspecified)
+            (bg-mode-line-active bg-dim)
+            (fg-mode-line-active fg-main)
+            (bg-mode-line-inactive bg-dim)
+            (fg-mode-line-inactive fg-dim)
+            (bg-tab-bar bg-main)
+            (bg-tab-current bg-dim)
+            (bg-tab-other bg-main)
+            ;; modus tints the fringe a step darker than the buffer, which reads
+            ;; as a band down each side once spacious-padding widens it, and
+            ;; olivetti-fringe inherits the same value into every Org buffer.
+            (fringe bg-main)))
+
   (modus-themes-load-theme 'modus-operandi-tinted)
 
   ;; skk-vars.el derives skk-background-mode from frame-background-mode, falling

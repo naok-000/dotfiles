@@ -39,32 +39,19 @@
   (setq-local line-spacing 0.2)
   (setq-local word-wrap-by-category t)
   (face-remap-add-relative 'default :weight 'regular)
+  ;; default is remapped a step up, so bold has to move too or the two land on
+  ;; the same weight and emphasis disappears.
   (face-remap-add-relative 'bold :weight 'semibold))
-
-(defun my/olivetti-hide-fringe (&optional frame)
-  "Make olivetti's fringes invisible by matching FRAME's default background.
-Does nothing on a terminal frame, which has no fringes and no resolvable
-background colour."
-  (when (display-graphic-p frame)
-    (with-selected-frame (or frame (selected-frame))
-      (set-face-attribute 'olivetti-fringe nil
-                          :background (face-background 'default nil t)
-                          :foreground (face-background 'default nil t)))))
 
 (use-package olivetti
   :ensure t
   :hook
   (org-mode . olivetti-mode)
   :custom
-  (olivetti-body-width 0.72)
-  :config
-  (my/olivetti-hide-fringe)
-  ;; Also on frame creation, because :config runs exactly once, whenever
-  ;; olivetti first loads. In a daemon that can be a terminal client, where
-  ;; face-background yields "unspecified-bg" -- so the attributes must not be
-  ;; taken from there, and skipping them would leave the plain `fringe' face in
-  ;; every later GUI frame for the rest of the session.
-  (add-hook 'after-make-frame-functions #'my/olivetti-hide-fringe))
+  ;; Columns rather than a fraction of the window: prose wants a fixed measure,
+  ;; and a fraction stretches the line past readability on a wide frame while
+  ;; wasting a fifth of a narrow split.
+  (olivetti-body-width 120))
 
 ;; :demand t loads org at daemon init instead of on first org-mode. That moves
 ;; org (0.32s measured) and ox-latex (0.18s, pulled in immediately by its own
@@ -195,6 +182,22 @@ background colour."
 (use-package mixed-pitch
   :ensure t
   :hook (org-mode . mixed-pitch-mode))
+
+;; org-modern-hide-stars and org-modern-block-fringe are left unset because
+;; org-modern disables both while org-indent-mode is on (org-modern.el:87,234),
+;; and my/org-mode-setup enables it.
+(use-package org-modern
+  :ensure t
+  :hook ((org-mode . org-modern-mode)
+         (org-agenda-finalize . org-modern-agenda))
+  :custom
+  ;; Neither the fold indicators nor replacement bullets: the headline level is
+  ;; already carried by org-level-N and org-indent-mode, so a glyph in front of
+  ;; it is decoration competing with the text.
+  (org-modern-star nil)
+  ;; org-modern rules tables with pixel-width :box, which drifts against
+  ;; mixed-pitch and the mixed-width glyphs of a Japanese table.
+  (org-modern-table nil))
 
 (use-package ox-latex
   :ensure nil

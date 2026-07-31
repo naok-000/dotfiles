@@ -40,7 +40,6 @@
 (load custom-file 'noerror)
 
 (setopt initial-major-mode 'fundamental-mode)
-(setopt display-time-default-load-average nil)
 (setopt sentence-end-double-space nil)
 
 (let ((state-directory
