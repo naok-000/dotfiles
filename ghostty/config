@@ -11,7 +11,7 @@ macos-titlebar-style = "hidden"
 window-padding-y = 0
 
 # Set background color and opacity
-background-image = "~/.config/ghostty/image/1363709.png"
+# background-image = "~/.config/ghostty/image/1363709.png"
 background-image-opacity = 0.15
 background-image-position = "center"
 background-image-fit = "cover"
