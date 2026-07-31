@@ -177,6 +177,8 @@
 (when (daemonp)
   (add-hook 'after-make-frame-functions #'my/skk-setup-color-cursor))
 
+;; Ghostty, WezTerm, and Herdr render ambiguous-width characters as one cell.
+(setopt cjk-ambiguous-chars-are-wide nil)
 (set-language-environment "Japanese")
 (prefer-coding-system 'utf-8)
 
