@@ -60,7 +60,27 @@ See `README.md` for the NixOS-WSL and Ubuntu profiles.
 - Add local abstractions only when they clearly reduce repeated complexity and remain simpler than using the existing tool directly.
 - Avoid thin `my/` wrappers around package commands. Use local helpers only when they encode real repository-specific policy or workflow.
 
-## Verification
+## Comments
+
+Write comments in English.
+
+Follow t_wada's split of where each kind of explanation belongs:
+
+| Where | What goes there |
+| --- | --- |
+| Code | How |
+| Tests | What |
+| Commit log | Why |
+| Code comments | Why not |
+
+"Why not" is not a literal phrasing rule. It means: comment the places where a
+later reader would stumble — where an obvious-looking alternative was rejected,
+where the code departs from the de-facto approach, or where the implementation
+is unavoidably complex. Explain what would go wrong the other way.
+
+Do not comment what the code already says. When an implementation is simply the
+correct and obvious one, it needs no comment at all — neither a "why" nor a
+"why not". Redundant comments are worse than none.
 
 Before reporting a change as done, run the checks that apply:
 
