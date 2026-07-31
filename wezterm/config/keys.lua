@@ -113,6 +113,11 @@ function M.apply(config)
 	config.keys = {
 		{
 			key = "Enter",
+			mods = "ALT",
+			action = act.DisableDefaultAssignment,
+		},
+		{
+			key = "Enter",
 			mods = "SHIFT",
 			action = act.SendString("\n"),
 		},
