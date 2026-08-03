@@ -6,6 +6,34 @@
 $ sudo nix run nix-darwin -- switch --flake .#kobayashinaotaro
 ```
 
+## Initial setup (lab Mac mini)
+
+Install Determinate Nix, clone this public repository, and apply the headless
+Mac mini profile:
+
+Before the first switch, remove the standalone GUI Tailscale app, empty the
+Trash, and reboot as described in Tailscale's macOS variant migration guide.
+This prevents the GUI and system variants from running together. Keep a local
+console available because the reboot interrupts the current Tailscale path.
+
+```console
+$ sudo nix run nix-darwin -- switch --flake .#naotaro-lab-macmini
+$ sudo tailscale up --hostname naotaro-lab-macmini --ssh
+```
+
+Verify SSH through the new CLI node before removing the old node from the
+Tailscale admin console.
+
+The profile manages the system `tailscaled` daemon, the WebDAV launch daemon,
+power settings, and a minimal Home Manager environment for Codex and Claude
+Code. It deliberately does not install Homebrew, GUI applications, Colima, or
+Docker.
+
+The WebDAV configuration and data stay outside the Nix store under
+`~/services/webdav/`. The profile expects `config.yml` to exist there before
+the first switch. Tailscale login, Tailscale Serve, GitHub keys, and agent login
+tokens are also machine-local state and are not stored in this repository.
+
 ## Initial setup (NixOS-WSL)
 
 Apply the stable NixOS system configuration first, then the standalone
@@ -28,6 +56,12 @@ $ nix run home-manager -- switch --flake .#ubuntu
 
 ```console
 $ sudo darwin-rebuild switch --flake .#kobayashinaotaro
+```
+
+## Update (lab Mac mini)
+
+```console
+$ sudo darwin-rebuild switch --flake .#naotaro-lab-macmini
 ```
 
 ## Update (NixOS-WSL)
@@ -178,7 +212,7 @@ connection after too many offered keys.
 
 - CLI and development tools are managed by Nix (`nix/home/packages.nix` and modules).
 - Fonts are managed by Nixpkgs through `nix/modules/dev/fonts.nix`.
-- GUI apps are managed by Homebrew Casks declared through `nix-darwin` `homebrew` options.
+- GUI apps on workstation profiles are managed by Homebrew Casks declared through `nix-darwin` `homebrew` options.
 - Avoid installing unmanaged packages with ad-hoc `brew install` where possible.
 
 ## WSL policy
@@ -197,14 +231,15 @@ connection after too many offered keys.
 | Profile | Output | Applied with |
 | --- | --- | --- |
 | `kobayashinaotaro` | `darwinConfigurations` | `darwin-rebuild` |
+| `naotaro-lab-macmini` | `darwinConfigurations` | `darwin-rebuild` |
 | `nixos-wsl` | `nixosConfigurations` + `homeConfigurations` | `nixos-rebuild` then `home-manager` |
 | `ubuntu` | `homeConfigurations` | `home-manager` |
 
 Optional package groups are selected per profile through the `features`
-attrset in `flake.nix`. macOS enables every group; both Linux profiles share
-the same lighter set, which drops LaTeX, GUI applications, cloud tooling,
-containers, virtualization, and embedded tooling. LLM agents stay enabled
-everywhere.
+attrset in `flake.nix`. The workstation macOS profile enables every group. The
+lab Mac mini and both Linux profiles use the lighter headless feature set,
+which drops LaTeX, GUI applications, cloud tooling, containers,
+virtualization, and embedded tooling. LLM agents stay enabled everywhere.
 
 The same attrset carries `nightlyEditors`, which is off on every profile. Left
 off, Neovim comes from the nixpkgs release and is fetched from the binary cache.
