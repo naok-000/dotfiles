@@ -104,7 +104,7 @@
       # sometimes fails to compile.
       nightlyEditors = false;
     };
-    linuxFeatures =
+    headlessFeatures =
       allFeatures
       // {
         latex = false;
@@ -114,6 +114,7 @@
         virtualization = false;
         embedded = false;
       };
+    linuxFeatures = headlessFeatures;
 
     mkProfile = profile @ {homeDirectory, ...}:
       profile
@@ -127,6 +128,24 @@
         username = "kobayashinaotaro";
         homeDirectory = "/Users/kobayashinaotaro";
         features = allFeatures;
+        darwinModules = [
+          ./nix/modules/dev/fonts.nix
+          ./nix/modules/dev/homebrew.nix
+          ./nix/modules/dev/case-sensitive-src.nix
+          ./nix/modules/dev/colima.nix
+          ./nix/modules/dev/mlx-lm-server.nix
+          ./nix/modules/dev/aerospace.nix
+        ];
+        homeModule = ./nix/home/default.nix;
+      };
+
+      naotaro-lab-macmini = mkProfile {
+        system = "aarch64-darwin";
+        username = "kobayashinaotaro";
+        homeDirectory = "/Users/kobayashinaotaro";
+        features = headlessFeatures;
+        darwinModules = [./nix/darwin/lab-macmini.nix];
+        homeModule = ./nix/home/lab-macmini.nix;
       };
 
       ubuntu = mkProfile {
@@ -174,6 +193,7 @@
       homeDirectory,
       dotfilesMutableRoot,
       features,
+      homeModule,
       ...
     }: {
       home-manager.useGlobalPkgs = true;
@@ -184,7 +204,7 @@
       };
       home-manager.users.${username} =
         {
-          imports = [./nix/home/default.nix];
+          imports = [homeModule];
         }
         // (mkUserHome {
           inherit username homeDirectory;
@@ -197,6 +217,7 @@
       username,
       homeDirectory,
       features,
+      darwinModules,
       ...
     }:
       nix-darwin.lib.darwinSystem {
@@ -207,17 +228,13 @@
           hostPlatform = system;
           configurationRevision = self.rev or self.dirtyRev or null;
         };
-        modules = [
-          ./nix/darwin/system.nix
-          ./nix/modules/dev/fonts.nix
-          ./nix/modules/dev/homebrew.nix
-          ./nix/modules/dev/case-sensitive-src.nix
-          ./nix/modules/dev/colima.nix
-          ./nix/modules/dev/mlx-lm-server.nix
-          ./nix/modules/dev/aerospace.nix
-          home-manager.darwinModules.home-manager
-          (mkHomeManagerModule profile)
-        ];
+        modules =
+          [./nix/darwin/system.nix]
+          ++ darwinModules
+          ++ [
+            home-manager.darwinModules.home-manager
+            (mkHomeManagerModule profile)
+          ];
       };
 
     # Build a standalone Home Manager configuration for non-darwin systems.
@@ -244,7 +261,10 @@
         ];
       };
   in {
-    darwinConfigurations.kobayashinaotaro = mkDarwin profiles.kobayashinaotaro;
+    darwinConfigurations = {
+      kobayashinaotaro = mkDarwin profiles.kobayashinaotaro;
+      naotaro-lab-macmini = mkDarwin profiles.naotaro-lab-macmini;
+    };
 
     # The NixOS system stays on stable nixpkgs without the overlays above: it
     # only needs a base WSL system, and pulling neovim-nightly or the Emacs
