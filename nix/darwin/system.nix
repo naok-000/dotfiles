@@ -31,6 +31,15 @@
   # Disable nix-darwin's nix management; use Determinate Nix instead.
   nix.enable = false;
 
+  # Determinate Nix owns nix.conf but includes this file for user settings.
+  # nix.settings cannot be used while nix.enable is false, so manage the
+  # included file through nix-darwin's standard /etc support instead.
+  environment.etc."nix/nix.custom.conf".text = ''
+    extra-substituters = https://cache.numtide.com https://nix-community.cachix.org
+    extra-trusted-substituters = https://cache.numtide.com https://nix-community.cachix.org
+    extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
+  '';
+
   system = {
     inherit configurationRevision;
     stateVersion = 6;
