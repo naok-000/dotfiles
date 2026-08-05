@@ -2,6 +2,7 @@
   config,
   pkgs,
   lib,
+  features,
   ...
 }: let
   skkDataDir = ".local/skk";
@@ -219,7 +220,7 @@ in {
           done
         '';
     }
-    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+    // lib.optionalAttrs (pkgs.stdenv.hostPlatform.isDarwin && features.gui) {
       # Only the dictionaries named above are written, so macSKK's own user
       # dictionary in the same directory is left alone. Unchanged files are
       # skipped rather than rewritten because macSKK watches the directory and

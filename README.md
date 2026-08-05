@@ -25,9 +25,12 @@ Verify SSH through the new CLI node before removing the old node from the
 Tailscale admin console.
 
 The profile manages the system `tailscaled` daemon, the WebDAV launch daemon,
-power settings, and a minimal Home Manager environment for Codex and Claude
-Code. It deliberately does not install Homebrew, GUI applications, Colima, or
-Docker.
+power settings, the same interactive zsh and herdr setup as the main Mac
+profile, and a lightweight Home Manager environment for Codex and Claude Code.
+Emacs runs as a daemon, terminal `emacsclient` is the default editor for Git and
+the agents' external-editor shortcuts, and DDSKK dictionaries are provisioned
+under `~/.local/skk`. The profile deliberately does not install Homebrew, GUI
+applications, Colima, or Docker.
 
 The WebDAV configuration and data stay outside the Nix store under
 `~/services/webdav/`. The profile expects `config.yml` to exist there before
