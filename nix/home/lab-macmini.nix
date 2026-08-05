@@ -3,21 +3,31 @@
   pkgs,
   ...
 }: {
+  imports = [
+    ../modules/shell/zsh.nix
+    ../modules/shell/bat.nix
+    ../modules/shell/fzf.nix
+    ../modules/shell/herdr.nix
+    ../modules/dev/emacs.nix
+    ../modules/dev/skk.nix
+  ];
+
   home = {
     stateVersion = "25.11";
     sessionPath = ["$HOME/.local/bin"];
     sessionVariables = {
       LANG = "en_US.UTF-8";
-      EDITOR = "vim";
-      VISUAL = "vim";
     };
     packages = with pkgs; [
+      eza
       fd
       ghq
       jq
+      neovim
       nodejs
       python3
       ripgrep
+      trash-cli
       tree
       uv
       llm-agents.claude-code
@@ -28,14 +38,6 @@
   programs = {
     home-manager.enable = true;
 
-    zsh = {
-      enable = true;
-      enableCompletion = true;
-      dotDir = config.home.homeDirectory;
-      autosuggestion.enable = true;
-      syntaxHighlighting.enable = true;
-    };
-
     git = {
       enable = true;
       lfs.enable = true;
@@ -44,7 +46,7 @@
           name = "naok-000";
           email = "naotaro.kobayashi.000@gmail.com";
         };
-        core.editor = "vim";
+        core.editor = config.home.sessionVariables.EDITOR;
         gpg.format = "ssh";
         ghq = {
           root = "~/workspace/ghq";
