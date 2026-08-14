@@ -11,6 +11,7 @@
     ];
     brews = [
       "k1LoW/tap/mo"
+      "freerdp"
     ];
     casks = [
       "azookey"
