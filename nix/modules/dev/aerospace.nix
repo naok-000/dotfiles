@@ -135,7 +135,7 @@ in {
       // {
         esc = "mode main";
 
-        alt-b = ["exec-and-forget open /Applications/Zen.app" "workspace B" "mode main"];
+        alt-b = ["exec-and-forget open /Applications/Vivaldi.app" "workspace B" "mode main"];
         alt-c = ["exec-and-forget open /Applications/Codex.app" "workspace C" "mode main"];
         alt-d = ["exec-and-forget open /Applications/Discord.app" "workspace M" "mode main"];
         alt-e = [''exec-and-forget /bin/sh -lc "exec $HOME/.config/aerospace/open-emacs.sh"'' "workspace E" "mode main"];
@@ -194,6 +194,11 @@ in {
       {
         "if".app-id = "app.zen-browser.zen";
         run = "move-node-to-workspace B";
+      }
+      ## Vivaldi
+      {
+	"if".app-id = "com.vivaldi.Vivaldi";
+	run = "move-node-to-workspace B";
       }
 
       # Workspace C: Codex
