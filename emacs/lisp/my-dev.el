@@ -3,39 +3,55 @@
 (require 'my-core)
 
 ;;; Tree-sitter (built-in treesit)
-;; Grammars are provisioned by nix (see nix/modules/dev/emacs.nix) into
-;; ~/.local/share/emacs/tree-sitter/; no auto-install machinery here.
+;; Nix provisions grammars here; my/treesit-install-all uses the same location
+;; on hosts without Nix, keeping generated libraries out of this repository.
 (add-to-list 'treesit-extra-load-path
              (my/xdg-emacs-directory "XDG_DATA_HOME" "~/.local/share"
                                      "tree-sitter/"))
 
 (setopt treesit-font-lock-level 4)
 
-(setopt major-mode-remap-alist
-        '((python-mode . python-ts-mode)
-          (c-mode . c-ts-mode)
-          (c++-mode . c++-ts-mode)
-          (c-or-c++-mode . c-or-c++-ts-mode)
-          (sh-mode . bash-ts-mode)
-          (js-json-mode . json-ts-mode)
-          (conf-toml-mode . toml-ts-mode)))
+(use-package nix-ts-mode
+  :ensure t
+  :commands (nix-ts-mode))
+
+(defun my/treesit-register-extra-file-modes ()
+  "Register file names that need repository-specific tree-sitter handling."
+  (when (treesit-ready-p 'dockerfile t)
+    (add-to-list 'auto-mode-alist
+                 '("\\.[Dd]ockerfile\\'" . dockerfile-ts-mode)))
+  (unless (treesit-ready-p 'gomod t)
+    (add-to-list 'auto-mode-alist
+                 '("/go\\.mod\\'" . fundamental-mode))))
+
+(use-package treesit-auto
+  :ensure t
+  :custom
+  (treesit-auto-install nil)
+  (treesit-auto-langs
+   '(python c cpp bash json toml rust go gomod lua yaml dockerfile nix))
+  :config
+  (treesit-auto-add-to-auto-mode-alist)
+  (my/treesit-register-extra-file-modes)
+  (global-treesit-auto-mode 1))
+
+(defun my/treesit-install-all ()
+  "Install the configured tree-sitter grammars under the XDG data directory."
+  (interactive)
+  (unless (treesit-available-p)
+    (user-error "This Emacs was built without tree-sitter support"))
+  ;; treesit-auto delegates to `treesit-install-language-grammar', whose
+  ;; default destination is relative to `user-emacs-directory'.  Rebinding it
+  ;; prevents a ~/.emacs.d symlink from putting generated libraries in Git.
+  (let ((user-emacs-directory
+         (my/xdg-emacs-directory "XDG_DATA_HOME" "~/.local/share" "")))
+    (treesit-auto-install-all))
+  (treesit-auto-add-to-auto-mode-alist)
+  (my/treesit-register-extra-file-modes))
 
 ;; Deliberate tiering: modes without an eglot hook below (c/c++, go, bash,
 ;; yaml, dockerfile) get tree-sitter highlighting only, because their
 ;; language servers are not provisioned in nix/home/packages.nix.
-(dolist (assoc '(("\\.rs\\'" . rust-ts-mode)
-                 ("\\.go\\'" . go-ts-mode)
-                 ("/go\\.mod\\'" . go-mod-ts-mode)
-                 ("\\.lua\\'" . lua-ts-mode)
-                 ("\\.ya?ml\\'" . yaml-ts-mode)
-                 ("\\(?:Dockerfile\\(?:\\..*\\)?\\|\\.[Dd]ockerfile\\)\\'"
-                  . dockerfile-ts-mode)))
-  (add-to-list 'auto-mode-alist assoc))
-
-(use-package nix-ts-mode
-  :ensure t
-  :mode "\\.nix\\'")
-
 ;;; LSP (built-in eglot); servers are provided by nix (see
 ;;; nix/home/packages.nix, languageToolPackages).
 (use-package eglot
