@@ -19,8 +19,13 @@
 (add-to-list 'warning-suppress-types '(native-compiler))
 
 (setq frame-resize-pixelwise t)
-(tool-bar-mode -1)                      ; All these tools are in the menu-bar anyway
-(setq default-frame-alist '((vertical-scroll-bars . nil)
+(menu-bar-mode -1)
+(tool-bar-mode -1)
+;; Keep the mode state and frame parameters aligned so daemon-created GUI
+;; frames cannot restore toolkit-provided bars.
+(setq default-frame-alist '((menu-bar-lines . 0)
+                            (tool-bar-lines . 0)
+                            (vertical-scroll-bars . nil)
                             (horizontal-scroll-bars . nil)
 
                             ;; Set here rather than left to the theme so there is
