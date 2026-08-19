@@ -8,11 +8,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "czg";
-  version = "1.13.1";
+  version = "1.13.2";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/czg/-/czg-${finalAttrs.version}.tgz";
-    hash = "sha256-stnVZz8gNXIYkiB48FffwK1X0TZ8tCJKzC7OURqGBI0=";
+    hash = "sha256-DSVjmSGRK6FfqDTgg7ezqNK3lRNLb0Ts6ZKnTqi92DQ=";
   };
 
   nativeBuildInputs = [makeWrapper];
