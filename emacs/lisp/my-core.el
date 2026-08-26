@@ -85,7 +85,7 @@
   :config
   (setopt tramp-shell-prompt-pattern
           (concat tramp-shell-prompt-pattern
-                  "\\|\\(?:^\\|\r\\)❯[[:blank:]]*\e=")))
+                  "\\|\\(?:^\\|\r\\).*❯.*")))
 
 (windmove-default-keybindings 'control)
 
