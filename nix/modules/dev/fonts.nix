@@ -12,5 +12,6 @@
     nerd-fonts.symbols-only
     sarasa-gothic
     atkinson-hyperlegible
+    noto-fonts
   ];
 }
