@@ -237,7 +237,7 @@ in {
             '')
             utf8Dictionaries}
 
-          run defaults write net.mtgto.inputmethod.macSKK dictionaries "$(cat ${macskkDictionaries})"
+          run /usr/bin/defaults write net.mtgto.inputmethod.macSKK dictionaries "$(cat ${macskkDictionaries})"
         '';
     };
 }

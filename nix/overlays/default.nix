@@ -14,16 +14,6 @@
 # straight from the binary cache.
 lib.optional nightlyEditors neovim-nightly-overlay.overlays.default
 ++ [
-  # Keep Cocoa Emacs on Darwin, but do not pull in GNU Mailutils solely for
-  # movemail. Mailutils 3.21 currently fails to link on aarch64-darwin, and
-  # this configuration has no Rmail workflow that uses it.
-  (_: prev:
-    lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
-      emacs = prev.emacs.override {
-        withMailutils = false;
-      };
-    })
-
   # Packages that come from other flakes.
   (final: _: {
     llm-agents = llm-agents.packages.${final.stdenv.hostPlatform.system} or {};
