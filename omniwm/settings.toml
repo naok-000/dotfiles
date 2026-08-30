@@ -1,9 +1,9 @@
+monitorBarOverrides = []
 monitorDwindleOverrides = []
 monitorGapOverrides = []
 monitorNiriOverrides = []
 monitorOrientationOverrides = []
 monitorRoutingOverrides = []
-schemaVersion = 1
 
 [appearance]
 mode = "dark"
@@ -137,10 +137,6 @@ widthPercent = 50.0
 [routing]
 mode = "macOS"
 
-[scratchpads]
-
-[scratchpads.labels]
-
 [statusBar]
 showAppNames = false
 showWorkspaceName = false
@@ -153,8 +149,7 @@ enabled = true
 excludedBundleIDs = []
 height = 24.0
 hideEmptyWorkspaces = false
-hideInNativeFullscreen = false
-notchActiveZoneWidth = 100.0
+notchActiveZoneWidth = 180.0
 notchMode = "moveBelowMenuBar"
 position = "overlappingMenuBar"
 reserveLayoutSpace = false
@@ -246,86 +241,6 @@ bundleId = "com.apple.MobileSMS"
 id = "552FB77D-BF0E-4737-90A6-B5BC6986C579"
 minHeight = 320.0
 minWidth = 660.0
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleScratchpad.1"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "assignFocusedWindowToScratchpad.1"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleScratchpad.2"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "assignFocusedWindowToScratchpad.2"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleScratchpad.3"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "assignFocusedWindowToScratchpad.3"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleScratchpad.4"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "assignFocusedWindowToScratchpad.4"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleScratchpad.5"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "assignFocusedWindowToScratchpad.5"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleScratchpad.6"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "assignFocusedWindowToScratchpad.6"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleScratchpad.7"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "assignFocusedWindowToScratchpad.7"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleScratchpad.8"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "assignFocusedWindowToScratchpad.8"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleScratchpad.9"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "assignFocusedWindowToScratchpad.9"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleScratchpad.10"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "assignFocusedWindowToScratchpad.10"
 
 [[hotkeys]]
 binding = "Left Option+1"
@@ -897,6 +812,14 @@ id = "toggleFocusedWindowFloating"
 
 [[hotkeys]]
 binding = "Unassigned"
+id = "assignFocusedWindowToScratchpad"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "toggleScratchpadWindow"
+
+[[hotkeys]]
+binding = "Unassigned"
 id = "openMenuAnywhere"
 
 [[hotkeys]]
@@ -922,19 +845,6 @@ id = "toggleOverview"
 [[hotkeys]]
 binding = "Unassigned"
 id = "toggleSystemStats"
-
-[[monitorBarOverrides]]
-backgroundOpacity = 0.1
-height = 26.0
-hideEmptyWorkspaces = true
-id = "4582148D-881B-4E76-ABF2-15C578EA8FB6"
-monitorDisplayUUID = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
-monitorName = "Built-in Retina Display"
-notchActiveZoneWidth = 100.0
-notchMode = "splitActiveRight"
-showLabels = false
-xOffset = 0.0
-yOffset = 3.0
 
 [[workspaces]]
 id = "AD36F001-C57E-41A5-AC1D-DF5249D007F0"
