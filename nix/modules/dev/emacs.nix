@@ -41,9 +41,9 @@
   #    CFBundleIdentifier = org.gnu.Emacs; macOS derives a process's bundle
   #    identity from its executable's enclosing .app, so a daemon started
   #    from bin/emacs has no bundle identifier, and the GUI frames it creates
-  #    for `emacsclient -c` would not match the if.app-id = "org.gnu.Emacs"
-  #    rule in nix/modules/dev/aerospace.nix -- they would never be moved to
-  #    workspace E. Home Manager wraps ProgramArguments in
+  #    for `emacsclient -c` would not match the org.gnu.Emacs bundle-ID app
+  #    rule in omniwm/settings.toml -- they would never be routed to the
+  #    Emacs workspace. Home Manager wraps ProgramArguments in
   #    `/bin/sh -c "/bin/wait4path /nix/store && exec ..."`, and exec
   #    replaces the process image, so bundle identity survives the wrapper.
   # 2. `enable = isDarwin` rather than `lib.mkIf`: Home Manager's launchd
@@ -55,16 +55,13 @@
   #    changes, so Home Manager's activation boots the agent out and back
   #    in. That trades "unsaved buffers can be lost on a flake bump"
   #    (auto-save/recovery files survive) for never silently running a stale
-  #    daemon -- the same call made for the same reason in
-  #    nix/modules/dev/aerospace.nix. Note this is deliberately the opposite
-  #    trade-off from aerospace-helpers.nix, which keeps store paths *out*
-  #    of the aerospace config so it doesn't have to reload on every Emacs
-  #    rebuild.
+  #    daemon -- the same call made for the same reason for the window
+  #    manager in nix/modules/dev/omniwm.nix.
   # 4. KeepAlive plus a long ThrottleInterval, which together handle a socket
   #    conflict without either of the two obvious failure modes.
   #
-  #    The conflict is reachable in normal use: the `open Emacs.app` fallback
-  #    in aerospace-helpers.nix starts a standalone Emacs, emacs/init.el gives
+  #    The conflict is reachable in normal use: `open Emacs.app` (or a bare
+  #    `emacs` from a shell) starts a standalone Emacs, emacs/init.el gives
   #    it a server on $TMPDIR/emacs$UID/server, and a later switch that
   #    changes this plist then tries to bootstrap a daemon against a socket it
   #    cannot have. startup.el:1652 gives up with `(kill-emacs 1)` -- measured:
@@ -88,8 +85,7 @@
   #    zero and stops the daemon under any of these shapes.
   #    `Unable to start daemon` lands in StandardErrorPath for diagnosis.
   # 5. emacs/init.el keeps its own (server-start) on purpose, so a
-  #    standalone `emacs` GUI and the `open Emacs.app` fallback in
-  #    aerospace-helpers.nix still work; under the daemon it is a no-op
+  #    standalone `emacs` GUI still works; under the daemon it is a no-op
   #    because server-running-p is already true.
   # 6. LANG has to be passed explicitly. launchd gives an agent none of the
   #    shell's environment, so home.sessionVariables never reaches the
