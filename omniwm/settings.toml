@@ -10,7 +10,7 @@ mode = "automatic"
 
 [borders]
 enabled = true
-width = 3.0
+width = 4.0
 
 [borders.color]
 alpha = 1.0
