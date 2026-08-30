@@ -315,7 +315,7 @@ binding = "Left Option+Shift+9"
 id = "moveToWorkspace.8"
 
 [[hotkeys]]
-binding = "Left Option+Tab"
+binding = "Left Option+Shift+Tab"
 id = "workspaceBackAndForth"
 
 [[hotkeys]]
@@ -343,7 +343,7 @@ binding = "Left Option+L"
 id = "focus.right"
 
 [[hotkeys]]
-binding = "Left Option+Shift+Tab"
+binding = "Left Option+Tab"
 id = "focusPrevious"
 
 [[hotkeys]]
