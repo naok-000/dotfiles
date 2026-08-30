@@ -387,11 +387,11 @@ binding = "Unassigned"
 id = "centerVisibleColumns"
 
 [[hotkeys]]
-binding = "Control+Option+Shift+Up Arrow"
+binding = "Left Option+Shift+I"
 id = "moveWindowToWorkspaceUp"
 
 [[hotkeys]]
-binding = "Control+Option+Shift+Down Arrow"
+binding = "Left Option+Shift+U"
 id = "moveWindowToWorkspaceDown"
 
 [[hotkeys]]
@@ -507,11 +507,11 @@ binding = "Unassigned"
 id = "moveWorkspaceToMonitor.down"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Left Option+Shift+N"
 id = "moveWindowToMonitor.left"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Left Option+Shift+M"
 id = "moveWindowToMonitor.right"
 
 [[hotkeys]]
