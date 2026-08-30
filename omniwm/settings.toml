@@ -13,10 +13,10 @@ enabled = true
 width = 3.0
 
 [borders.color]
-alpha = 0.85
-blue = 0.545
-green = 0.369
-red = 0.0
+alpha = 1.0
+blue = 0.812
+green = 0.282
+red = 0.208
 
 [clipboard]
 historyEnabled = false
