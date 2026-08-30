@@ -143,7 +143,7 @@
           ./nix/modules/dev/case-sensitive-src.nix
           ./nix/modules/dev/colima.nix
           ./nix/modules/dev/mlx-lm-server.nix
-          ./nix/modules/dev/aerospace.nix
+          ./nix/modules/dev/skhd.nix
         ];
         homeModule = ./nix/home/default.nix;
       };
