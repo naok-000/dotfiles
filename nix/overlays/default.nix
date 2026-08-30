@@ -6,6 +6,7 @@
   llm-agents,
   markdown-formatter-ja,
   orgo,
+  omniwm-src,
   nightlyEditors,
 }:
 # Neovim HEAD is rebuilt against our own nixpkgs, so it is a full local build on
@@ -18,6 +19,8 @@ lib.optional nightlyEditors neovim-nightly-overlay.overlays.default
   (final: _: {
     llm-agents = llm-agents.packages.${final.stdenv.hostPlatform.system} or {};
     orgo = orgo.packages.${final.stdenv.hostPlatform.system}.default;
+    # See the omniwm-src input in flake.nix.
+    omniwm = final.callPackage "${omniwm-src}/pkgs/omniwm.nix" {};
   })
 
   # Packages built from this repository.
