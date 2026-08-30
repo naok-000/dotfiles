@@ -17,6 +17,8 @@
     ../modules/dev/nvim.nix
     ../modules/dev/skk.nix
     # darwin-only; the module guards itself with mkIf.
+    ../modules/dev/omniwm.nix
+    # darwin-only; the module guards itself with mkIf.
     ../modules/dev/aerospace-helpers.nix
   ];
 
