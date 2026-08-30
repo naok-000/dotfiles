@@ -608,7 +608,7 @@ binding = "Unassigned"
 id = "moveWindowToMonitor.down"
 
 [[hotkeys]]
-binding = "Left Option+Shift+Return"
+binding = "Left Option+Return"
 id = "toggleFullscreen"
 
 [[hotkeys]]
