@@ -154,6 +154,6 @@ in {
     ++ lib.optionals features.containers containerPackages
     ++ lib.optionals features.virtualization virtualizationPackages
     ++ lib.optionals features.embedded embeddedPackages
-    ++ lib.optionals pkgs.stdenv.isDarwin darwinOnlyPackages
-    ++ lib.optionals pkgs.stdenv.isLinux linuxOnlyPackages;
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin darwinOnlyPackages
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux linuxOnlyPackages;
 }

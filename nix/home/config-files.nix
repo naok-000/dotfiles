@@ -20,7 +20,7 @@ in {
       "wezterm/config".source = dotfilesRoot + /wezterm/config;
       "wezterm/wezterm.lua".source = dotfilesRoot + /wezterm/wezterm.lua;
     }
-    // lib.optionalAttrs pkgs.stdenv.isDarwin {
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
       "karabiner".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesMutableRoot}/karabiner";
     };
 
@@ -32,7 +32,7 @@ in {
   home.activation.dockerConfig =
     lib.hm.dag.entryAfter [
       "writeBoundary"
-    ] (lib.optionalString pkgs.stdenv.isDarwin ''
+    ] (lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
       dockerConfigDir="${config.home.homeDirectory}/.docker"
       dockerConfigFile="$dockerConfigDir/config.json"
 

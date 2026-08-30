@@ -27,7 +27,7 @@ in {
       "$HOME/.lmstudio/bin"
       "$HOME/.antigravity/antigravity/bin"
     ]
-    ++ lib.optionals pkgs.stdenv.isDarwin [
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
       "/opt/homebrew/bin"
       "/opt/homebrew/sbin"
       "/Library/Frameworks/Python.framework/Versions/3.11/bin"
@@ -46,7 +46,7 @@ in {
       # opening Neovim. Overwrite it rather than relying on it being absent.
       VISUAL = editorCommand;
     }
-    // lib.optionalAttrs pkgs.stdenv.isDarwin {
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
       STM32_PRG_PATH = "/Applications/STMicroelectronics/STM32Cube/STM32CubeProgrammer/STM32CubeProgrammer.app/Contents/MacOs/bin";
     };
 
@@ -68,7 +68,7 @@ in {
         awsume = ". awsume";
         ls = "eza --icons always";
       }
-      // lib.optionalAttrs pkgs.stdenv.isDarwin {
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
       };
 
