@@ -142,7 +142,6 @@
 
   linuxOnlyPackages = with pkgs; [
     gcc
-    mo
   ];
 in {
   home.packages =

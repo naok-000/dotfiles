@@ -6,12 +6,8 @@
       upgrade = true;
       cleanup = "none";
     };
-    taps = [
-      "k1LoW/tap"
-    ];
-    brews = [
-      "k1LoW/tap/mo"
-    ];
+    taps = [];
+    brews = [];
     casks = [
       "azookey"
       "xquartz"
