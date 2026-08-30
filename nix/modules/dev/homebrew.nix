@@ -11,12 +11,9 @@
     ];
     brews = [
       "k1LoW/tap/mo"
-      "freerdp"
     ];
     casks = [
       "azookey"
-      "jordanbaird-ice"
-      "skim"
       "xquartz"
     ];
   };
