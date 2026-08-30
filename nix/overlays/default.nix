@@ -32,6 +32,5 @@ lib.optional nightlyEditors neovim-nightly-overlay.overlays.default
       src = markdown-formatter-ja;
       cargoHash = "sha256-UwVk6Y/1ewdzo7ehJCKKW8sv4TX7orQdTtQCRR4EjRs=";
     };
-    mo = final.callPackage ../pkgs/mo.nix {};
   })
 ]

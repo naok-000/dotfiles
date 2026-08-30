@@ -303,10 +303,6 @@
         {
           inherit (pkgs) czg;
         }
-        # mo only ships a linux_amd64 binary; see nix/pkgs/mo.nix.
-        // lib.optionalAttrs (system == "x86_64-linux") {
-          inherit (pkgs) mo;
-        }
     );
 
     formatter = forAllSystems mkFormatter;
