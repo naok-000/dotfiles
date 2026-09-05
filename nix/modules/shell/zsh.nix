@@ -13,12 +13,21 @@
   #
   # `--alternate-editor=` (an empty value) makes emacsclient start a daemon
   # itself and reconnect when none is running -- it covers the hosts with no
-  # launchd agent (WSL, NixOS) and the window before the agent comes up on a
-  # fresh login. It is the same thing as `-a ''`, spelled without quotes because
-  # not every consumer goes through a shell: Claude Code splits the value on
-  # spaces and spawns it directly, so a quoted empty argument would reach
-  # emacsclient as a literal `''`.
-  editorCommand = "emacsclient -nw --alternate-editor=";
+  # launchd agent (WSL, NixOS). It is the same thing as `-a ''`, spelled
+  # without quotes because not every consumer goes through a shell: Claude Code
+  # splits the value on spaces and spawns it directly, so a quoted empty
+  # argument would reach emacsclient as a literal `''`.
+  #
+  # Not on Darwin, though. There the daemon is launchd's, and a daemon that
+  # emacsclient spawns during a restart (or before the agent is up) takes the
+  # socket first; the agent's Emacs then dies with "Another instance of Emacs
+  # is running the server" and stays in retry until someone finds and kills
+  # the stray one. Falling back to Neovim instead keeps `git commit` working
+  # while leaving the socket to launchd.
+  editorCommand =
+    if pkgs.stdenv.hostPlatform.isDarwin
+    then "emacsclient -nw --alternate-editor=nvim"
+    else "emacsclient -nw --alternate-editor=";
 in {
   home.sessionPath =
     [
