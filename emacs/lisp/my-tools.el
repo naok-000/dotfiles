@@ -1,9 +1,18 @@
 ;;; my-tools.el --- Tools and navigation -*- lexical-binding: t -*-
 
-(use-package vterm
+;; `download', not the default `ask': the compile option needs zig.  The
+;; module sits outside package-user-dir so a MELPA upgrade cannot replace it
+;; while loaded.  C-x m follows ghostel's README and Prelude (C-x m -> eshell).
+(use-package ghostel
   :ensure t
-  :commands (vterm)
-  :bind (("C-c v" . my/vterm-project)))
+  :bind (("C-x m" . ghostel)
+         :map ghostel-semi-char-mode-map
+         ;; The shell would only get forward-i-search, unused under bindkey -e.
+         ("C-s" . consult-line))
+  :custom
+  (ghostel-module-auto-install 'download)
+  (ghostel-module-directory
+   (expand-file-name "ghostel/" no-littering-var-directory)))
 
 (use-package agent-shell
   :ensure t
@@ -74,15 +83,6 @@
   :after (dired nerd-icons)
   :hook (dired-mode . nerd-icons-dired-mode))
 
-(defun my/vterm-project ()
-  "Open vterm in the current project root."
-  (interactive)
-  (let* ((project (project-current nil))
-         (default-directory (if project
-                                (project-root project)
-                              default-directory)))
-    (vterm)))
-
 (defun my/ghq-dired ()
   "ghq のリポジトリを選んで，ルートを Dired で開く．"
   (interactive)
@@ -96,11 +96,16 @@
 (global-set-key (kbd "C-c g") #'my/ghq-dired)
 
 ;; The built-in project-prefix-map on C-x p already covers everything a C-c p
-;; prefix would rebind, so only the one command missing from it is added here.
+;; prefix would rebind, so only the commands missing from it are added here.
+;; ghostel-project is bound here, not in ghostel's :bind: a :map on a keymap
+;; not yet defined is deferred until that package loads, i.e. first use.
 (use-package project
   :ensure nil
   :bind (:map project-prefix-map
-              ("a" . project-remember-projects-under)))
+              ("a" . project-remember-projects-under)
+              ("m" . ghostel-project))
+  :config
+  (add-to-list 'project-switch-commands '(ghostel-project "Ghostel") t))
 
 (provide 'my-tools)
 

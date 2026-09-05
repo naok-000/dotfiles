@@ -43,9 +43,7 @@
     ccache
     cmake
     gperf
-    libtool
     ninja
-    pkg-config
     tree-sitter
   ];
 
