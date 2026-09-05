@@ -1,4 +1,3 @@
-
 ;;; my-font.el --- Font and language settings -*- lexical-binding: t -*-
 
 (use-package fontaine
