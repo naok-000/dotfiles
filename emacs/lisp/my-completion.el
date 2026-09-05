@@ -52,16 +52,6 @@
   :init
   (global-corfu-mode))
 
-;; Emacs 30 cannot draw child frames in terminal frames (tty-child-frames
-;; is Emacs 31+), so corfu's popup needs this fallback there.  It checks
-;; `display-graphic-p' at runtime and defers to plain corfu on GUI frames,
-;; so it is safe to enable globally even with a mixed GUI/tty daemon.
-(use-package corfu-terminal
-  :ensure t
-  :after corfu
-  :config
-  (corfu-terminal-mode 1))
-
 (use-package nerd-icons
   :ensure t)
 
