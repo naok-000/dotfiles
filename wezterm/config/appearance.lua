@@ -23,7 +23,9 @@ function M.apply(config)
 		-- top = 0.5cell,
 		bottom = 0,
 	}
-	config.use_resize_increments = true
+	-- Cell-size snapping rounds OmniWM's resize requests (1512 -> 1520), which
+	-- leaves the window stuck and unresizable after toggle-fullscreen.
+	config.use_resize_increments = false
 	config.default_cursor_style = "SteadyBar"
 	config.inactive_pane_hsb = {
 		saturation = 0.92,
