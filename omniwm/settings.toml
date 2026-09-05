@@ -43,7 +43,7 @@ raiseOnMouseFocus = false
 
 [gaps]
 fullscreenUsesOuterGaps = false
-size = 16.0
+size = 10.0
 
 [gaps.outer]
 bottom = 0.0
@@ -98,9 +98,9 @@ zoom = 1.0
 
 [overview.backdrop]
 alpha = 1.0
-blue = 0.08
-green = 0.05
-red = 0.05
+blue = 0.0
+green = 0.0
+red = 0.0
 
 [overview.windowBorders]
 
@@ -143,12 +143,12 @@ showWorkspaceName = false
 useWorkspaceId = false
 
 [workspaceBar]
-backgroundOpacity = 0.1
+backgroundOpacity = 0.5
 deduplicateAppIcons = false
 enabled = true
 excludedBundleIDs = []
 height = 24.0
-hideEmptyWorkspaces = false
+hideEmptyWorkspaces = true
 notchActiveZoneWidth = 180.0
 notchMode = "moveBelowMenuBar"
 position = "overlappingMenuBar"
@@ -156,7 +156,7 @@ reserveLayoutSpace = false
 revealHoldMilliseconds = 200.0
 revealModifier = "off"
 showFloatingWindows = false
-showLabels = true
+showLabels = false
 systemStatsButton = false
 windowLevel = "popup"
 xOffset = 0.0
