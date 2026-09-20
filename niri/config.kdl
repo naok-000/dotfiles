@@ -1,0 +1,169 @@
+// niri on naotaro-lifebook-nix. Linked into ~/.config/niri as a mutable
+// symlink by nix/modules/desktop/niri.nix, so edits here are live-reloaded
+// without a Home Manager switch. Check them with `niri validate`.
+//
+// Bindings follow omniwm/settings.toml wherever OmniWM has an equivalent, with
+// Mod (Super) standing in for Left Option, so both machines share one set of
+// habits. Alt is left alone: it is Meta in Emacs.
+
+input {
+    keyboard {
+        // No layout set, i.e. "us": Windows on this machine was driving the
+        // keyboard with kbd101.dll, the US driver. Add `layout "jp"` to the
+        // xkb block if the built-in keyboard turns out to be used as JIS.
+        xkb {
+        }
+        repeat-delay 250
+        repeat-rate 40
+    }
+
+    touchpad {
+        tap
+        natural-scroll
+        dwt
+    }
+
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+layout {
+    gaps 8
+    center-focused-column "never"
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
+    default-column-width { proportion 0.5; }
+
+    // Modus Operandi Tinted (nix/theme/modus-operandi-tinted.nix).
+    focus-ring {
+        width 3
+        active-color "#0031a9"
+        inactive-color "#c2bcb5"
+    }
+
+    border {
+        off
+    }
+}
+
+prefer-no-csd
+
+screenshot-path "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // OmniWM reaches apps through a Left Option+Space launcher mode; niri has
+    // no modes, so the same chord opens fuzzel instead.
+    Mod+Space hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel"; }
+    // Where OmniWM toggles its quake terminal.
+    Mod+Grave hotkey-overlay-title="Terminal: WezTerm" { spawn "wezterm"; }
+    Super+Alt+L hotkey-overlay-title="Lock the screen" { spawn "swaylock"; }
+
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ --limit 1.0"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
+    XF86AudioMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMicMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+
+    Mod+Shift+O repeat=false { toggle-overview; }
+    Mod+Q repeat=false { close-window; }
+
+    Mod+H { focus-column-left; }
+    Mod+J { focus-window-down; }
+    Mod+K { focus-window-up; }
+    Mod+L { focus-column-right; }
+    Mod+Tab { focus-window-previous; }
+    Mod+Home { focus-column-first; }
+    Mod+End { focus-column-last; }
+
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+J { move-window-down; }
+    Mod+Shift+K { move-window-up; }
+    Mod+Shift+L { move-column-right; }
+    Ctrl+Mod+Shift+Left { move-column-left; }
+    Ctrl+Mod+Shift+Right { move-column-right; }
+    Ctrl+Mod+Home { move-column-to-first; }
+    Ctrl+Mod+End { move-column-to-last; }
+
+    Ctrl+Mod+1 { focus-column 1; }
+    Ctrl+Mod+2 { focus-column 2; }
+    Ctrl+Mod+3 { focus-column 3; }
+    Ctrl+Mod+4 { focus-column 4; }
+    Ctrl+Mod+5 { focus-column 5; }
+    Ctrl+Mod+6 { focus-column 6; }
+    Ctrl+Mod+7 { focus-column 7; }
+    Ctrl+Mod+8 { focus-column 8; }
+    Ctrl+Mod+9 { focus-column 9; }
+
+    Ctrl+Super+Tab { focus-monitor-next; }
+    Mod+Shift+N { move-window-to-monitor-left; }
+    Mod+Shift+M { move-window-to-monitor-right; }
+
+    Mod+U { focus-workspace-down; }
+    Mod+I { focus-workspace-up; }
+    Mod+Shift+Tab { focus-workspace-previous; }
+    Mod+Shift+U { move-window-to-workspace-down; }
+    Mod+Shift+I { move-window-to-workspace-up; }
+    Ctrl+Mod+Shift+Page_Down { move-column-to-workspace-down; }
+    Ctrl+Mod+Shift+Page_Up { move-column-to-workspace-up; }
+
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Shift+1 { move-window-to-workspace 1; }
+    Mod+Shift+2 { move-window-to-workspace 2; }
+    Mod+Shift+3 { move-window-to-workspace 3; }
+    Mod+Shift+4 { move-window-to-workspace 4; }
+    Mod+Shift+5 { move-window-to-workspace 5; }
+    Mod+Shift+6 { move-window-to-workspace 6; }
+    Mod+Shift+7 { move-window-to-workspace 7; }
+    Mod+Shift+8 { move-window-to-workspace 8; }
+    Mod+Shift+9 { move-window-to-workspace 9; }
+
+    Mod+BracketLeft { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+T { toggle-column-tabbed-display; }
+
+    Mod+R { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-window-height; }
+    Mod+Shift+F { maximize-column; }
+    Mod+Return { fullscreen-window; }
+    Mod+C { center-column; }
+
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+
+    Mod+V { toggle-window-floating; }
+    Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+
+    Print { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print { screenshot-window; }
+
+    // Lets an app that grabs the keyboard (a VM, a remote desktop) be escaped.
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+    Mod+Shift+E { quit; }
+    Mod+Shift+P { power-off-monitors; }
+}

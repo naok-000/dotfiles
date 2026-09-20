@@ -23,19 +23,22 @@ $ sudo nix run nix-darwin -- switch --flake .#kobayashinaotaro
 $ git add . && sudo darwin-rebuild -- switch --flake .#kobayashinaotaro
 ```
 
-See `README.md` for the NixOS-WSL and Ubuntu profiles.
+See `README.md` for the NixOS-WSL, LIFEBOOK (bare-metal NixOS) and Ubuntu
+profiles.
 
 ## Quick Guide
 
 - Entry point: `flake.nix`
-  - Profiles (`kobayashinaotaro`, `ubuntu`, `nixos-wsl`) are declared in one
-    `profiles` attrset; each carries its identity and features.
+  - Profiles (`kobayashinaotaro`, `naotaro-lab-macmini`, `ubuntu`,
+    `nixos-wsl`, `naotaro-lifebook-nix`) are declared in one `profiles`
+    attrset; each carries its identity and features.
   - SSH keys are not part of a profile. Both live at fixed paths shared by
     every machine (`~/.ssh/id_ed25519`, `~/.ssh/id_ed25519_sign`); the signing
     one is wired up in `nix/modules/dev/git.nix`. See README.md, "SSH keys",
     before changing either name.
   - Home Manager is loaded from `nix/home/default.nix` for every profile.
-- System-level configuration: `nix/darwin/system.nix`, `nix/nixos/wsl.nix`
+- System-level configuration: `nix/darwin/system.nix`; for NixOS,
+  `nix/nixos/common.nix` plus one file per host (`wsl.nix`, `lifebook.nix`)
 - Add packages: `nix/home/packages.nix`
   - Put CLI and development tools in a single `packages` list.
   - Keep platform-specific additions in `darwinOnlyPackages`.
@@ -52,6 +55,7 @@ See `README.md` for the NixOS-WSL and Ubuntu profiles.
 - Add or change app behavior: `nix/modules/`
   - `nix/modules/dev/` for editor/development tools.
   - `nix/modules/shell/` for shell and CLI tools.
+  - `nix/modules/desktop/` for the Linux desktop session (niri).
 
 ## Maintenance Guidelines
 

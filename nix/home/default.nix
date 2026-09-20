@@ -18,6 +18,8 @@
     ../modules/dev/skk.nix
     # darwin-only; the module guards itself with mkIf.
     ../modules/dev/omniwm.nix
+    # Only with features.niri; guarded the same way.
+    ../modules/desktop/niri.nix
   ];
 
   home.stateVersion = "25.11";

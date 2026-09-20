@@ -23,6 +23,10 @@
       url = "github:nix-community/NixOS-WSL/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -49,6 +53,7 @@
     nixpkgs,
     nixpkgs-stable,
     nixos-wsl,
+    nixos-hardware,
     neovim-nightly-overlay,
     home-manager,
     llm-agents,
@@ -112,6 +117,10 @@
       # Off everywhere by default: the nightly is a full local build and it
       # sometimes fails to compile.
       nightlyEditors = false;
+      # Configure a niri desktop session (nix/modules/desktop/niri.nix).
+      # Separate from `gui`, which only means "wants graphical applications":
+      # a profile can want those without niri owning its session.
+      niri = false;
     };
     headlessFeatures =
       allFeatures
@@ -169,6 +178,18 @@
         username = "naotaro-kobayashi";
         homeDirectory = "/home/naotaro-kobayashi";
         features = linuxFeatures;
+      };
+
+      naotaro-lifebook-nix = mkProfile {
+        system = "x86_64-linux";
+        username = "naotaro-kobayashi";
+        homeDirectory = "/home/naotaro-kobayashi";
+        features =
+          linuxFeatures
+          // {
+            gui = true;
+            niri = true;
+          };
       };
     };
 
@@ -275,25 +296,42 @@
       naotaro-lab-macmini = mkDarwin profiles.naotaro-lab-macmini;
     };
 
-    # The NixOS system stays on stable nixpkgs without the overlays above: it
-    # only needs a base WSL system, and pulling neovim-nightly or the Emacs
-    # patch into it would rebuild the world for no benefit. User-level packages
-    # come from the standalone Home Manager profile below, which uses unstable.
-    nixosConfigurations.nixos-wsl = nixpkgs-stable.lib.nixosSystem {
-      system = "x86_64-linux";
-      specialArgs = {
-        inherit (profiles.nixos-wsl) username;
+    # The NixOS systems stay on stable nixpkgs without the overlays above: they
+    # only need a base system, and pulling neovim-nightly or the Emacs patch
+    # into them would rebuild the world for no benefit. User-level packages
+    # come from the standalone Home Manager profiles below, which use unstable.
+    nixosConfigurations = {
+      nixos-wsl = nixpkgs-stable.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = {
+          inherit (profiles.nixos-wsl) username;
+        };
+        modules = [
+          nixos-wsl.nixosModules.default
+          ./nix/nixos/wsl.nix
+          ./nix/modules/dev/fonts.nix
+        ];
       };
-      modules = [
-        nixos-wsl.nixosModules.default
-        ./nix/nixos/wsl.nix
-        ./nix/modules/dev/fonts.nix
-      ];
+
+      naotaro-lifebook-nix = nixpkgs-stable.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = {
+          inherit (profiles.naotaro-lifebook-nix) username;
+        };
+        modules = [
+          nixos-hardware.nixosModules.common-cpu-intel
+          nixos-hardware.nixosModules.common-pc-laptop
+          nixos-hardware.nixosModules.common-pc-ssd
+          ./nix/nixos/lifebook.nix
+          ./nix/modules/dev/fonts.nix
+        ];
+      };
     };
 
     homeConfigurations = {
       ubuntu = mkHome profiles.ubuntu;
       nixos-wsl = mkHome profiles.nixos-wsl;
+      naotaro-lifebook-nix = mkHome profiles.naotaro-lifebook-nix;
     };
 
     packages = forAllSystems (

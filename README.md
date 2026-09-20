@@ -47,6 +47,75 @@ $ sudo nixos-rebuild switch --flake .#nixos-wsl
 $ nix run home-manager -- switch --flake .#nixos-wsl
 ```
 
+## Initial setup (LIFEBOOK, bare-metal NixOS)
+
+`naotaro-lifebook-nix` is a Fujitsu LIFEBOOK WU2/F3 dual-booted with a small
+Windows kept for Office. NixOS is the main system there because of thermals:
+see the comment in `nix/nixos/lifebook.nix`.
+
+In Windows, before touching the disk:
+
+1. Back up anything on `C:` that matters, and save the BitLocker recovery key
+   somewhere off the machine. The key only unlocks the volume; it is not a
+   backup.
+2. Turn hibernation, and with it Fast Startup, off (`powercfg /h off`). A
+   hibernated Windows still considers the ESP and its NTFS volumes mounted, so
+   they must not be written from Linux in that state.
+3. Suspend BitLocker until told otherwise, from an elevated PowerShell:
+   `Suspend-BitLocker -MountPoint C: -RebootCount 0`.
+4. Shrink `C:` in Disk Management. Leave the freed space unallocated; do not
+   let Windows format it.
+5. Reboot into the firmware setup and disable Secure Boot.
+6. Boot Windows once more, run `Resume-BitLocker -MountPoint C:`, and check
+   with `manage-bde -status C:` that protection is on. Changing Secure Boot can
+   still cost a recovery-key prompt, which is what step 1 is for.
+
+From the NixOS installer, create an ext4 partition labelled `nixos` in the
+free space, mount it at `/mnt`, and mount the *existing* EFI system partition
+at `/mnt/boot` without formatting it. Then:
+
+```console
+$ git clone https://github.com/naok-000/dotfiles /tmp/dotfiles && cd /tmp/dotfiles
+$ nixos-generate-config --root /mnt --show-hardware-config > nix/nixos/lifebook-hardware.nix
+$ sudo nixos-install --flake .#naotaro-lifebook-nix
+```
+
+The committed `lifebook-hardware.nix` is a placeholder that only exists so the
+profile can be built ahead of time. `nixos-install` asks for root's password
+only, and the user account is created locked, so before rebooting give it a
+password and move the checkout, generated hardware file included, to where
+every profile expects this repository:
+
+```console
+$ repo=/home/naotaro-kobayashi/workspace/ghq/github.com/naok-000
+$ sudo mkdir -p /mnt$repo && sudo cp -a /tmp/dotfiles /mnt$repo/
+$ sudo nixos-enter --root /mnt -c 'chown -R naotaro-kobayashi:users /home/naotaro-kobayashi/workspace'
+$ sudo nixos-enter --root /mnt -c 'passwd naotaro-kobayashi'
+```
+
+After the first boot, log in, commit the generated hardware file, and apply
+the user profile from the repository:
+
+```console
+$ nix run home-manager -- switch --flake .#naotaro-lifebook-nix
+```
+
+Windows is started from the systemd-boot menu. `rebootForBitlocker` makes that
+entry set BootNext and reboot, so the firmware starts Windows Boot Manager
+directly instead of systemd-boot chainloading it; that avoids one cause of
+BitLocker recovery prompts, not all of them. If a Windows feature update puts
+Windows Boot Manager back in front, that is a boot-order problem and nothing
+is lost: pick "Linux Boot Manager" from the firmware boot menu (F12) and run
+`sudo bootctl install`.
+
+Turbo boost is off by default (`nix/nixos/lifebook.nix`). To get it back for
+one heavy job, and to return to the configured policy afterwards:
+
+```console
+$ echo 0 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo
+$ sudo tlp start
+```
+
 ## Initial setup (Ubuntu)
 
 Standalone Home Manager only; there is no system configuration to apply:
@@ -74,6 +143,17 @@ $ sudo nixos-rebuild test --flake .#nixos-wsl
 $ sudo nixos-rebuild switch --flake .#nixos-wsl
 $ home-manager switch --flake .#nixos-wsl
 ```
+
+## Update (LIFEBOOK)
+
+```console
+$ sudo nixos-rebuild test --flake .#naotaro-lifebook-nix
+$ sudo nixos-rebuild switch --flake .#naotaro-lifebook-nix
+$ home-manager switch --flake .#naotaro-lifebook-nix
+```
+
+`niri/config.kdl` is symlinked into place and live-reloaded, so changing it
+needs no switch; run `niri validate` after editing.
 
 ## Update (Ubuntu)
 
@@ -236,6 +316,7 @@ connection after too many offered keys.
 | `kobayashinaotaro` | `darwinConfigurations` | `darwin-rebuild` |
 | `naotaro-lab-macmini` | `darwinConfigurations` | `darwin-rebuild` |
 | `nixos-wsl` | `nixosConfigurations` + `homeConfigurations` | `nixos-rebuild` then `home-manager` |
+| `naotaro-lifebook-nix` | `nixosConfigurations` + `homeConfigurations` | `nixos-rebuild` then `home-manager` |
 | `ubuntu` | `homeConfigurations` | `home-manager` |
 
 Optional package groups are selected per profile through the `features`
