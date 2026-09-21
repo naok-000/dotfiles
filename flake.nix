@@ -81,6 +81,9 @@
       # nix/home/packages.nix so copilot.vim can run a pinned language server
       # instead of shelling out to npx on every startup.
       "copilot-language-server"
+      # Google Chrome Terms of Service. naotaro-lifebook-nix only
+      # (nix/modules/desktop/niri.nix).
+      "google-chrome"
     ];
 
     # The nixpkgs `config` every profile shares. It has to be handed out twice:
