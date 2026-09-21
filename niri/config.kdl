@@ -42,9 +42,13 @@ layout {
     // rest of the desktop chrome in nix/modules/desktop/niri.nix.
     focus-ring {
         width 2
-        active-color "#2fafff"
+        active-gradient from="#2fafff" to="#b6a0ff" angle=45
         inactive-color "#4a4f69"
     }
+
+    // Workspaces are see-through so that the wallpaper, which the layer-rule
+    // below moves into the backdrop, shows behind them.
+    background-color "transparent"
 
     shadow {
         on
@@ -59,6 +63,13 @@ prefer-no-csd
 
 overview {
     backdrop-color "#0d0e1c"
+}
+
+// wpaperd. In the backdrop the wallpaper stays put while workspaces slide over
+// it, and the overview shows them floating on it instead of on a flat colour.
+layer-rule {
+    match namespace="^wpaperd-"
+    place-within-backdrop true
 }
 
 window-rule {

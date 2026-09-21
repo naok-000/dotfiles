@@ -1,6 +1,6 @@
 # User-level half of the niri desktop on naotaro-lifebook-nix. The compositor,
 # greeter, portals and input method are system-level (nix/nixos/lifebook.nix);
-# this adds what a bare compositor leaves out. Waybar, swayidle, swaybg and the
+# this adds what a bare compositor leaves out. Waybar, swayidle, wpaperd and the
 # polkit agent run as systemd user services off niri's graphical-session.target,
 # mako is D-Bus activated, and fuzzel, swaylock and the Mod+P palette are
 # spawned from key bindings in config.kdl.
@@ -61,7 +61,7 @@
 
   # Generated from the theme so it follows a palette change, and so no binary
   # lives in the repository.
-  wallpaper = pkgs.runCommand "wallpaper.png" {nativeBuildInputs = [pkgs.resvg];} ''
+  generatedWallpaper = pkgs.runCommand "wallpaper.png" {nativeBuildInputs = [pkgs.resvg];} ''
     resvg ${pkgs.writeText "wallpaper.svg" ''
       <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
         <defs>
@@ -78,6 +78,26 @@
       </svg>
     ''} $out
   '';
+
+  # What wpaperd rotates through: the generated one plus the dark ones out of
+  # nixos-artwork. Copied, not linked, in case wpaperd skips symlinks.
+  wallpapers = pkgs.runCommand "wallpapers" {} ''
+    mkdir $out
+    cp ${generatedWallpaper} $out/generated.png
+    cp ${lib.concatMapStringsSep " " (name: pkgs.nixos-artwork.wallpapers.${name}.gnomeFilePath) [
+      "binary-black"
+      "binary-blue"
+      "catppuccin-macchiato"
+      "catppuccin-mocha"
+      "dracula"
+      "moonscape"
+      "mosaic-blue"
+      "nineish-catppuccin-mocha"
+      "nineish-dark-gray"
+      "nineish-solarized-dark"
+      "simple-dark-gray"
+    ]} $out/
+  '';
 in
   lib.mkIf features.niri {
     xdg.configFile."niri".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesMutableRoot}/niri";
@@ -93,18 +113,13 @@ in
       xwayland-satellite
     ];
 
-    # Home Manager has no module for it.
-    systemd.user.services.swaybg = {
-      Unit = {
-        Description = "Wallpaper";
-        PartOf = ["graphical-session.target"];
-        After = ["graphical-session.target"];
+    services.wpaperd = {
+      enable = true;
+      settings.default = {
+        path = wallpapers;
+        duration = "30m";
+        sorting = "random";
       };
-      Service = {
-        ExecStart = "${pkgs.swaybg}/bin/swaybg -m fill -i ${wallpaper}";
-        Restart = "on-failure";
-      };
-      Install.WantedBy = ["graphical-session.target"];
     };
 
     programs.fuzzel = {
@@ -164,15 +179,27 @@ in
       };
     };
 
+    # swaylock-effects for the blurred screenshot and the clock: plain
+    # swaylock shows a bare ring, which does not say "type your password".
     programs.swaylock = {
       enable = true;
+      package = pkgs.swaylock-effects;
       settings = {
+        screenshots = true;
+        effect-blur = "8x4";
+        effect-vignette = "0.4:0.6";
+        clock = true;
+        timestr = "%H:%M";
+        datestr = "%m/%d %a";
+        indicator = true;
+        indicator-radius = 100;
+        font = font;
+        # Fallback when the screenshot fails, e.g. with the monitors off.
         color = hex theme.background;
-        inside-color = hex theme.surface;
+        inside-color = "${hex theme.background}cc";
         ring-color = hex theme.surfaceHover;
         key-hl-color = hex theme.ansi.blue;
         text-color = hex theme.foreground;
-        indicator-radius = 80;
         show-failed-attempts = true;
       };
     };
