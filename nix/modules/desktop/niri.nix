@@ -136,6 +136,17 @@ in
       };
     };
 
+    # Chrome draws its own Wayland window but leaves the input-method protocol
+    # off, so without these fcitx5 (SKK) cannot type into it. v3 is the
+    # text-input version niri speaks.
+    programs.google-chrome = {
+      enable = true;
+      commandLineArgs = [
+        "--enable-wayland-ime"
+        "--wayland-text-input-version=3"
+      ];
+    };
+
     # niri enables polkit but nothing that can show its password prompt.
     services.polkit-gnome.enable = true;
 
