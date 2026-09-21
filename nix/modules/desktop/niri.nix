@@ -105,8 +105,6 @@ in
     home.packages = with pkgs; [
       brightnessctl
       palette
-      # Application icons for waybar's taskbar.
-      papirus-icon-theme
       playerctl
       wl-clipboard
       # niri starts this on demand for X11 clients once it is on PATH.
@@ -148,6 +146,32 @@ in
           selection-match = fuzzelColor theme.ansi.blue;
           border = fuzzelColor theme.surfaceHover;
         };
+      };
+    };
+
+    # Applications stay light, so this is the light adw-gtk3 (GTK 3 made to
+    # look like libadwaita) and the Papirus variant for light backgrounds; the
+    # bar's taskbar asks for Papirus-Dark itself. niri takes the cursor from
+    # config.kdl, which has to name the same theme and size.
+    home.pointerCursor = {
+      package = pkgs.bibata-cursors;
+      name = "Bibata-Modern-Classic";
+      size = 24;
+      gtk.enable = true;
+    };
+    gtk = {
+      enable = true;
+      theme = {
+        package = pkgs.adw-gtk3;
+        name = "adw-gtk3";
+      };
+      iconTheme = {
+        package = pkgs.papirus-icon-theme;
+        name = "Papirus";
+      };
+      font = {
+        name = "Inter";
+        size = 11;
       };
     };
 
