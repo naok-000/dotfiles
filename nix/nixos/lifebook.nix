@@ -119,6 +119,30 @@
     };
   };
 
+  # Caps Lock and Left Control trade places on the built-in keyboard only, as
+  # karabiner does per device on the Macs. keyd rather than an xkb option
+  # because xkb options are not per device under niri, and because this also
+  # covers the greeter, the lock screen and the console.
+  services.keyd = {
+    enable = true;
+    keyboards.internal = {
+      ids = ["0001:0001"];
+      settings.main = {
+        capslock = "leftcontrol";
+        leftcontrol = "capslock";
+      };
+    };
+  };
+  # keyd re-emits keys from a virtual keyboard, which libinput does not take
+  # for a laptop's own: without this the touchpad's disable-while-typing
+  # (niri/config.kdl) stops working.
+  environment.etc."libinput/local-overrides.quirks".text = ''
+    [keyd virtual keyboard]
+    MatchUdevType=keyboard
+    MatchName=keyd virtual keyboard
+    AttrKeyboardIntegration=internal
+  '';
+
   programs.firefox.enable = true;
 
   # User tools come from Home Manager, but applying that profile for the first
