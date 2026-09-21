@@ -4,6 +4,7 @@
 # user-level and lives in nix/modules/desktop/niri.nix.
 {
   pkgs,
+  lib,
   username,
   ...
 }: {
@@ -93,8 +94,35 @@
 
   services.greetd = {
     enable = true;
-    settings.default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd niri-session";
+    # Colour names are the console's 16, which console.colors below maps to
+    # the desktop's palette.
+    settings.default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --theme 'border=blue;title=blue;time=blue;prompt=cyan;action=darkgray;button=blue' --cmd niri-session";
   };
+
+  # The greeter and the ttys in the colours of the desktop chrome
+  # (nix/modules/desktop/niri.nix). Black is the theme's background rather
+  # than its pure black, which is what makes the console match.
+  console.colors = let
+    theme = import ../theme/modus-vivendi-tinted.nix;
+  in
+    map (lib.removePrefix "#") (with theme.ansi; [
+      theme.background
+      red
+      green
+      yellow
+      blue
+      magenta
+      cyan
+      white
+      brightBlack
+      brightRed
+      brightGreen
+      brightYellow
+      brightBlue
+      brightMagenta
+      brightCyan
+      brightWhite
+    ]);
 
   # System-wide SKK, matching DDSKK/skkeleton in the editors and macSKK on
   # macOS (nix/modules/dev/skk.nix).
