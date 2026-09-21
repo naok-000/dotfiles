@@ -1,6 +1,8 @@
 {
   config,
   pkgs,
+  lib,
+  features,
   dotfilesMutableRoot,
   ...
 }: {
@@ -110,6 +112,26 @@
   #    environment, which on a Mac means here. Hosts without launchd start
   #    the daemon from a shell via `emacsclient --alternate-editor=', where
   #    it is inherited already.
+  # The same warm daemon where this profile owns the desktop session
+  # (naotaro-lifebook-nix), as a systemd user service. The other Linux hosts
+  # keep starting it lazily from the shell alias in nix/modules/shell/zsh.nix,
+  # and pay for a full startup on the first emacsclient after login. LANG and
+  # COLORTERM for the reasons in 6 and 7 below: a user service inherits
+  # nothing from the shell either. RestartSec for the reason in 4: with
+  # another Emacs holding the server socket the daemon exits 1 within two
+  # seconds, and systemd's default 100ms delay turns that into a busy loop.
+  services.emacs = {
+    enable = features.niri;
+    startWithUserSession = "graphical";
+  };
+  systemd.user.services.emacs.Service = lib.mkIf features.niri {
+    Environment = [
+      "LANG=${config.home.sessionVariables.LANG}"
+      "COLORTERM=${config.home.sessionVariables.COLORTERM}"
+    ];
+    RestartSec = 300;
+  };
+
   launchd.agents.emacs = {
     enable = pkgs.stdenv.hostPlatform.isDarwin;
     config = {
