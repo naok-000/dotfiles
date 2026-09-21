@@ -1,9 +1,9 @@
 # User-level half of the niri desktop on naotaro-lifebook-nix. The compositor,
 # greeter, portals and input method are system-level (nix/nixos/lifebook.nix);
-# this adds what a bare compositor leaves out. Waybar, swayidle and the polkit
-# agent run as systemd user services off niri's graphical-session.target, mako
-# is D-Bus activated, and fuzzel and swaylock are spawned from key bindings in
-# config.kdl.
+# this adds what a bare compositor leaves out. Waybar, swayidle, swaybg and the
+# polkit agent run as systemd user services off niri's graphical-session.target,
+# mako is D-Bus activated, and fuzzel, swaylock and the Mod+P palette are
+# spawned from key bindings in config.kdl.
 #
 # - ~/.config/niri is a mutable symlink into this repo (same pattern as
 #   omniwm and karabiner): niri live-reloads config.kdl, so an edit takes
@@ -21,24 +21,91 @@
   dotfilesMutableRoot,
   ...
 }: let
-  theme = import ../../theme/modus-operandi-tinted.nix;
-  font = "Inter";
+  # Dark chrome around light applications: editors and terminals keep
+  # modus-operandi-tinted, the bar, launcher, notifications, lock screen and
+  # wallpaper take its dark sibling. niri/config.kdl repeats three of these
+  # colours by hand because it is not generated.
+  theme = import ../../theme/modus-vivendi-tinted.nix;
+  # Monospace so the numbers in the bar do not jitter, with Japanese glyphs
+  # for window titles.
+  font = "HackGen Console NF";
 
+  hex = lib.removePrefix "#";
   # fuzzel takes RRGGBBAA with no leading "#".
-  fuzzelColor = color: "${lib.removePrefix "#" color}ff";
+  fuzzelColor = color: "${hex color}ff";
+
+  # Nerd Font glyphs by code point, so the source stays readable ASCII instead
+  # of private-use characters no editor font is guaranteed to show.
+  icon = code: builtins.fromJSON ''"\u${code}"'';
 
   lock = "${config.programs.swaylock.package}/bin/swaylock -f";
+  # Matched by a window-rule in config.kdl that floats it.
+  tui = "wezterm start --class tui-popup --";
+
+  # Mod+P. niri has no command palette, and this machine has no settings app:
+  # this is where Wi-Fi, Bluetooth and the power actions are reached from.
+  menu = {
+    "Audio mixer" = "${tui} ${pkgs.wiremix}/bin/wiremix";
+    "Bluetooth" = "blueman-manager";
+    "Lock" = lock;
+    "Power off" = "systemctl poweroff";
+    "Reboot" = "systemctl reboot";
+    "Suspend" = "systemctl suspend";
+    "Wi-Fi" = "${tui} nmtui";
+  };
+  palette = pkgs.writeShellScriptBin "niri-palette" ''
+    case "$(printf '%s\n' ${lib.escapeShellArgs (lib.attrNames menu)} | fuzzel --dmenu)" in
+    ${lib.concatStrings (lib.mapAttrsToList (label: command: "  ${lib.escapeShellArg label}) exec ${command} ;;\n") menu)}
+    esac
+  '';
+
+  # Generated from the theme so it follows a palette change, and so no binary
+  # lives in the repository.
+  wallpaper = pkgs.runCommand "wallpaper.png" {nativeBuildInputs = [pkgs.resvg];} ''
+    resvg ${pkgs.writeText "wallpaper.svg" ''
+      <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="40%" r="75%">
+            <stop offset="0" stop-color="${theme.surface}"/>
+            <stop offset="1" stop-color="${theme.background}"/>
+          </radialGradient>
+          <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">
+            <circle cx="16" cy="16" r="1.2" fill="${theme.surfaceHover}"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#glow)"/>
+        <rect width="100%" height="100%" fill="url(#dots)"/>
+      </svg>
+    ''} $out
+  '';
 in
   lib.mkIf features.niri {
     xdg.configFile."niri".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesMutableRoot}/niri";
 
     home.packages = with pkgs; [
       brightnessctl
+      palette
+      # Application icons for waybar's taskbar.
+      papirus-icon-theme
       playerctl
       wl-clipboard
       # niri starts this on demand for X11 clients once it is on PATH.
       xwayland-satellite
     ];
+
+    # Home Manager has no module for it.
+    systemd.user.services.swaybg = {
+      Unit = {
+        Description = "Wallpaper";
+        PartOf = ["graphical-session.target"];
+        After = ["graphical-session.target"];
+      };
+      Service = {
+        ExecStart = "${pkgs.swaybg}/bin/swaybg -m fill -i ${wallpaper}";
+        Restart = "on-failure";
+      };
+      Install.WantedBy = ["graphical-session.target"];
+    };
 
     programs.fuzzel = {
       enable = true;
@@ -46,15 +113,25 @@ in
         main = {
           font = "${font}:size=12";
           terminal = "wezterm start --";
+          prompt = "'> '";
+          width = 40;
+          horizontal-pad = 16;
+          vertical-pad = 12;
+        };
+        border = {
+          width = 1;
+          radius = 10;
         };
         colors = {
           background = fuzzelColor theme.background;
           text = fuzzelColor theme.foreground;
+          prompt = fuzzelColor theme.ansi.blue;
+          input = fuzzelColor theme.foreground;
           match = fuzzelColor theme.ansi.blue;
-          selection = fuzzelColor theme.selection;
+          selection = fuzzelColor theme.surfaceDim;
           selection-text = fuzzelColor theme.foreground;
           selection-match = fuzzelColor theme.ansi.blue;
-          border = fuzzelColor theme.ansi.blue;
+          border = fuzzelColor theme.surfaceHover;
         };
       };
     };
@@ -66,9 +143,12 @@ in
       enable = true;
       settings = {
         font = "${font} 11";
-        background-color = theme.surface;
+        background-color = theme.background;
         text-color = theme.foreground;
-        border-color = theme.ansi.blue;
+        border-color = theme.surfaceHover;
+        border-size = 1;
+        border-radius = 10;
+        padding = "10,14";
         default-timeout = 5000;
       };
     };
@@ -76,7 +156,12 @@ in
     programs.swaylock = {
       enable = true;
       settings = {
-        color = lib.removePrefix "#" theme.surfaceDim;
+        color = hex theme.background;
+        inside-color = hex theme.surface;
+        ring-color = hex theme.surfaceHover;
+        key-hl-color = hex theme.ansi.blue;
+        text-color = hex theme.foreground;
+        indicator-radius = 80;
         show-failed-attempts = true;
       };
     };
@@ -102,40 +187,63 @@ in
       settings.main = {
         layer = "top";
         position = "top";
-        height = 28;
-        modules-left = ["niri/workspaces" "niri/window"];
+        height = 30;
+        # Same inset as niri's gaps, so the bar lines up with the windows.
+        margin-top = 8;
+        margin-left = 8;
+        margin-right = 8;
+        modules-left = ["niri/workspaces" "wlr/taskbar"];
         modules-center = ["clock"];
         modules-right = ["tray" "cpu" "temperature" "network" "wireplumber" "battery"];
 
-        clock.format = "{:%m/%d %a %H:%M}";
-        cpu.format = "CPU {usage}%";
+        # Every open window as an icon, as OmniWM's bar shows them; the title
+        # is in the tooltip and a click focuses the window.
+        "wlr/taskbar" = {
+          format = "{icon}";
+          icon-size = 16;
+          icon-theme = "Papirus-Dark";
+          tooltip-format = "{title}";
+          on-click = "activate";
+        };
+        clock = {
+          format = "{:%m/%d %a %H:%M}";
+          tooltip-format = "<tt>{calendar}</tt>";
+        };
+        cpu.format = "${icon "f2db"} {usage}%";
         # Keeping this machine cool is the point of its setup, so the CPU
         # temperature stays on screen. Without a path waybar reads
         # thermal_zone0, which need not be the CPU; coretemp's temp1 is the
-        # package sensor. Not yet checked on the hardware -- confirm with
-        # `cat /sys/devices/platform/coretemp.0/hwmon/hwmon*/temp1_label`.
+        # package sensor ("Package id 0" in temp1_label).
         temperature = {
           hwmon-path-abs = "/sys/devices/platform/coretemp.0/hwmon";
           input-filename = "temp1_input";
-          format = "{temperatureC}°C";
+          format = "${icon "f2c9"} {temperatureC}°C";
           critical-threshold = 85;
         };
         network = {
-          format-wifi = "{essid} {signalStrength}%";
-          format-ethernet = "eth";
-          format-disconnected = "offline";
+          format-wifi = "${icon "f1eb"} {essid}";
+          format-ethernet = "${icon "f1e6"} eth";
+          format-disconnected = "${icon "f1eb"} offline";
+          tooltip-format-wifi = "{essid} {signalStrength}% {ipaddr}";
+          on-click = menu."Wi-Fi";
         };
         wireplumber = {
-          format = "vol {volume}%";
-          format-muted = "muted";
+          format = "${icon "f028"} {volume}%";
+          format-muted = "${icon "f026"} mute";
+          on-click = menu."Audio mixer";
         };
         battery = {
-          format = "bat {capacity}%";
-          format-charging = "chg {capacity}%";
-          states.critical = 15;
+          format = "{icon} {capacity}%";
+          format-charging = "${icon "f0e7"} {capacity}%";
+          format-icons = map icon ["f244" "f243" "f242" "f241" "f240"];
+          states = {
+            warning = 30;
+            critical = 15;
+          };
         };
         tray.spacing = 8;
       };
+      # Three pills floating over the wallpaper rather than a full-width strip.
       style = ''
         * {
           font-family: "${font}", "Symbols Nerd Font";
@@ -144,8 +252,20 @@ in
         }
 
         window#waybar {
-          background: ${theme.surface};
+          background: transparent;
           color: ${theme.foreground};
+        }
+
+        .modules-left, .modules-center, .modules-right {
+          background: ${theme.background};
+          border: 1px solid ${theme.surfaceHover};
+          border-radius: 10px;
+          padding: 0 6px;
+        }
+
+        tooltip {
+          background: ${theme.background};
+          border: 1px solid ${theme.surfaceHover};
         }
 
         #workspaces button {
@@ -157,8 +277,21 @@ in
           color: ${theme.ansi.blue};
         }
 
-        #window, #clock, #tray, #cpu, #temperature, #network, #wireplumber, #battery {
+        #taskbar button {
+          padding: 0 5px;
+          border-radius: 6px;
+        }
+
+        #taskbar button.active {
+          background: ${theme.surfaceDim};
+        }
+
+        #clock, #tray, #cpu, #temperature, #network, #wireplumber, #battery {
           padding: 0 10px;
+        }
+
+        #battery.warning, #network.disconnected {
+          color: ${theme.ansi.yellow};
         }
 
         #temperature.critical, #battery.critical {

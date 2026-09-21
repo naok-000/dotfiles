@@ -38,11 +38,16 @@ layout {
 
     default-column-width { proportion 0.5; }
 
-    // Modus Operandi Tinted (nix/theme/modus-operandi-tinted.nix).
+    // Modus Vivendi Tinted (nix/theme/modus-vivendi-tinted.nix), like the
+    // rest of the desktop chrome in nix/modules/desktop/niri.nix.
     focus-ring {
-        width 3
-        active-color "#0031a9"
-        inactive-color "#c2bcb5"
+        width 2
+        active-color "#2fafff"
+        inactive-color "#4a4f69"
+    }
+
+    shadow {
+        on
     }
 
     border {
@@ -51,6 +56,24 @@ layout {
 }
 
 prefer-no-csd
+
+overview {
+    backdrop-color "#0d0e1c"
+}
+
+window-rule {
+    geometry-corner-radius 8
+    clip-to-geometry true
+}
+
+// TUIs opened from the bar and the Mod+P palette (nmtui, wiremix), which start
+// WezTerm with this class.
+window-rule {
+    match app-id="^tui-popup$"
+    open-floating true
+    default-column-width { fixed 900; }
+    default-window-height { fixed 560; }
+}
 
 screenshot-path "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
 
@@ -64,6 +87,9 @@ binds {
     // OmniWM reaches apps through a Left Option+Space launcher mode; niri has
     // no modes, so the same chord opens fuzzel instead.
     Mod+Space hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel"; }
+    // OmniWM's command palette, on the same chord. Entries are the `menu`
+    // attrset in nix/modules/desktop/niri.nix.
+    Mod+P hotkey-overlay-title="Palette: Wi-Fi, audio, power" { spawn "niri-palette"; }
     // Where OmniWM toggles its quake terminal.
     Mod+Grave hotkey-overlay-title="Terminal: WezTerm" { spawn "wezterm"; }
     Super+Alt+L hotkey-overlay-title="Lock the screen" { spawn "swaylock"; }
