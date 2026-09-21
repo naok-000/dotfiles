@@ -161,6 +161,11 @@ $ home-manager switch --flake .#naotaro-lifebook-nix
 `niri/config.kdl` is symlinked into place and live-reloaded, so changing it
 needs no switch; run `niri validate` after editing.
 
+There is no settings application. `Mod+P` opens a fuzzel palette with Wi-Fi
+(`nmtui`), Bluetooth, the audio mixer and the power actions; clicking the
+network or volume module in the bar opens the same tools. `Mod+Shift+/` lists
+the key bindings.
+
 ## Update (Ubuntu)
 
 ```console
