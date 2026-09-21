@@ -35,6 +35,18 @@
     efi.canTouchEfiVariables = true;
   };
 
+  # Without this the screen stays dark after every suspend: the firmware's
+  # graphics SSDT cuts panel power underneath i915 (details in the .dsl
+  # header). The kernel takes replacement ACPI tables from an uncompressed
+  # cpio at the front of the initrd; check with `dmesg | grep -i override`.
+  boot.initrd.prepend = [
+    "${pkgs.runCommand "acpi-override.cpio" {nativeBuildInputs = [pkgs.acpica-tools pkgs.cpio];} ''
+      mkdir -p kernel/firmware/acpi
+      iasl -p kernel/firmware/acpi/ssdt4 ${./lifebook-ssdt4.dsl}
+      find kernel | sort | cpio -H newc --create --reproducible > $out
+    ''}"
+  ];
+
   time = {
     timeZone = "Asia/Tokyo";
     # Windows keeps the RTC in local time; without this each OS shifts the
