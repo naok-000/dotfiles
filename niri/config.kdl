@@ -61,6 +61,13 @@ layout {
 
 prefer-no-csd
 
+// Same theme and size as home.pointerCursor in nix/modules/desktop/niri.nix,
+// which covers the applications.
+cursor {
+    xcursor-theme "Bibata-Modern-Classic"
+    xcursor-size 24
+}
+
 overview {
     backdrop-color "#0d0e1c"
 }
