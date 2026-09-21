@@ -108,6 +108,12 @@ Windows Boot Manager back in front, that is a boot-order problem and nothing
 is lost: pick "Linux Boot Manager" from the firmware boot menu (F12) and run
 `sudo bootctl install`.
 
+The firmware's graphics ACPI table is replaced at boot by a patched copy
+(`nix/nixos/lifebook-ssdt4.dsl`), or the screen stays dark after suspend. It
+is tied to the BIOS version: after a BIOS update, if `dmesg | grep -i override`
+no longer shows SSDT being replaced or resume breaks again, dump the tables
+again and redo the two edits described in that file's header.
+
 Turbo boost is off by default (`nix/nixos/lifebook.nix`). To get it back for
 one heavy job, and to return to the configured policy afterwards:
 
