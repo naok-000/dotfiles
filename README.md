@@ -80,9 +80,9 @@ $ nixos-generate-config --root /mnt --show-hardware-config > nix/nixos/lifebook-
 $ sudo nixos-install --flake .#naotaro-lifebook-nix
 ```
 
-The committed `lifebook-hardware.nix` is a placeholder that only exists so the
-profile can be built ahead of time. `nixos-install` asks for root's password
-only, and the user account is created locked, so before rebooting give it a
+The committed `lifebook-hardware.nix` describes the current install, root
+filesystem UUID included, which is why a reinstall regenerates it.
+`nixos-install` asks for root's password only, and the user account is created locked, so before rebooting give it a
 password and move the checkout, generated hardware file included, to where
 every profile expects this repository:
 
@@ -93,7 +93,7 @@ $ sudo nixos-enter --root /mnt -c 'chown -R naotaro-kobayashi:users /home/naotar
 $ sudo nixos-enter --root /mnt -c 'passwd naotaro-kobayashi'
 ```
 
-After the first boot, log in, commit the generated hardware file, and apply
+After the first boot, log in, commit the regenerated hardware file, and apply
 the user profile from the repository:
 
 ```console
