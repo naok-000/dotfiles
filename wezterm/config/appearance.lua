@@ -12,7 +12,10 @@ function M.apply(config)
 		"Noto Color Emoji",
 		"Symbols Nerd Font Mono",
 	})
-	config.font_size = 16.0
+	-- A point is 1/72 inch on macOS and 1/96 inch on Linux, so the same size
+	-- draws a third larger there; these two both come out at 16 pixels. The
+	-- Emacs heights in emacs/lisp/my-font.el follow the same split.
+	config.font_size = wezterm.target_triple:find("darwin") and 16.0 or 12.0
 	config.line_height = 1.1
 
 	config.window_background_opacity = 1.0
