@@ -42,6 +42,10 @@
 (setopt initial-major-mode 'fundamental-mode)
 (setopt sentence-end-double-space nil)
 
+;; GUI and tty clients share the daemon; recursive edits must not lock out
+;; input from the other terminal.
+(setopt multiple-terminals-merge-keyboards t)
+
 (let ((state-directory
        (my/xdg-emacs-directory "XDG_STATE_HOME" "~/.local/state" "")))
   (setq backup-directory-alist

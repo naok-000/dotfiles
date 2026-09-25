@@ -19,6 +19,8 @@ in {
         custom = {
           accent = theme.ansi.blue;
           panel_bg = theme.background;
+          active_row_bg = theme.surfaceHover;
+          selection_bg = theme.selection;
           surface0 = theme.surface;
           surface1 = theme.surfaceHover;
           surface_dim = theme.surfaceDim;

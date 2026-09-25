@@ -1,5 +1,9 @@
 ;;; my-japanese.el --- Japanese input and shell environment -*- lexical-binding: t -*-
 
+;; Language setup resets default-input-method, so it must precede DDSKK.
+(set-language-environment "Japanese")
+(prefer-coding-system 'utf-8)
+
 (use-package exec-path-from-shell
   :ensure t
   ;; window-system is nil at daemon init, so the old guard skipped
@@ -179,8 +183,6 @@
 
 ;; Ghostty, WezTerm, and Herdr render ambiguous-width characters as one cell.
 (setopt cjk-ambiguous-chars-are-wide nil)
-(set-language-environment "Japanese")
-(prefer-coding-system 'utf-8)
 
 (provide 'my-japanese)
 
