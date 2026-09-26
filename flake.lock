@@ -462,22 +462,6 @@
         "type": "github"
       }
     },
-    "omniwm-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1790337155,
-        "narHash": "sha256-18l9NQazhDyiDMpX1mb0KePnO7GY1LGDkRnoGnbkSTc=",
-        "owner": "DavSanchez",
-        "repo": "nix-dotfiles",
-        "rev": "246ca55c4305f19dd4009cc1371c002d3a56e6e8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "DavSanchez",
-        "repo": "nix-dotfiles",
-        "type": "github"
-      }
-    },
     "orgo": {
       "inputs": {
         "flake-utils": "flake-utils_2",
@@ -510,7 +494,6 @@
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs_6",
         "nixpkgs-stable": "nixpkgs-stable",
-        "omniwm-src": "omniwm-src",
         "orgo": "orgo"
       }
     },

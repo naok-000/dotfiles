@@ -37,14 +37,6 @@
       url = "github:naok-000/orgo";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # OmniWM is not in nixpkgs; the upstream README points at this
-    # community package. Taken as a plain source tree (not a flake) so only
-    # pkgs/omniwm.nix is used, evaluated against our own nixpkgs, and none
-    # of that repository's inputs end up in flake.lock.
-    omniwm-src = {
-      url = "github:DavSanchez/nix-dotfiles";
-      flake = false;
-    };
   };
 
   outputs = inputs @ {
@@ -59,7 +51,6 @@
     llm-agents,
     markdown-formatter-ja,
     orgo,
-    omniwm-src,
     ...
   }: let
     inherit (nixpkgs) lib;
@@ -71,7 +62,7 @@
 
     overlaysFor = {nightlyEditors}:
       import ./nix/overlays/default.nix {
-        inherit lib neovim-nightly-overlay llm-agents markdown-formatter-ja orgo omniwm-src nightlyEditors;
+        inherit lib neovim-nightly-overlay llm-agents markdown-formatter-ja orgo nightlyEditors;
       };
 
     # Unfree packages are opted into one at a time rather than with a blanket
@@ -337,10 +328,9 @@
     packages = forAllSystems (
       system: let
         pkgs = mkPkgs {inherit system;};
-      in
-        {
-          inherit (pkgs) czg;
-        }
+      in {
+        inherit (pkgs) czg;
+      }
     );
 
     formatter = forAllSystems mkFormatter;
