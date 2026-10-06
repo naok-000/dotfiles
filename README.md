@@ -1,57 +1,93 @@
 # dotfiles
 
-## Initial setup
+## Profiles
+
+| Profile | Machine | Output | Applied with |
+| --- | --- | --- | --- |
+| `kobayashinaotaro` | Main Mac | `darwinConfigurations` | `darwin-rebuild` |
+| `naotaro-lab-macmini` | Headless lab Mac mini | `darwinConfigurations` | `darwin-rebuild` |
+| `nixos-wsl` | NixOS-WSL | `nixosConfigurations` + `homeConfigurations` | `nixos-rebuild` then `home-manager` |
+| `naotaro-lifebook-nix` | LIFEBOOK, bare-metal NixOS | `nixosConfigurations` + `homeConfigurations` | `nixos-rebuild` then `home-manager` |
+| `ubuntu` | Ubuntu | `homeConfigurations` | `home-manager` |
+
+Clone this repository to `~/workspace/ghq/github.com/naok-000/dotfiles` on
+every machine. Emacs, Karabiner, OmniWM and niri configs are symlinked straight
+to that checkout so they can be edited without a switch, and the links dangle
+anywhere else.
+
+Optional package groups are selected per profile through the `features`
+attrset in `flake.nix`. The main Mac enables every group. The other profiles
+start from a headless set without LaTeX, GUI applications, cloud tooling,
+containers, virtualization or embedded tooling; the LIFEBOOK adds GUI
+applications and the niri session back. `nightlyEditors` builds Neovim from
+upstream HEAD and is off everywhere.
+
+### Main Mac (`kobayashinaotaro`)
 
 ```console
-$ sudo nix run nix-darwin -- switch --flake .#kobayashinaotaro
+$ sudo nix run nix-darwin -- switch --flake .#kobayashinaotaro   # first time
+$ sudo darwin-rebuild switch --flake .#kobayashinaotaro          # afterwards
 ```
 
-## Initial setup (lab Mac mini)
-
-Install Determinate Nix, clone this public repository, and apply the headless
-Mac mini profile:
-
-Before the first switch, remove the standalone GUI Tailscale app, empty the
-Trash, and reboot as described in Tailscale's macOS variant migration guide.
-This prevents the GUI and system variants from running together. Keep a local
-console available because the reboot interrupts the current Tailscale path.
-
-```console
-$ sudo nix run nix-darwin -- switch --flake .#naotaro-lab-macmini
-$ sudo tailscale up --hostname naotaro-lab-macmini --ssh
-```
-
-Verify SSH through the new CLI node before removing the old node from the
-Tailscale admin console.
+### Lab Mac mini (`naotaro-lab-macmini`)
 
 The profile manages the system `tailscaled` daemon, the WebDAV launch daemon,
-power settings, the same interactive zsh and herdr setup as the main Mac
-profile, and a lightweight Home Manager environment for Codex and Claude Code.
-Emacs runs as a daemon, terminal `emacsclient` is the default editor for Git and
-the agents' external-editor shortcuts, and DDSKK dictionaries are provisioned
-under `~/.local/skk`. The profile deliberately does not install Homebrew, GUI
-applications, Colima, or Docker.
+power settings, the same interactive zsh and herdr setup as the main Mac, and a
+lightweight Home Manager environment for Codex and Claude Code. Emacs runs as a
+daemon, terminal `emacsclient` is the editor for Git and the agents'
+external-editor shortcuts, and DDSKK dictionaries are provisioned under
+`~/.local/skk`. Homebrew, GUI applications, Colima and Docker are deliberately
+left out.
 
-The WebDAV configuration and data stay outside the Nix store under
-`~/services/webdav/`. The profile expects `config.yml` to exist there before
-the first switch. Tailscale login, Tailscale Serve, GitHub keys, and agent login
-tokens are also machine-local state and are not stored in this repository.
+Machine-local state stays outside the repository: the WebDAV configuration and
+data under `~/services/webdav/` (`config.yml` must exist there before the first
+switch), Tailscale login and Serve, GitHub keys, and agent login tokens.
 
-## Initial setup (NixOS-WSL)
+First time, after installing Determinate Nix and cloning:
 
-Apply the stable NixOS system configuration first, then the standalone
-Home Manager profile backed by unstable nixpkgs:
+1. Remove the standalone GUI Tailscale app, empty the Trash, and reboot, as
+   Tailscale's macOS variant migration guide describes, so the GUI and system
+   variants never run together. Keep a local console at hand: the reboot cuts
+   the current Tailscale path.
+2. Apply the profile and bring Tailscale up:
+
+   ```console
+   $ sudo nix run nix-darwin -- switch --flake .#naotaro-lab-macmini
+   $ sudo tailscale up --hostname naotaro-lab-macmini --ssh
+   ```
+
+3. Verify SSH through the new CLI node, then remove the old node from the
+   Tailscale admin console.
+
+Afterwards:
+
+```console
+$ sudo darwin-rebuild switch --flake .#naotaro-lab-macmini
+```
+
+### NixOS-WSL (`nixos-wsl`)
+
+The NixOS system is on stable nixpkgs; the standalone Home Manager profile is
+on unstable. First time:
 
 ```console
 $ sudo nixos-rebuild switch --flake .#nixos-wsl
 $ nix run home-manager -- switch --flake .#nixos-wsl
 ```
 
-## Initial setup (LIFEBOOK, bare-metal NixOS)
+Afterwards:
 
-`naotaro-lifebook-nix` is a Fujitsu LIFEBOOK WU2/F3 dual-booted with a small
-Windows kept for Office. NixOS is the main system there because of thermals:
-see the comment in `nix/nixos/lifebook.nix`.
+```console
+$ sudo nixos-rebuild test --flake .#nixos-wsl
+$ sudo nixos-rebuild switch --flake .#nixos-wsl
+$ home-manager switch --flake .#nixos-wsl
+```
+
+### LIFEBOOK (`naotaro-lifebook-nix`)
+
+A Fujitsu LIFEBOOK WU2/F3 dual-booted with a small Windows kept for Office.
+NixOS is the main system there because of thermals: see the comment in
+`nix/nixos/lifebook.nix`.
 
 In Windows, before touching the disk:
 
@@ -60,11 +96,10 @@ In Windows, before touching the disk:
    backup.
 2. Turn hibernation, and with it Fast Startup, off (`powercfg /h off`). A
    hibernated Windows still considers the ESP and its NTFS volumes mounted, so
-   they must not be written from Linux in that state.
+   Linux must leave them alone in that state.
 3. Suspend BitLocker until told otherwise, from an elevated PowerShell:
    `Suspend-BitLocker -MountPoint C: -RebootCount 0`.
-4. Shrink `C:` in Disk Management. Leave the freed space unallocated; do not
-   let Windows format it.
+4. Shrink `C:` in Disk Management and leave the freed space unallocated.
 5. Reboot into the firmware setup and disable Secure Boot.
 6. Boot Windows once more, run `Resume-BitLocker -MountPoint C:`, and check
    with `manage-bde -status C:` that protection is on. Changing Secure Boot can
@@ -83,8 +118,8 @@ $ sudo nixos-install --flake .#naotaro-lifebook-nix
 The committed `lifebook-hardware.nix` is a placeholder that only exists so the
 profile can be built ahead of time. `nixos-install` asks for root's password
 only, and the user account is created locked, so before rebooting give it a
-password and move the checkout, generated hardware file included, to where
-every profile expects this repository:
+password and move the checkout, generated hardware file included, to the
+standard location:
 
 ```console
 $ repo=/home/naotaro-kobayashi/workspace/ghq/github.com/naok-000
@@ -94,11 +129,22 @@ $ sudo nixos-enter --root /mnt -c 'passwd naotaro-kobayashi'
 ```
 
 After the first boot, log in, commit the generated hardware file, and apply
-the user profile from the repository:
+the user profile:
 
 ```console
 $ nix run home-manager -- switch --flake .#naotaro-lifebook-nix
 ```
+
+Afterwards:
+
+```console
+$ sudo nixos-rebuild test --flake .#naotaro-lifebook-nix
+$ sudo nixos-rebuild switch --flake .#naotaro-lifebook-nix
+$ home-manager switch --flake .#naotaro-lifebook-nix
+```
+
+`niri/config.kdl` is live-reloaded, so changing it needs no switch; run
+`niri validate` after editing.
 
 Windows is started from the systemd-boot menu. `rebootForBitlocker` makes that
 entry set BootNext and reboot, so the firmware starts Windows Boot Manager
@@ -116,62 +162,29 @@ $ echo 0 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo
 $ sudo tlp start
 ```
 
-## Initial setup (Ubuntu)
+### Ubuntu (`ubuntu`)
 
 Standalone Home Manager only; there is no system configuration to apply:
 
 ```console
-$ nix run home-manager -- switch --flake .#ubuntu
+$ nix run home-manager -- switch --flake .#ubuntu   # first time
+$ home-manager switch --flake .#ubuntu              # afterwards
 ```
 
-## Update
+## Updating LLM agents
+
+Codex, Claude Code and the other agents come from the `llm-agents` input:
 
 ```console
-$ sudo darwin-rebuild switch --flake .#kobayashinaotaro
+$ nix flake update llm-agents
 ```
 
-## Update (lab Mac mini)
-
-```console
-$ sudo darwin-rebuild switch --flake .#naotaro-lab-macmini
-```
-
-## Update (NixOS-WSL)
-
-```console
-$ sudo nixos-rebuild test --flake .#nixos-wsl
-$ sudo nixos-rebuild switch --flake .#nixos-wsl
-$ home-manager switch --flake .#nixos-wsl
-```
-
-## Update (LIFEBOOK)
-
-```console
-$ sudo nixos-rebuild test --flake .#naotaro-lifebook-nix
-$ sudo nixos-rebuild switch --flake .#naotaro-lifebook-nix
-$ home-manager switch --flake .#naotaro-lifebook-nix
-```
-
-`niri/config.kdl` is symlinked into place and live-reloaded, so changing it
-needs no switch; run `niri validate` after editing.
-
-## Update (Ubuntu)
-
-```console
-$ home-manager switch --flake .#ubuntu
-```
-
-## Update codex (llm-agents)
-
-```console
-$ nix flake update --update-input llm-agents
-$ git add . && sudo darwin-rebuild switch --flake .#kobayashinaotaro
-```
+then switch as above.
 
 ## SSH keys
 
 Two keys per machine, at **fixed names shared by every profile**. The names are
-what make the setup work with no configuration at all, so do not rename them:
+what make the setup work with no configuration at all, so keep them:
 
 | Purpose | Path | Why this name |
 | --- | --- | --- |
@@ -193,15 +206,11 @@ commit shows up as unverified with no local error.
 Git is pointed at the *public* half, `~/.ssh/id_ed25519_sign.pub`, which is how
 signing works with no agent running: `ssh-keygen` trims the `.pub` suffix from
 the path and loads the private key beside it, consulting an agent only if that
-fails.
+fails. For the same reason the signing key has no passphrase: with no agent
+holding it, a passphrase would be prompted for on every commit.
 
-Leave the signing key without a passphrase. Since the private key is read
-directly rather than held by an agent, a passphrase would be prompted for on
-every commit.
-
-Private keys are never stored in this repository and are not synchronized
-between machines; generate a separate pair on each one. Nothing secret is
-committed here — only the path above.
+Private keys stay on the machine that generated them; each machine gets its own
+pair, and this repository records only the paths above.
 
 ### Migrating a machine that predates the fixed names
 
@@ -281,9 +290,9 @@ around is how the wrong one ends up in a config.
 
 ### Machine-local SSH configuration
 
-`~/.ssh/config` is deliberately *not* managed by Nix. This repository is
+`~/.ssh/config` is deliberately left to each machine. This repository is
 public, and the host entries that matter in practice — lab machines, HPC
-accounts, internal container names — must not be committed. GitHub needs no
+accounts, internal container names — must stay out of it. GitHub needs no
 entry there, so what is left is machine-specific by nature.
 
 One caveat from using a default identity name: `~/.ssh/id_ed25519` is offered
@@ -291,42 +300,20 @@ to *every* host, not just GitHub. Add `IdentitiesOnly yes` to a host block if
 you would rather not present the GitHub key to it, or if the server closes the
 connection after too many offered keys.
 
-## Package Management Policy
+## Package management
 
-- CLI and development tools are managed by Nix (`nix/home/packages.nix` and modules).
-- Fonts are managed by Nixpkgs through `nix/modules/dev/fonts.nix`.
-- GUI apps on workstation profiles are managed by Homebrew Casks declared through `nix-darwin` `homebrew` options.
-- Avoid installing unmanaged packages with ad-hoc `brew install` where possible.
+- CLI and development tools come from Nix (`nix/home/packages.nix` and
+  modules); fonts from nixpkgs through `nix/modules/dev/fonts.nix`.
+- GUI apps on workstation profiles are Homebrew Casks declared through the
+  nix-darwin `homebrew` options. Declare a cask there rather than running
+  `brew install` by hand.
 
-## WSL policy
+## WSL
 
 - NixOS-WSL is the default development environment.
-- Ubuntu 26.04 is used for projects that require apt, a conventional FHS
-  layout, or Ubuntu-specific vendor tooling.
-- Whether Ubuntu uses Home Manager is decided per machine. Use apt and
-  project-local setup instructions where that is enough; apply the `ubuntu`
+- Ubuntu 26.04 is for projects that require apt, a conventional FHS layout, or
+  Ubuntu-specific vendor tooling. Whether it gets the `ubuntu` profile is
+  decided per machine: apt and project-local setup where that is enough, the
   profile when the same dotfiles are wanted there.
-- Repositories are cloned separately in each distribution and synchronized
-  through Git rather than a shared `/mnt/c` working tree.
-
-## Profiles
-
-| Profile | Output | Applied with |
-| --- | --- | --- |
-| `kobayashinaotaro` | `darwinConfigurations` | `darwin-rebuild` |
-| `naotaro-lab-macmini` | `darwinConfigurations` | `darwin-rebuild` |
-| `nixos-wsl` | `nixosConfigurations` + `homeConfigurations` | `nixos-rebuild` then `home-manager` |
-| `naotaro-lifebook-nix` | `nixosConfigurations` + `homeConfigurations` | `nixos-rebuild` then `home-manager` |
-| `ubuntu` | `homeConfigurations` | `home-manager` |
-
-Optional package groups are selected per profile through the `features`
-attrset in `flake.nix`. The workstation macOS profile enables every group. The
-lab Mac mini and both Linux profiles use the lighter headless feature set,
-which drops LaTeX, GUI applications, cloud tooling, containers,
-virtualization, and embedded tooling. LLM agents stay enabled everywhere.
-
-The same attrset carries `nightlyEditors`, which is off on every profile. Left
-off, Neovim comes from the nixpkgs release and is fetched from the binary cache.
-Turned on for a profile, Neovim is built from upstream HEAD through
-`neovim-nightly-overlay`: expect a full local compile on every input bump, and
-an occasional build failure when HEAD is broken.
+- Each distribution has its own clones, synchronized through Git rather than a
+  shared `/mnt/c` working tree.

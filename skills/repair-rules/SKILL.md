@@ -1,6 +1,6 @@
 ---
 name: repair-rules
-description: Analyze an agent mistake where behavior diverged from the user's implicit intent, then repair the governing rule system with minimal durable changes. Use when the user says a mistake should not recur, asks to update rules after a failure, identifies a mismatch between documented rules and intended behavior, or wants to remove rule debt instead of merely adding another instruction.
+description: Analyze an agent mistake where behavior diverged from the user's implicit intent, then repair the governing rule system with minimal durable changes. Use when the user wants an agent mistake not to recur, points out a gap between documented rules and intended behavior, or wants rule debt removed.
 ---
 
 # Repair Rules
