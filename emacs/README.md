@@ -46,11 +46,5 @@ M-x package-refresh-contents
 M-x package-install RET package-name RET
 ```
 
-例: `nerd-icons-dired` を追加する場合．
-
-```text
-M-x package-refresh-contents
-M-x package-install RET nerd-icons-dired RET
-```
-
-`package-refresh-contents` を init に入れて毎回起動時に実行するのは避ける．Emacs 起動がネットワークと外部 package archive の状態に依存し，起動失敗の原因になるため．
+`package-refresh-contents` は init に入れず，必要なときに手で実行する．
+起動時に実行すると，Emacs の起動がネットワークと外部 package archive の状態に依存し，起動失敗の原因になる．
