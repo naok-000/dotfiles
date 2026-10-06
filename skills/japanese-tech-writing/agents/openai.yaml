@@ -1,0 +1,4 @@
+interface:
+  display_name: "Japanese Technical Writing"
+  short_description: "Write and revise precise Japanese technical prose"
+  default_prompt: "Use $japanese-tech-writing to revise this Japanese technical document for clarity and rigor."

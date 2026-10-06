@@ -9,6 +9,7 @@
     ../modules/shell/fzf.nix
     ../modules/shell/herdr.nix
     ../modules/dev/emacs.nix
+    ../modules/dev/agent-skills.nix
     ../modules/dev/skk.nix
   ];
 
