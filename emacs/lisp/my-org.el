@@ -138,7 +138,7 @@
                              '("dvilualatex -interaction nonstopmode -output-directory %o %f"))))
     (setf (alist-get 'dvisvgm org-preview-latex-process-alist) process))
   (setq org-format-latex-options
-        (plist-put org-format-latex-options :scale 1.7))
+        (plist-put org-format-latex-options :scale 1.5))
   (setq org-capture-templates
         `(("i" "Inbox" entry
            (file ,(my/org-file "inbox.org"))
