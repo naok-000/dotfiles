@@ -40,6 +40,10 @@
       url = "github:openai/skills";
       flake = false;
     };
+    mattpocock-skills = {
+      url = "github:mattpocock/skills";
+      flake = false;
+    };
     markdown-formatter-ja.url = "github:naok-000/markdown-formatter-ja";
     orgo = {
       url = "github:naok-000/orgo";

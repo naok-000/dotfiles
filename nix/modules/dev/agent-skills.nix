@@ -16,6 +16,11 @@
         subdir = "skills/.curated";
       };
 
+      mattpocock = {
+        input = "mattpocock-skills";
+        subdir = "skills/productivity";
+      };
+
       # Reading a package output at evaluation time is import-from-derivation,
       # but herdr comes from the binary cache and vendoring its SKILL.md would
       # let it drift from the installed herdr.
@@ -27,6 +32,7 @@
       enable = [
         "gh-address-comments"
         "linear"
+        "writing-for-agents"
       ];
     };
 

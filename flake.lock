@@ -253,6 +253,22 @@
         "type": "github"
       }
     },
+    "mattpocock-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1791291345,
+        "narHash": "sha256-D5DJIBJHFU8HkNQCTQNdDV8/DJXaH0beO/foYTRpJ50=",
+        "owner": "mattpocock",
+        "repo": "skills",
+        "rev": "2237a047bd95abfd1427df94f65165c39e24d3c1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mattpocock",
+        "repo": "skills",
+        "type": "github"
+      }
+    },
     "naersk": {
       "inputs": {
         "fenix": "fenix_2",
@@ -525,6 +541,7 @@
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
         "markdown-formatter-ja": "markdown-formatter-ja",
+        "mattpocock-skills": "mattpocock-skills",
         "neovim-nightly-overlay": "neovim-nightly-overlay",
         "nix-darwin": "nix-darwin",
         "nixos-hardware": "nixos-hardware",
