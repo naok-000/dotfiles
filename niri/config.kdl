@@ -8,9 +8,8 @@
 
 input {
     keyboard {
-        // No layout set, i.e. "us": Windows on this machine was driving the
-        // keyboard with kbd101.dll, the US driver. Add `layout "jp"` to the
-        // xkb block if the built-in keyboard turns out to be used as JIS.
+        // No layout means "us", matching the US driver Windows used here. Add
+        // `layout "jp"` if the built-in keyboard turns out to be JIS.
         xkb {
         }
         repeat-delay 250
@@ -61,10 +60,8 @@ hotkey-overlay {
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    // OmniWM reaches apps through a Left Option+Space launcher mode; niri has
-    // no modes, so the same chord opens fuzzel instead.
+    // niri has no modes, so OmniWM's Left Option+Space launcher mode becomes a direct chord.
     Mod+Space hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel"; }
-    // Where OmniWM toggles its quake terminal.
     Mod+Grave hotkey-overlay-title="Terminal: WezTerm" { spawn "wezterm"; }
     Super+Alt+L hotkey-overlay-title="Lock the screen" { spawn "swaylock"; }
 
@@ -161,7 +158,7 @@ binds {
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
 
-    // Lets an app that grabs the keyboard (a VM, a remote desktop) be escaped.
+    // Escape hatch from apps that grab the keyboard (VM, remote desktop).
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
 
     Mod+Shift+E { quit; }

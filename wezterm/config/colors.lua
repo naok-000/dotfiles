@@ -2,8 +2,6 @@ local wezterm = require("wezterm")
 
 local M = {
 	color_scheme = "Modus-Operandi-Tinted-Dotfiles",
-	-- color_scheme = "Solarized Light (Gogh)",
-	-- color_scheme = "Solarized (light) (terminal.sexy)",
 	palette = {},
 }
 

@@ -1,7 +1,7 @@
 ;;; init.el --- Emacs configuration entry point -*- lexical-binding: t -*-
 
-;; 31 for tty child frames: corfu's popup then works in `emacsclient -nw'
-;; frames without corfu-terminal.
+;; Emacs 31 adds tty child frames, so corfu's popup works in `emacsclient -nw'
+;; without corfu-terminal.
 (when (< emacs-major-version 31)
   (error "This configuration requires Emacs 31 or newer; you have version %s"
          emacs-major-version))

@@ -1,4 +1,3 @@
-# Shared by every NixOS host (nix/nixos/wsl.nix, nix/nixos/lifebook.nix).
 {
   pkgs,
   username,

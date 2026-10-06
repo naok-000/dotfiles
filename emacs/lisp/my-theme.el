@@ -18,11 +18,11 @@
             (agenda-structure . (variable-pitch light 1.20))
             (t . (1.0))))
 
-  ;; Flatten the mode line and tab bar by remapping palette entries rather than
-  ;; by set-face-attribute, so that spacious-padding -- which reapplies its own
-  ;; faces on enable-theme-functions and after-make-frame-functions -- cannot
-  ;; undo them.  Only assignments change; the colours themselves stay as
-  ;; nix/theme/modus-operandi-tinted.nix defines them for the other tools.
+  ;; Flatten the mode line and tab bar through palette overrides, not
+  ;; set-face-attribute: spacious-padding reapplies its own faces on
+  ;; enable-theme-functions and after-make-frame-functions and would undo the
+  ;; latter.  Only assignments change; colours stay as
+  ;; nix/theme/modus-operandi-tinted.nix defines them.
   (setopt modus-themes-common-palette-overrides
           '((border-mode-line-active unspecified)
             (border-mode-line-inactive unspecified)
@@ -33,23 +33,18 @@
             (bg-tab-bar bg-main)
             (bg-tab-current bg-dim)
             (bg-tab-other bg-main)
-            ;; modus tints the fringe a step darker than the buffer, which reads
-            ;; as a band down each side once spacious-padding widens it, and
-            ;; olivetti-fringe inherits the same value into every Org buffer.
+            ;; modus tints the fringe darker than the buffer, which reads as a
+            ;; band once spacious-padding widens it; olivetti-fringe inherits
+            ;; the same value in every Org buffer.
             (fringe bg-main)))
 
   (modus-themes-load-theme 'modus-operandi-tinted)
 
-  ;; skk-vars.el derives skk-background-mode from frame-background-mode, falling
-  ;; back to (cond ((and window-system (x-display-color-p)) ...) (t nil)) when
-  ;; that is unset. With no graphical frame at daemon init it lands on nil, so
-  ;; the four skk-cursor-*-color defaults that branch on it -- hiragana,
-  ;; katakana, jisx0201, latin -- take their dark-theme values (pink, green,
-  ;; thistle, gray) on top of this light theme. Setting frame-background-mode
-  ;; here makes that independent of whether DDSKK happened to load inside a GUI
-  ;; frame. It lives next to the theme because it must change if the theme is
-  ;; ever switched to a dark modus variant. setopt rather than setq because the
-  ;; defcustom's :set runs (mapc #'frame-set-background-mode (frame-list)).
+  ;; DDSKK derives skk-background-mode from frame-background-mode, falling back
+  ;; to a window-system check.  With no graphical frame at daemon init that
+  ;; yields nil, and the skk-cursor-*-color defaults take their dark-theme
+  ;; values on this light theme.  Kept beside the theme because it must change
+  ;; with it.  setopt, not setq: the defcustom's :set updates existing frames.
   (setopt frame-background-mode 'light))
 
 (provide 'my-theme)

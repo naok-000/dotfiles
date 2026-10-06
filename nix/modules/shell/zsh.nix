@@ -7,23 +7,19 @@
   # Editor contract: nix/modules/dev/git.nix reads this back out of
   # home.sessionVariables as core.editor.
   #
-  # emacsclient attaches to the launchd daemon from nix/modules/dev/emacs.nix,
-  # so the frame opens instantly instead of paying a cold Emacs startup on every
-  # `git commit`.
+  # emacsclient attaches to the launchd daemon from nix/modules/dev/emacs.nix
+  # instead of paying a cold Emacs startup on every `git commit`.
   #
-  # `--alternate-editor=` (an empty value) makes emacsclient start a daemon
-  # itself and reconnect when none is running -- it covers the hosts with no
-  # launchd agent (WSL, NixOS). It is the same thing as `-a ''`, spelled
-  # without quotes because not every consumer goes through a shell: Claude Code
-  # splits the value on spaces and spawns it directly, so a quoted empty
-  # argument would reach emacsclient as a literal `''`.
+  # `--alternate-editor=` (empty) makes emacsclient start a daemon itself when
+  # none is running, covering the hosts with no launchd agent (WSL, NixOS). It
+  # equals `-a ''` but needs no quotes: Claude Code splits the value on spaces
+  # and spawns it directly, so a quoted empty argument would reach emacsclient
+  # as a literal `''`.
   #
-  # Not on Darwin, though. There the daemon is launchd's, and a daemon that
-  # emacsclient spawns during a restart (or before the agent is up) takes the
-  # socket first; the agent's Emacs then dies with "Another instance of Emacs
-  # is running the server" and stays in retry until someone finds and kills
-  # the stray one. Falling back to Neovim instead keeps `git commit` working
-  # while leaving the socket to launchd.
+  # Darwin falls back to Neovim instead: a daemon that emacsclient spawns
+  # during a restart takes the socket before launchd's agent, whose Emacs then
+  # dies with "Another instance of Emacs is running the server" and retries
+  # until someone kills the stray one.
   editorCommand =
     if pkgs.stdenv.hostPlatform.isDarwin
     then "emacsclient -nw --alternate-editor=nvim"
@@ -48,11 +44,9 @@ in {
       COLORTERM = "truecolor";
       LANG = "en_US.UTF-8";
       EDITOR = editorCommand;
-      # VISUAL outranks EDITOR in Claude Code and in plenty of other CLI tools,
-      # and programs.neovim.defaultEditor used to set both -- so defining only
-      # EDITOR would leave a stale VISUAL=nvim in every shell, tmux server, and
-      # long-lived process that predates the switch, and those would keep
-      # opening Neovim. Overwrite it rather than relying on it being absent.
+      # VISUAL outranks EDITOR in Claude Code and many other CLI tools, so it
+      # must be set too: long-lived shells and tmux servers started before the
+      # switch still carry VISUAL=nvim and would keep opening Neovim.
       VISUAL = editorCommand;
     }
     // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
@@ -112,13 +106,10 @@ in {
       # Auto-complete function for AWSume
       fpath=(~/.awsume/zsh-autocomplete/ $fpath)
 
-      # keybindings
       bindkey -e
 
-      # fzf-tab preview
       zstyle ':fzf-tab:complete:*' fzf-preview 'bat --style=numbers --color=always $realpath'
 
-      # ghq repo selector (C-G)
       function __fzf_ghq_cd() {
         local src=$(ghq list | fzf --preview "bat --color=always --style=header,grid --line-range :80 $(ghq root)/{}/README.*")
         if [ -n "$src" ]; then
@@ -130,7 +121,6 @@ in {
       zle -N __fzf_ghq_cd
       bindkey '^G' __fzf_ghq_cd
 
-      # fzf cd widget (M-c / Alt-c)
       bindkey -r '^[c'
       bindkey '^[c' fzf-cd-widget
 

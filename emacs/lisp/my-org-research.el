@@ -75,7 +75,6 @@
   (require 'org-roam)
   (call-interactively #'org-roam-node-insert))
 
-;; Prefer binding package commands directly; keep my/ helpers for local workflow policy.
 (keymap-set global-map "C-c b" #'my/org-cite-insert)
 (keymap-set global-map "C-c n p" #'my/citar-open-notes)
 (keymap-set global-map "C-c n f" #'my/org-roam-node-find)

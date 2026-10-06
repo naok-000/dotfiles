@@ -18,13 +18,10 @@ function M.apply(config)
 	config.window_background_opacity = 1.0
 	config.macos_window_background_blur = 0
 	config.window_padding = {
-		-- 	left = 1,
-		-- 	right = 1,
-		-- top = 0.5cell,
 		bottom = 0,
 	}
-	-- Cell-size snapping rounds OmniWM's resize requests (1512 -> 1520), which
-	-- leaves the window stuck and unresizable after toggle-fullscreen.
+	-- Cell-size snapping rounds OmniWM's resize requests (1512 -> 1520), leaving
+	-- the window stuck and unresizable after toggle-fullscreen.
 	config.use_resize_increments = false
 	config.default_cursor_style = "SteadyBar"
 	config.inactive_pane_hsb = {
@@ -40,22 +37,15 @@ function M.apply(config)
 	config.status_update_interval = 100
 
 	if wezterm.target_triple:find("darwin") then
-		-- Both Option keys are Meta. WezTerm only defaults the left one to Meta;
-		-- the right one composes characters instead, so `M-x` from the right
-		-- Option never reaches a terminal Emacs. Nothing here needs composed
-		-- input: Japanese goes through macSKK, which stays in direct-input mode
-		-- inside WezTerm, with ddskk (Emacs) and skkeleton (Neovim) doing the
-		-- conversion in-editor.
+		-- WezTerm only defaults the left Option to Meta; a composing right Option
+		-- never delivers `M-x` to a terminal Emacs. Nothing needs composed input:
+		-- Japanese is converted in-editor by ddskk and skkeleton.
 		config.send_composed_key_when_left_alt_is_pressed = false
 		config.send_composed_key_when_right_alt_is_pressed = false
 
-		-- macos_forward_to_ime_modifier_mask is deliberately left at its default
-		-- (SHIFT). It used to be "SHIFT|CTRL", which routes every CTRL chord to
-		-- the macOS IME while one is active -- upstream warns this "may interfere
-		-- with commonly used terminal key bindings", and it does: C-b/C-s/C-n in
-		-- Emacs. Trade-off: if macSKK is ever switched into kana mode inside
-		-- WezTerm, its own CTRL bindings (C-j and friends) no longer reach it.
-		-- Restoring the mask is a one-line change if that ever matters.
+		-- macos_forward_to_ime_modifier_mask stays at its default (SHIFT):
+		-- adding CTRL sends every CTRL chord to an active IME and breaks C-b/C-s/C-n
+		-- in Emacs. Cost: macSKK's own CTRL bindings (C-j) do not work in kana mode here.
 	end
 end
 

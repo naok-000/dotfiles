@@ -5,14 +5,10 @@ return {
 		config = function()
 			local skk_dir = vim.fn.expand("~/.local/skk")
 
-			-- 全辞書 UTF-8．上流は EUC だが，JIS X 0213 を含む辞書
-			-- （JIS3_4 など．① ❶ ㋐ はここにある）は euc-jis-2004 で，
-			-- skkeleton はこれを復号できない．nix/modules/dev/skk.nix が
-			-- ビルド時に変換している．
-			--
-			-- エンコーディングは省略せず明示する．省略すると skkeleton は
-			-- encoding.detect に委ねるが，これは JIS3_4 系を "UNICODE" と
-			-- 誤判定するなど当てにならない．
+			-- All dictionaries are UTF-8: JIS X 0213 ones (JIS3_4 etc.) ship as
+			-- euc-jis-2004, which skkeleton cannot decode, so nix/modules/dev/skk.nix
+			-- converts them at build time. Keep the encoding explicit: skkeleton's
+			-- encoding.detect misreads JIS3_4 as "UNICODE".
 			local function dictionary(name)
 				return { skk_dir .. "/" .. name, "utf-8" }
 			end
@@ -70,7 +66,6 @@ return {
 				end,
 			})
 
-			-- keybindings
 			vim.api.nvim_set_keymap("i", "<C-j>", "<Plug>(skkeleton-enable)", { noremap = true })
 			vim.api.nvim_set_keymap("c", "<C-j>", "<Plug>(skkeleton-enable)", { noremap = true })
 			vim.api.nvim_set_keymap("t", "<C-j>", "<Plug>(skkeleton-enable)", { noremap = true })

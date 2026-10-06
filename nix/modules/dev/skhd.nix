@@ -14,8 +14,7 @@
 #
 # skhd is ad-hoc signed and runs from its /nix/store path, so its
 # Accessibility grant is keyed on that path: a version bump can require
-# re-approving it in System Settings (same caveat as the old AeroSpace
-# agent).
+# re-approving it in System Settings.
 {
   config,
   pkgs,
@@ -25,7 +24,6 @@
   emacsclient = "${pkgs.emacs}/bin/emacsclient";
   hmApps = "$HOME/Applications/Home Manager Apps";
 
-  # Leave launcher mode after running the command.
   run = cmd: "${cmd}; ${skhd} -k escape";
 
   focusEmacs = ''if ${emacsclient} -e '(seq-some (function display-graphic-p) (frame-list))' 2>/dev/null | /usr/bin/grep -q t; then /usr/bin/osascript -e 'tell application id "org.gnu.Emacs" to activate'; else ${emacsclient} -c -n; fi'';

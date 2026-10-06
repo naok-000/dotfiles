@@ -80,16 +80,12 @@
     # Unfree packages are opted into one at a time rather than with a blanket
     # allowUnfree, so that adding one stays a visible decision.
     unfreePackages = [
-      # GitHub Copilot Product Specific Terms. Pulled in by
-      # nix/home/packages.nix so copilot.vim can run a pinned language server
-      # instead of shelling out to npx on every startup.
+      # GitHub Copilot Product Specific Terms.
       "copilot-language-server"
     ];
 
-    # The nixpkgs `config` every profile shares. It has to be handed out twice:
-    # mkPkgs imports nixpkgs itself, but darwinSystem builds its own pkgs
-    # through the nixpkgs module, so nix/darwin/system.nix takes this through
-    # specialArgs the same way it already takes the overlays.
+    # darwinSystem builds its own pkgs through the nixpkgs module instead of
+    # mkPkgs, so nix/darwin/system.nix needs this config handed over separately.
     nixpkgsConfig = {
       allowUnfreePredicate = pkg:
         builtins.elem (lib.getName pkg) unfreePackages;
@@ -105,9 +101,6 @@
         config = nixpkgsConfig;
       };
 
-    # Optional package groups from nix/home/packages.nix, plus the toggle that
-    # picks which build of an editor a profile gets. macOS gets every group;
-    # Linux profiles opt out of the heavy ones they have no use for.
     allFeatures = {
       llmAgents = true;
       latex = true;
@@ -116,13 +109,11 @@
       containers = true;
       virtualization = true;
       embedded = true;
-      # Build Neovim from upstream HEAD instead of the cached nixpkgs release.
-      # Off everywhere by default: the nightly is a full local build and it
-      # sometimes fails to compile.
+      # Neovim from upstream HEAD; nix/overlays/default.nix says why it is off.
       nightlyEditors = false;
       # Configure a niri desktop session (nix/modules/desktop/niri.nix).
-      # Separate from `gui`, which only means "wants graphical applications":
-      # a profile can want those without niri owning its session.
+      # Separate from `gui`: a profile can want graphical applications without
+      # niri owning its session.
       niri = false;
     };
     headlessFeatures =
@@ -211,7 +202,6 @@
         '';
       };
 
-    # Build common Home Manager user identity fields.
     mkUserHome = {
       username,
       homeDirectory,
@@ -220,7 +210,6 @@
       home.homeDirectory = homeDirectory;
     };
 
-    # Build the shared Home Manager module block for nix-darwin.
     mkHomeManagerModule = {
       username,
       homeDirectory,
@@ -244,7 +233,6 @@
         });
     };
 
-    # Build a nix-darwin system with shared overlays and Home Manager integration.
     mkDarwin = profile @ {
       system,
       username,
@@ -270,7 +258,6 @@
           ];
       };
 
-    # Build a standalone Home Manager configuration for non-darwin systems.
     mkHome = {
       system,
       username,
@@ -300,8 +287,8 @@
     };
 
     # The NixOS systems stay on stable nixpkgs without the overlays above: they
-    # only need a base system, and pulling neovim-nightly or the Emacs patch
-    # into them would rebuild the world for no benefit. User-level packages
+    # only need a base system, and pulling neovim-nightly into them would
+    # rebuild the world for no benefit. User-level packages
     # come from the standalone Home Manager profiles below, which use unstable.
     nixosConfigurations = {
       nixos-wsl = nixpkgs-stable.lib.nixosSystem {

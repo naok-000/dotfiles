@@ -6,10 +6,8 @@
 
 (use-package exec-path-from-shell
   :ensure t
-  ;; window-system is nil at daemon init, so the old guard skipped
-  ;; exec-path-from-shell-initialize entirely and the daemon would keep
-  ;; launchd's bare /usr/bin:/bin:/usr/sbin:/sbin PATH, breaking every
-  ;; external tool (LSP servers, rg).
+  ;; window-system is nil at daemon init; without the `daemonp' branch the
+  ;; daemon keeps launchd's bare PATH and cannot find LSP servers or rg.
   :if (or (daemonp) (memq window-system '(mac ns x pgtk)))
   :config
   (exec-path-from-shell-initialize))
@@ -20,19 +18,16 @@
 (defvar my/skk-user-dictionary
   (expand-file-name "skk-jisyo.utf8" my/skk-directory))
 
-;; skkeleton's user dictionary, which DDSKK reads but never writes. Both
-;; editors rewrite their user dictionary wholesale on every registration, so
-;; they get a file each -- see nix/modules/dev/skk.nix for why sharing one
-;; loses words. Reading it back is what keeps words registered in Neovim
-;; reachable from Emacs; they appear on the next dictionary load, so a running
-;; daemon picks them up when it is restarted.
+;; skkeleton's user dictionary, read but never written by DDSKK: each editor
+;; rewrites its own dictionary wholesale, so sharing one file loses words (see
+;; nix/modules/dev/skk.nix).  Words registered in Neovim appear here on the
+;; next dictionary load, i.e. after a daemon restart.
 (defvar my/skk-skkeleton-dictionary
   (cons (expand-file-name "skk-jisyo.skkeleton.utf8" my/skk-directory) 'utf-8))
 
-;; UTF-8, not the EUC upstream ships: nix/modules/dev/skk.nix converts every
-;; dictionary at build time, because the JIS X 0213 files (JIS3_4 and friends,
-;; which hold ① ❶ ㋐ and the rest) are euc-jis-2004 rather than euc-jp and
-;; skkeleton cannot decode that at all.
+;; UTF-8, not upstream's EUC: nix/modules/dev/skk.nix converts every dictionary
+;; at build time because the JIS X 0213 files are euc-jis-2004, which
+;; skkeleton cannot decode.
 (defvar my/skk-global-dictionaries
   (mapcar
    (lambda (file) (cons (expand-file-name file my/skk-directory) 'utf-8))
@@ -116,20 +111,15 @@
   (setopt skk-rom-kana-rule-list
           (append my/skk-rom-kana-rule-list skk-rom-kana-rule-list))
 
-  ;; Search skkeleton's user dictionary as well, so words registered in Neovim
-  ;; can be converted here. Read-only -- DDSKK never writes it.
+  ;; LIMIT 0 means linear search.  skk-extra-jisyo-file-list is not used
+  ;; because skk-search-extra-jisyo-files hardcodes LIMIT 10000 (binary
+  ;; search), and skkeleton sorts with JavaScript's localeCompare rather than
+  ;; the codepoint order binary search assumes; where the two disagree the
+  ;; search silently finds nothing.  The file is tens of kilobytes, so a linear
+  ;; scan is free.
   ;;
-  ;; LIMIT 0 means linear search. skk-extra-jisyo-file-list would have been the
-  ;; obvious home for this, but skk-search-extra-jisyo-files hardcodes LIMIT
-  ;; 10000, i.e. binary search, and skkeleton sorts its output with
-  ;; JavaScript's localeCompare rather than the codepoint order DDSKK's binary
-  ;; search assumes. Where the two collations disagree the search lands in the
-  ;; wrong window and silently finds nothing. DDSKK documents the way out --
-  ;; "if the dictionary is not sorted, LIMIT must be 0" -- and the file is tens
-  ;; of kilobytes, so scanning all of it costs nothing.
-  ;;
-  ;; Inserted right after the personal dictionary so these candidates rank
-  ;; alongside the user's own words instead of behind SKK-JISYO.L.
+  ;; Placed right after the personal dictionary so these candidates rank with
+  ;; the user's own words instead of behind SKK-JISYO.L.
   (let* ((entry '(skk-search-jisyo-file my/skk-skkeleton-dictionary 0 t))
          (personal '(skk-search-jisyo-file skk-jisyo 0 t)))
     (unless (member entry skk-search-prog-list)
@@ -141,34 +131,24 @@
         (setopt skk-search-prog-list
                 (if (member entry progs)
                     progs
-                  ;; Upstream changed the default; fall back to the end rather
-                  ;; than dropping the dictionary.
+                  ;; Personal-dictionary entry missing from the default list:
+                  ;; append rather than drop the dictionary.
                   (append progs (list entry))))))))
 
-;; DDSKK's autoloads register (when window-system (ccc-setup)) on
-;; after-init-hook (skk.el:5336). window-system is nil in a daemon, so ccc
-;; never initialises: ccc-default-cursor-color stays nil and both
-;; skk-cursor-set-1 and skk-cursor-off-1 are wrapped in
-;; (when ccc-default-cursor-color ...), making every input-mode cursor colour
-;; change a no-op.
+;; DDSKK's autoloads run (ccc-setup) on after-init-hook only when
+;; window-system is set, which it is not in a daemon.  ccc then never
+;; initialises, ccc-default-cursor-color stays nil, and every input-mode cursor
+;; colour change is a no-op.
 ;;
-;; after-make-frame-functions rather than server-after-make-frame-hook, because
-;; it has to run before any buffer turns skk-mode on. server creates the client
-;; frame (server.el:1429) and only then calls server-execute (:1456), which
-;; visits the client's files -- running their major-mode hooks, so
-;; my/skk-latin-mode and in turn skk-cursor-set -- as the first thing it does
-;; (:1487); server-after-make-frame-hook is not reached until :1528. Hooking
-;; frame creation instead means ccc is ready first, so `emacsclient -c FILE'
-;; buffers get their colour on the spot and no replay over buffer-list is
-;; needed. It also covers frames made outside the server.
+;; after-make-frame-functions rather than server-after-make-frame-hook: the
+;; latter runs after server-execute has visited the client's files, whose
+;; major-mode hooks (my/skk-latin-mode, hence skk-cursor-set) need ccc already
+;; set up.  It also covers frames made outside the server.
 ;;
-;; ccc-setup is idempotent (add-hook dedups; the three colour defaults are set
-;; with or) and installs ccc-setup-new-frame on this same hook, which is safe:
-;; add-hook rebinds the symbol while run-hook-with-args walks the old list, and
-;; ccc-setup has already handled the frame in hand. The skk-use-color-cursor
-;; setq is insurance: DDSKK only ever disables it (skk-adjust-user-option,
-;; skk-cursor-set) and has no re-enable path, so a tty emacsclient -t frame
-;; loading skk first would otherwise break colours for the daemon's lifetime.
+;; ccc-setup is idempotent, and its own hook entry added while this hook runs
+;; is harmless.  The skk-use-color-cursor setq is insurance: DDSKK only ever
+;; disables it and never re-enables, so a tty `emacsclient -t' frame loading
+;; skk first would break colours for the daemon's lifetime.
 (declare-function ccc-setup "ccc")
 
 (defun my/skk-setup-color-cursor (&optional frame)
