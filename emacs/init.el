@@ -21,7 +21,9 @@
 (require 'my-org)
 (require 'my-org-research)
 
-(unless noninteractive
+;; On macOS the launchd agent (nix/modules/dev/emacs.nix) owns the server: a
+;; standalone Emacs.app taking the socket makes the agent's daemon exit 1.
+(unless (or noninteractive (eq system-type 'darwin))
   (require 'server)
   (unless (server-running-p)
     (server-start)))

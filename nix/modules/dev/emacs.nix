@@ -60,12 +60,11 @@
   # 4. KeepAlive plus a long ThrottleInterval, which together handle a socket
   #    conflict without either of the two obvious failure modes.
   #
-  #    The conflict is reachable in normal use: `open Emacs.app` (or a bare
-  #    `emacs` from a shell) starts a standalone Emacs, emacs/init.el gives
-  #    it a server on $TMPDIR/emacs$UID/server, and a later switch that
-  #    changes this plist then tries to bootstrap a daemon against a socket it
-  #    cannot have. startup.el:1652 gives up with `(kill-emacs 1)` -- measured:
-  #    a second `--fg-daemon` against the live daemon exits 1.
+  #    The conflict needs a second Emacs holding $TMPDIR/emacs$UID/server --
+  #    a hand-started `emacs --daemon`, say; a standalone Emacs.app no longer
+  #    takes it (see 5). The daemon then cannot have the socket, and
+  #    startup.el:1652 gives up with `(kill-emacs 1)` -- measured: a second
+  #    `--fg-daemon` against the live daemon exits 1.
   #
   #    Per launchd.plist(5), `SuccessfulExit = false` restarts the job "in the
   #    inverse condition" of exiting with status zero, i.e. on any non-zero
@@ -84,9 +83,12 @@
   #    death by SIGILL/SIGSEGV and friends. A deliberate `kill-emacs` exits
   #    zero and stops the daemon under any of these shapes.
   #    `Unable to start daemon` lands in StandardErrorPath for diagnosis.
-  # 5. emacs/init.el keeps its own (server-start) on purpose, so a
-  #    standalone `emacs` GUI still works; under the daemon it is a no-op
-  #    because server-running-p is already true.
+  # 5. emacs/init.el skips its own (server-start) on Darwin. The daemon
+  #    starts its server after init anyway, and a standalone Emacs.app that
+  #    ran it took the socket first whenever it was opened while the daemon
+  #    was still initialising -- easy right after a switch, when the first
+  #    start of a new Emacs takes minutes -- so the daemon exited 1. The cost
+  #    is that a standalone Emacs here never serves emacsclient.
   # 6. LANG has to be passed explicitly. launchd gives an agent none of the
   #    shell's environment, so home.sessionVariables never reaches the
   #    daemon; Emacs then derives a locale from the macOS region settings and
