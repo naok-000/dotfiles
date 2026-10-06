@@ -32,6 +32,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     llm-agents.url = "github:numtide/llm-agents.nix";
+    agent-skills = {
+      url = "github:Kyure-A/agent-skills-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    openai-skills = {
+      url = "github:openai/skills";
+      flake = false;
+    };
     markdown-formatter-ja.url = "github:naok-000/markdown-formatter-ja";
     orgo = {
       url = "github:naok-000/orgo";
@@ -221,7 +229,7 @@
       home-manager.useUserPackages = true;
       home-manager.backupFileExtension = "backup";
       home-manager.extraSpecialArgs = {
-        inherit dotfilesRoot dotfilesMutableRoot features;
+        inherit inputs dotfilesRoot dotfilesMutableRoot features;
       };
       home-manager.users.${username} =
         {
@@ -272,7 +280,7 @@
           inherit (features) nightlyEditors;
         };
         extraSpecialArgs = {
-          inherit dotfilesRoot dotfilesMutableRoot features;
+          inherit inputs dotfilesRoot dotfilesMutableRoot features;
         };
         modules = [
           ./nix/home/default.nix

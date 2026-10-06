@@ -13,6 +13,7 @@
     ../modules/shell/herdr.nix
     ../modules/shell/wezterm.nix
     ../modules/dev/git.nix
+    ../modules/dev/agent-skills.nix
     ../modules/dev/emacs.nix
     ../modules/dev/nvim.nix
     ../modules/dev/skk.nix
