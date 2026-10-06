@@ -1,8 +1,5 @@
 ;;; my-completion.el --- Minibuffer and completion settings -*- lexical-binding: t -*-
 
-;; Nothing here configures the stock *Completions* buffer: vertico replaces it
-;; in the minibuffer and corfu replaces it in-buffer, so those options never
-;; reach a display.
 (setopt enable-recursive-minibuffers t)
 (setopt completion-cycle-threshold 1)
 (setopt tab-always-indent 'complete)
@@ -20,11 +17,11 @@
          ("M-s l" . consult-line)
          ("M-s r" . consult-ripgrep))
   :custom
-  ;; Without this the source narrowing that consult-buffer is built around has
-  ;; no key to reach it.
+  ;; consult leaves narrowing unbound, so consult-buffer's sources are
+  ;; unreachable without a key.
   (consult-narrow-key "<")
-  ;; consult-xref is autoloaded, so pointing xref here still leaves consult
-  ;; itself deferred until something actually lists references.
+  ;; consult-xref is autoloaded, so consult stays deferred until references
+  ;; are first listed.
   (xref-show-xrefs-function #'consult-xref)
   (xref-show-definitions-function #'consult-xref))
 

@@ -10,49 +10,37 @@
 
   # One user dictionary per editor, deliberately not shared. DDSKK and
   # skkeleton both rewrite their user dictionary *wholesale* on every
-  # registration -- DDSKK because of skk-save-jisyo-instantly, skkeleton
-  # because of its immediatelyDictionaryRW default -- and neither takes a lock.
-  # Pointed at one file they overwrite each other, and whichever saves last
-  # silently drops the other's entries. DDSKK is the only one that notices: its
-  # skk-check-size-and-do-save-jisyo compares what it is about to write against
-  # the file on disk and asks whether to save a dictionary that "got smaller".
-  # That prompt is a real data-loss warning, not noise, so the fix is to stop
-  # the collision rather than to silence the check.
+  # registration (skk-save-jisyo-instantly, immediatelyDictionaryRW) without
+  # locking, so on one file whichever saves last silently drops the other's
+  # entries. DDSKK's "dictionary got smaller" prompt is a real data-loss
+  # warning, so stop the collision rather than silence the check.
   #
-  # The two still see each other's words: each side registers the other's file
-  # as a read-only search dictionary. See emacs/lisp/my-japanese.el and
-  # nvim/lua/plugins/skkeleton.lua -- new entries show up there on the next
-  # dictionary load, not instantly.
-  #
-  # ddskk keeps the historical file name so its existing dictionary carries
-  # over untouched.
+  # Each side registers the other's file as a read-only search dictionary (see
+  # emacs/lisp/my-japanese.el and nvim/lua/plugins/skkeleton.lua); new entries
+  # show up on the next dictionary load, not instantly.
   userDictionaries = [
     "${skkDir}/skk-jisyo.utf8"
     "${skkDir}/skk-jisyo.skkeleton.utf8"
   ];
 
-  # Upstream ships these dictionaries in two different EUC flavours: most are
-  # euc-jp, but SKK-JISYO.JIS3_4, .itaiji.JIS3_4, .JIS2004, .fullname, .zipcode
-  # and .office.zipcode are euc-jis-2004, which is where every JIS X 0213
-  # character lives -- ① ❶ ⓵ ㋐ ⓒ and the rest of the 丸数字/丸文字 block.
+  # Upstream ships two EUC flavours: most dictionaries are euc-jp, but
+  # SKK-JISYO.JIS3_4, .itaiji.JIS3_4, .JIS2004, .fullname, .zipcode and
+  # .office.zipcode are euc-jis-2004, home of every JIS X 0213 character
+  # (① ❶ ⓵ ㋐ ⓒ ...).
   #
-  # Neither editor could read those. DDSKK was told euc-jp for every file, so
-  # the candidates came back as raw bytes; skkeleton was told nothing, and its
-  # encoding sniffer calls the JIS3_4 files "UNICODE", falls off the end of its
-  # own name table and decodes them as UTF-8, losing even the 見出し語. Naming
-  # euc-jis-2004 explicitly fixes DDSKK but not skkeleton: it decodes EUC
-  # through encoding-japanese, which only knows JIS X 0208 plus the NEC row, so
-  # ❶ ⓵ ⓒ would still come back as "?".
+  # Neither editor reads those natively. DDSKK assumes euc-jp and shows raw
+  # bytes; skkeleton's encoding sniffer takes the JIS3_4 files for "UNICODE" and
+  # decodes them as UTF-8, losing even the 見出し語. Naming euc-jis-2004 fixes
+  # DDSKK but not skkeleton, whose encoding-japanese only knows JIS X 0208 plus
+  # the NEC row, so ❶ ⓵ ⓒ would come back as "?".
   #
-  # Converting at build time is the only thing both can read, and doing it to
-  # every dictionary rather than just the six means one coding system in both
-  # editor configs instead of a per-file table to keep in sync. euc-jp is not
-  # an option in the other direction: JIS X 0213 characters have no euc-jp
-  # representation, so it would drop exactly what this is here to recover.
+  # Converting to UTF-8 at build time is the only form both read. Doing it to
+  # every dictionary, not just the six, keeps one coding system in both editor
+  # configs instead of a per-file table. Converting to euc-jp would drop the
+  # JIS X 0213 characters this exists to recover.
   #
-  # The coding cookie on line 1 is what says which flavour a file is, so the
-  # converter reads it rather than carrying a hand-written list, and rewrites
-  # it on the way out so the file stays self-describing.
+  # The converter reads the coding cookie on line 1 instead of carrying a
+  # hand-written list, and rewrites it so the file stays self-describing.
   toUtf8 = pkgs.writeText "skk-jisyo-to-utf8.py" ''
     import re
     import sys
@@ -76,12 +64,10 @@
       ${pkgs.python3}/bin/python3 ${toUtf8} ${source} $out
     '';
 
-  # Which dictionary comes from which nixpkgs package. Ordered, because the
-  # order is the candidate priority: SKK-JISYO.L carries the everyday words and
-  # goes first, SKK-JISYO.assoc is associative and goes last. macSKK's
-  # dictionary list is generated from this list below, so it stays in the same
-  # order; the DDSKK and skkeleton lists are hand-mirrored in
-  # emacs/lisp/my-japanese.el and nvim/lua/plugins/skkeleton.lua. Keep all
+  # Order is candidate priority: SKK-JISYO.L (everyday words) first,
+  # SKK-JISYO.assoc (associative) last. macSKK's list is generated from this
+  # one; the DDSKK and skkeleton lists are hand-mirrored in
+  # emacs/lisp/my-japanese.el and nvim/lua/plugins/skkeleton.lua, so keep all
   # three in sync when adding a dictionary.
   dictionaries = [
     {
@@ -171,19 +157,16 @@
     })
     dictionaries;
 
-  # macSKK is sandboxed and reads dictionaries only from this one directory
-  # inside its own container. Symbolic links out of the container are refused
-  # by the sandbox, which is why this gets real copies rather than the
-  # home.file symlinks the editors use -- upstream declined to support links
-  # for exactly this reason (mtgto/macSKK#234).
+  # macSKK's sandbox refuses symlinks out of its container, so this directory
+  # gets real copies rather than the home.file symlinks the editors use
+  # (upstream declined link support: mtgto/macSKK#234).
   macskkDir = "${config.home.homeDirectory}/Library/Containers/net.mtgto.inputmethod.macSKK/Data/Documents/Dictionaries";
 
-  # encoding is a String.Encoding rawValue. 4 is .utf8, which macSKK decodes
-  # directly; 3 is .japaneseEUC, which it routes through libiconv's
-  # EUC-JISX0213. That path cannot read SKK-JISYO.JIS3_4 at all -- libiconv
-  # gives up on the combining characters in it (`ʌ́', U+028C U+0301), so the
-  # whole dictionary is dropped at load time (mtgto/macSKK#160, open). Feeding
-  # macSKK the already-converted UTF-8 files sidesteps that decoder entirely.
+  # encoding is a String.Encoding rawValue: 4 is .utf8, 3 is .japaneseEUC.
+  # EUC goes through libiconv's EUC-JISX0213, which gives up on the combining
+  # characters in SKK-JISYO.JIS3_4 (`ʌ́', U+028C U+0301) and drops the whole
+  # dictionary at load (mtgto/macSKK#160, open). The converted UTF-8 files
+  # sidestep that decoder.
   macskkDictionaries =
     pkgs.writeText "macskk-dictionaries.plist"
     (lib.generators.toPlist {escape = true;} (map (dictionary: {

@@ -14,27 +14,18 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Make sure to setup `mapleader` and `maplocalleader` before
--- loading lazy.nvim so that mappings are correct.
--- This is also a good place to setup other settings (vim.opt)
+-- Must be set before lazy.nvim loads, or plugin mappings bind to the wrong leader.
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
 local lockfile = vim.env.NVIM_LAZY_LOCKFILE or (vim.fn.stdpath("config") .. "/lazy-lock.json")
 
--- Setup lazy.nvim
 require("lazy").setup({
   spec = {
-    -- import your plugins
     { import = "plugins" },
   },
   lockfile = lockfile,
-  -- Rock dependencies come from Nix (see nix/modules/dev/nvim.nix), so never
-  -- build them at runtime.
+  -- Rock dependencies come from Nix (nix/modules/dev/nvim.nix); building them at runtime fails there.
   rocks = { enabled = false },
-  -- Configure any other settings here. See the documentation for more details.
-  -- colorscheme that will be used when installing plugins.
-  -- install = { colorscheme = { "habamax" } },
-  -- automatically check for plugin updates
   checker = { enabled = true },
 })

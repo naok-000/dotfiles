@@ -39,8 +39,8 @@
   (setq-local line-spacing 0.2)
   (setq-local word-wrap-by-category t)
   (face-remap-add-relative 'default :weight 'regular)
-  ;; default is remapped a step up, so bold has to move too or the two land on
-  ;; the same weight and emphasis disappears.
+  ;; default moves up a weight, so bold must too or the two coincide and
+  ;; emphasis disappears.
   (face-remap-add-relative 'bold :weight 'semibold))
 
 (use-package olivetti
@@ -48,20 +48,17 @@
   :hook
   (org-mode . olivetti-mode)
   :custom
-  ;; Columns rather than a fraction of the window: prose wants a fixed measure,
-  ;; and a fraction stretches the line past readability on a wide frame while
-  ;; wasting a fifth of a narrow split.
+  ;; Columns, not a window fraction: a fraction over-stretches lines on a wide
+  ;; frame and wastes margin in a narrow split.
   (olivetti-body-width 120))
 
-;; :demand t loads org at daemon init instead of on first org-mode. That moves
-;; org (0.32s measured) and ox-latex (0.18s, pulled in immediately by its own
-;; :after org) off the first org-mode. It also makes org-persist's
-;; (add-hook 'after-init-hook #'org-persist-load-all) actually fire, so the
-;; 2.0 MB index under ~/.local/state/emacs/var/org/persist is read at startup
-;; rather than lazily on first use -- deferred, org loads long after that hook
-;; has run. Note that org.el itself does not require org-element at top level;
-;; the registration arrives via ox-latex -> ox -> org-element -> org-persist,
-;; so dropping the ox-latex block below would quietly take this with it.
+;; :demand t moves the load of org (0.32s) and ox-latex (0.18s, pulled in by
+;; its own :after org) from the first org-mode to daemon init.  It also lets
+;; org-persist's after-init-hook (org-persist-load-all) fire: a deferred org
+;; loads after that hook has run, so the persist index would not be read at
+;; startup.  org.el does not require org-element at top level; the
+;; registration arrives via ox-latex -> ox -> org-element -> org-persist, so
+;; dropping the ox-latex block below would silently lose it.
 (use-package org
   :ensure nil
   :demand t
@@ -183,20 +180,20 @@
   :ensure t
   :hook (org-mode . mixed-pitch-mode))
 
-;; org-modern-hide-stars and org-modern-block-fringe are left unset because
-;; org-modern disables both while org-indent-mode is on (org-modern.el:87,234),
-;; and my/org-mode-setup enables it.
+;; org-modern-hide-stars and org-modern-block-fringe are left unset:
+;; org-modern disables both while org-indent-mode is on, which
+;; my/org-mode-setup enables.
 (use-package org-modern
   :ensure t
   :hook ((org-mode . org-modern-mode)
          (org-agenda-finalize . org-modern-agenda))
   :custom
-  ;; Neither the fold indicators nor replacement bullets: the headline level is
-  ;; already carried by org-level-N and org-indent-mode, so a glyph in front of
-  ;; it is decoration competing with the text.
+  ;; Neither fold indicators nor replacement bullets: org-level-N and
+  ;; org-indent-mode already carry the level, so a glyph only competes with
+  ;; the text.
   (org-modern-star nil)
   ;; org-modern rules tables with pixel-width :box, which drifts against
-  ;; mixed-pitch and the mixed-width glyphs of a Japanese table.
+  ;; mixed-pitch and the mixed-width glyphs of Japanese tables.
   (org-modern-table nil))
 
 (use-package ox-latex

@@ -1,7 +1,6 @@
 {lib, ...}: let
   theme = import ../../theme/modus-operandi-tinted.nix;
 
-  # Language modules differ only in their symbol.
   mkLangModule = symbol: {
     inherit symbol;
     style = "bg:cyan";

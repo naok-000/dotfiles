@@ -1,5 +1,4 @@
-# OmniWM: macOS window manager (Niri-style scrolling columns on native
-# Spaces). Replaces AeroSpace; see git history for that setup.
+# OmniWM: macOS window manager (Niri-style scrolling columns on native Spaces).
 #
 # - Runs as a Home Manager launchd agent rather than a login item, for the
 #   same reason the Emacs daemon does (nix/modules/dev/emacs.nix): a switch

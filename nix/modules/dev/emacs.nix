@@ -30,88 +30,65 @@
       tree-sitter-nix
     ])}/lib";
 
-  # Run Cocoa Emacs as a launchd daemon so `emacsclient` always has a warm
-  # Emacs to attach to, instead of paying startup cost (package loads,
-  # skk/tree-sitter setup) on every new frame.
+  # Cocoa Emacs runs as a launchd daemon so `emacsclient` always has a warm
+  # Emacs to attach to.
   #
-  # 1. ProgramArguments points at the app-bundle binary
-  #    (Applications/Emacs.app/Contents/MacOS/Emacs), not ${pkgs.emacs}/bin/emacs
-  #    -- these are two distinct binaries in the same store path. Only the
-  #    bundle binary lives inside a .app whose Info.plist declares
-  #    CFBundleIdentifier = org.gnu.Emacs; macOS derives a process's bundle
-  #    identity from its executable's enclosing .app, so a daemon started
-  #    from bin/emacs has no bundle identifier, and the GUI frames it creates
-  #    for `emacsclient -c` would not match the org.gnu.Emacs bundle-ID app
-  #    rule in omniwm/settings.toml -- they would never be routed to the
-  #    Emacs workspace. Home Manager wraps ProgramArguments in
-  #    `/bin/sh -c "/bin/wait4path /nix/store && exec ..."`, and exec
-  #    replaces the process image, so bundle identity survives the wrapper.
-  # 2. `enable = isDarwin` rather than `lib.mkIf`: Home Manager's launchd
-  #    module filters out disabled agents before generating any plist, so
-  #    the non-Darwin hosts that import this module (WSL, NixOS) build
-  #    nothing and trip no assertion.
-  # 3. The store path is interpolated into ProgramArguments even though that
-  #    means the daemon restarts on every Emacs closure bump: the plist
-  #    changes, so Home Manager's activation boots the agent out and back
-  #    in. That trades "unsaved buffers can be lost on a flake bump"
-  #    (auto-save/recovery files survive) for never silently running a stale
-  #    daemon -- the same call made for the same reason for the window
-  #    manager in nix/modules/dev/omniwm.nix.
-  # 4. KeepAlive plus a long ThrottleInterval, which together handle a socket
-  #    conflict without either of the two obvious failure modes.
+  # 1. ProgramArguments points at the app-bundle binary, not
+  #    ${pkgs.emacs}/bin/emacs: macOS derives bundle identity from the
+  #    executable's enclosing .app, and only the bundle binary gets
+  #    org.gnu.Emacs. Without it the `emacsclient -c` GUI frames miss the
+  #    org.gnu.Emacs app rule in omniwm/settings.toml and never reach the Emacs
+  #    workspace. Home Manager's `/bin/sh -c "... && exec ..."` wrapper keeps
+  #    the identity because exec replaces the process image.
+  # 2. `enable = isDarwin` rather than `lib.mkIf`: Home Manager filters
+  #    disabled agents out before generating any plist, so WSL and NixOS
+  #    build nothing and trip no assertion.
+  # 3. The store path is interpolated into ProgramArguments, so the daemon
+  #    restarts on every Emacs closure bump. That risks unsaved buffers
+  #    (auto-save/recovery files survive) but never leaves a stale daemon
+  #    running -- the same call as for the window manager in
+  #    nix/modules/dev/omniwm.nix.
+  # 4. KeepAlive with a long ThrottleInterval handles a socket conflict
+  #    without either obvious failure mode. The conflict needs a second Emacs
+  #    holding $TMPDIR/emacs$UID/server, such as a hand-started
+  #    `emacs --daemon`; the daemon then exits 1 (measured with a second
+  #    `--fg-daemon`).
   #
-  #    The conflict needs a second Emacs holding $TMPDIR/emacs$UID/server --
-  #    a hand-started `emacs --daemon`, say; a standalone Emacs.app no longer
-  #    takes it (see 5). The daemon then cannot have the socket, and
-  #    startup.el:1652 gives up with `(kill-emacs 1)` -- measured: a second
-  #    `--fg-daemon` against the live daemon exits 1.
+  #    Per launchd.plist(5), `SuccessfulExit = false` restarts on any non-zero
+  #    exit, so alone it respawns the daemon every ThrottleInterval (10s by
+  #    default) while the other Emacs lives, reloading the whole config each
+  #    time. Dropping it stops the spin but loses the self-heal: RunAtLoad has
+  #    already fired, and an activation that leaves the plist unchanged skips
+  #    the loaded job, so the daemon would stay down until logout or a manual
+  #    `launchctl kickstart`.
   #
-  #    Per launchd.plist(5), `SuccessfulExit = false` restarts the job "in the
-  #    inverse condition" of exiting with status zero, i.e. on any non-zero
-  #    exit, so on its own it spins the daemon every ThrottleInterval (10s by
-  #    default) for as long as the standalone Emacs lives, reloading the whole
-  #    config each time. Dropping it stops the spin but loses the self-heal:
-  #    RunAtLoad has already fired, nothing else triggers the job on demand,
-  #    and an activation that leaves the plist unchanged sees the job as
-  #    loaded and skips it -- so the daemon would stay down until logout or a
-  #    manual `launchctl kickstart`, silently giving up the warm daemon this
-  #    module exists to provide.
-  #
-  #    Keeping SuccessfulExit and stretching ThrottleInterval to 300s keeps
-  #    the self-heal (a retry succeeds within five minutes of the standalone
-  #    Emacs quitting) while cutting the retry cost by thirty. Crashed covers
-  #    death by SIGILL/SIGSEGV and friends. A deliberate `kill-emacs` exits
-  #    zero and stops the daemon under any of these shapes.
-  #    `Unable to start daemon` lands in StandardErrorPath for diagnosis.
-  # 5. emacs/init.el skips its own (server-start) on Darwin. The daemon
-  #    starts its server after init anyway, and a standalone Emacs.app that
-  #    ran it took the socket first whenever it was opened while the daemon
-  #    was still initialising -- easy right after a switch, when the first
-  #    start of a new Emacs takes minutes -- so the daemon exited 1. The cost
-  #    is that a standalone Emacs here never serves emacsclient.
-  # 6. LANG has to be passed explicitly. launchd gives an agent none of the
+  #    300s keeps the self-heal (a retry succeeds within five minutes of the
+  #    other Emacs quitting) at a thirtieth of the retry cost. Crashed covers
+  #    SIGILL/SIGSEGV and friends; a deliberate `kill-emacs` exits zero and
+  #    stops the daemon under any of these shapes. `Unable to start daemon`
+  #    lands in StandardErrorPath.
+  # 5. emacs/init.el skips its own (server-start) on Darwin: a standalone
+  #    Emacs.app opened while the daemon was still initialising (minutes after
+  #    a switch) took the socket first and the daemon exited 1. The cost is
+  #    that a standalone Emacs here never serves emacsclient.
+  # 6. LANG is passed explicitly because launchd gives an agent none of the
   #    shell's environment, so home.sessionVariables never reaches the
-  #    daemon; Emacs then derives a locale from the macOS region settings and
-  #    gets "en_JP.UTF-8" (English language, Japan region), which is not a
-  #    locale that exists, and logs `LANG=en_JP.UTF-8 cannot be used`.
-  #    Locale contract: this must track home.sessionVariables.LANG from
-  #    nix/modules/shell/zsh.nix, so that a daemon frame and an Emacs
-  #    started from the shell agree on coding systems.
+  #    daemon. Emacs would derive "en_JP.UTF-8" from the macOS region
+  #    settings, which is not a real locale. Must track
+  #    home.sessionVariables.LANG from nix/modules/shell/zsh.nix so daemon
+  #    frames and shell-started Emacs agree on coding systems.
   # 7. COLORTERM is passed for the same reason and under the same contract.
-  #    Emacs decides how many colours a tty has when it initialises the
-  #    terminal, and it takes truecolor from COLORTERM -- terminfo does not
-  #    advertise it (xterm-256color says colors#256, and Emacs ignores the
-  #    `RGB' extension). Without it an `emacsclient -nw' frame is capped at
-  #    256 colours and modus-operandi-tinted's #fbf7f0 background is rounded
-  #    to color-255, #eeeeee: a flat grey with none of the cream in it.
+  #    Emacs takes truecolor from COLORTERM, not terminfo (xterm-256color
+  #    says colors#256 and Emacs ignores the `RGB' extension). Without it an
+  #    `emacsclient -nw' frame is capped at 256 colours and
+  #    modus-operandi-tinted's #fbf7f0 background rounds to the flat grey
+  #    #eeeeee.
   #
-  #    Passing it from the client is not enough. emacsclient does forward
-  #    COLORTERM into the frame's environment, but the terminal's colour
-  #    depth is already fixed by then, so the frame reads "truecolor" and
-  #    still draws in 256 colours. It has to be in the daemon's own
-  #    environment, which on a Mac means here. Hosts without launchd start
-  #    the daemon from a shell via `emacsclient --alternate-editor=', where
-  #    it is inherited already.
+  #    Passing it from the client is not enough: emacsclient forwards
+  #    COLORTERM into the frame's environment, but the terminal's colour depth
+  #    is fixed by then. It has to be in the daemon's own environment, which
+  #    on a Mac means here. Hosts without launchd start the daemon from a
+  #    shell via `emacsclient --alternate-editor=', where it is inherited.
   launchd.agents.emacs = {
     enable = pkgs.stdenv.hostPlatform.isDarwin;
     config = {

@@ -14,8 +14,6 @@ return {
 		"nvim-lualine/lualine.nvim",
 		dependencies = {
 			"nvim-tree/nvim-web-devicons",
-			-- SKK表示を使うなら statusline_skk.vim を enabled = true にする
-			-- "yasunori0418/statusline_skk.vim",
 		},
 		opts = {
 			options = {
@@ -33,5 +31,3 @@ return {
 		},
 	},
 }
--- メモ: 良さそうなlualineの設定例
--- https://github.com/naivecynics/primary-tmux/blob/f67cbc235ee9181e1fd1e9165cc58e5bca4eeaa2/lualine.lua

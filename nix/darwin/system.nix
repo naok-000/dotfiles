@@ -15,8 +15,6 @@
 
   nixpkgs.hostPlatform = hostPlatform;
   nixpkgs.overlays = overlays;
-  # Shared with the standalone Home Manager profiles; defined in flake.nix so
-  # the unfree allowlist has one home.
   nixpkgs.config = nixpkgsConfig;
 
   environment.systemPackages = [
@@ -28,12 +26,11 @@
     reattach = true;
   };
 
-  # Disable nix-darwin's nix management; use Determinate Nix instead.
+  # Determinate Nix manages nix itself.
   nix.enable = false;
 
-  # Determinate Nix owns nix.conf but includes this file for user settings.
-  # nix.settings cannot be used while nix.enable is false, so manage the
-  # included file through nix-darwin's standard /etc support instead.
+  # Determinate Nix owns nix.conf and includes this file for user settings.
+  # nix.settings is unavailable while nix.enable is false, hence /etc.
   environment.etc."nix/nix.custom.conf".text = ''
     extra-substituters = https://cache.numtide.com https://nix-community.cachix.org
     extra-trusted-substituters = https://cache.numtide.com https://nix-community.cachix.org

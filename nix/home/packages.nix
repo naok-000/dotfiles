@@ -63,9 +63,8 @@
   ];
 
   languageToolPackages = with pkgs; [
-    # Pinned here so copilot.vim stops resolving the server through `npx` on
-    # every startup, which hit the npm registry each time. Wired up in
-    # nvim/lua/plugins/copilot.lua; unfree, so also listed in flake.nix.
+    # Pinned so copilot.vim does not resolve the server through `npx`, which
+    # hit the npm registry on every startup.
     copilot-language-server
     lua-language-server
     markdown-formatter-ja

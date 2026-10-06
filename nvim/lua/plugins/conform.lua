@@ -3,7 +3,6 @@ return {
 		"stevearc/conform.nvim",
 		opts = {},
 		config = function()
-			-- lua/plugins/conform.lua 等
 			local conform = require("conform")
 			local util = require("conform.util")
 

@@ -39,8 +39,7 @@ function! s:open(candidates) abort
   endif
 
   let spos = screenpos(0, line('.'), col('.'))
-  " Note: Neovim では echo area に floatwin を被せるのが許可されていないため
-  "       cmdline 分の offset を避ける
+  " Neovim does not allow a floating window over the echo area, so skip the cmdline rows.
   let offset = has('nvim') ? &cmdheight : 0
   let linvert = &lines - spos.row - offset < a:candidates->len()
   if has('nvim')

@@ -1,7 +1,5 @@
 # Fujitsu LIFEBOOK WU2/F3 (FMVWF3U28): Core i5-1135G7, 16GB, dual-booted with
-# a small Windows kept around for Office. The bare-metal counterpart of
-# nix/nixos/wsl.nix; the desktop itself (niri config, bar, launcher) is
-# user-level and lives in nix/modules/desktop/niri.nix.
+# a small Windows kept around for Office.
 {
   pkgs,
   username,
@@ -42,12 +40,10 @@
     hardwareClockInLocalTime = true;
   };
 
-  # Thermals are the reason this machine runs NixOS at all. Measured under
-  # Windows before the switch: the chassis sustains roughly 15W (all cores at
-  # 100% settle at 2.4GHz / 83C without throttling), but one or two busy
-  # threads turbo their way to 85-91C and the fan follows. With turbo off the
-  # same two-thread load held 66-71C, at no cost to all-core throughput, which
-  # is power-limited below the turbo range anyway.
+  # Measured under Windows: the chassis sustains ~15W (all cores at 100% settle
+  # at 2.4GHz / 83C without throttling), but one or two busy threads turbo to
+  # 85-91C. Turbo off held the same two-thread load at 66-71C, and all-core
+  # throughput is power-limited below the turbo range anyway.
   services.thermald.enable = true;
   services.tlp = {
     enable = true;
@@ -59,7 +55,6 @@
     };
   };
 
-  # SOF audio and the AX201 both need firmware blobs.
   hardware.enableRedistributableFirmware = true;
 
   hardware.bluetooth.enable = true;
@@ -72,7 +67,6 @@
     pulse.enable = true;
   };
 
-  # Pulls in the portals, polkit and keyring a bare compositor lacks.
   programs.niri.enable = true;
   # The keyring niri brings along ships its own SSH agent, which NixOS refuses
   # to run next to programs.ssh.startAgent. Keep the OpenSSH one from
@@ -84,8 +78,6 @@
     settings.default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd niri-session";
   };
 
-  # System-wide SKK, matching DDSKK/skkeleton in the editors and macSKK on
-  # macOS (nix/modules/dev/skk.nix).
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
@@ -109,8 +101,7 @@
 
   programs.firefox.enable = true;
 
-  # User tools come from Home Manager, but applying that profile for the first
-  # time already means working in this repository.
+  # Applying the Home Manager profile for the first time already needs git.
   programs.git.enable = true;
 
   system.stateVersion = "26.05";

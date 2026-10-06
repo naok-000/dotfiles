@@ -1,16 +1,11 @@
-# User-level half of the niri desktop on naotaro-lifebook-nix. The compositor,
-# greeter, portals and input method are system-level (nix/nixos/lifebook.nix);
-# this adds what a bare compositor leaves out. Waybar, swayidle and the polkit
-# agent run as systemd user services off niri's graphical-session.target, mako
-# is D-Bus activated, and fuzzel and swaylock are spawned from key bindings in
-# config.kdl.
+# User-level half of the niri desktop; the system-level half is in
+# nix/nixos/lifebook.nix.
 #
 # - ~/.config/niri is a mutable symlink into this repo (same pattern as
 #   omniwm and karabiner): niri live-reloads config.kdl, so an edit takes
 #   effect on save instead of on the next switch. That is also why the file is
-#   hand-written KDL rather than generated from Nix, nix/AGENTS.md
-#   notwithstanding: the only generator is the third-party niri-flake, and
-#   going through it would trade live reload for a switch per edit.
+#   hand-written KDL rather than generated from Nix: the only generator is the
+#   third-party niri-flake, which would trade live reload for a switch per edit.
 # - Guarded with mkIf rather than a conditional import, for the same reason
 #   as nix/modules/dev/omniwm.nix.
 {
@@ -109,10 +104,9 @@ in
 
         clock.format = "{:%m/%d %a %H:%M}";
         cpu.format = "CPU {usage}%";
-        # Keeping this machine cool is the point of its setup, so the CPU
-        # temperature stays on screen. Without a path waybar reads
-        # thermal_zone0, which need not be the CPU; coretemp's temp1 is the
-        # package sensor. Not yet checked on the hardware -- confirm with
+        # Without a path waybar reads thermal_zone0, which need not be the CPU;
+        # coretemp's temp1 is the package sensor. Unverified on the hardware:
+        # confirm with
         # `cat /sys/devices/platform/coretemp.0/hwmon/hwmon*/temp1_label`.
         temperature = {
           hwmon-path-abs = "/sys/devices/platform/coretemp.0/hwmon";

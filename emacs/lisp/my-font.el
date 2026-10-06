@@ -18,17 +18,16 @@
       :default-weight light
       :fixed-pitch-family "Sarasa Mono J"
       :fixed-pitch-height 1.0
-      ;; The installed proportional fonts, Inter and Atkinson Hyperlegible, have
-      ;; no Japanese coverage: mixed-pitch Org buffers would drop 日本語 onto
-      ;; Sarasa Fixed CL, mixing Chinese glyph forms and monospace into a
-      ;; proportional run.  Sarasa UI J is the proportional member of the same
-      ;; superfamily as the fixed-pitch font above.
+      ;; Inter and Atkinson Hyperlegible have no Japanese coverage, so mixed-pitch
+      ;; Org buffers would fall back to Sarasa Fixed CL: Chinese glyph forms and
+      ;; monospace inside a proportional run.  Sarasa UI J is the proportional
+      ;; sibling of the fixed-pitch font.
       :variable-pitch-family "Sarasa UI J"
       :variable-pitch-height 1.0
       :bold-weight regular
       :italic-slant italic
-      ;; Fontaine falls back to this preset, so line spacing set here reaches
-      ;; every preset.  Buffer-local values still win (my-org.el).
+      ;; This `t' preset is the fallback for every preset, so the spacing reaches
+      ;; all of them.  Buffer-local values still win (my-org.el).
       :line-spacing 0.12)))
   :config
   (fontaine-set-preset 'regular))

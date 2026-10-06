@@ -1,12 +1,11 @@
 {config, ...}: let
-  # The *public* half, on purpose. ssh-keygen strips the ".pub" suffix from the
-  # path it is handed and loads the private key sitting next to it, falling back
-  # to the agent only if that fails -- so this one string signs on every machine
-  # whether or not an agent is running. Pointing at the private key instead
-  # would need a per-profile path again, and the `key::<literal>` form documented
-  # in git-config(1) *requires* an agent, which is the dependency this avoids.
+  # The *public* half, on purpose: ssh-keygen strips ".pub" and loads the
+  # private key next to it, falling back to the agent only if that fails, so
+  # this one string signs on every machine with or without an agent. The
+  # `key::<literal>` form from git-config(1) *requires* an agent, and the
+  # private key's path would differ per profile.
   #
-  # The name is deliberately fixed across profiles: see README.md, "SSH keys".
+  # The name is fixed across profiles: see README.md, "SSH keys".
   signingKey = "${config.home.homeDirectory}/.ssh/id_ed25519_sign.pub";
 in {
   programs.git = {

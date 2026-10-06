@@ -142,7 +142,6 @@ return {
 			)
 		end
 
-		-- sidekick-compatible mappings
 		map({ "n", "t", "i", "x" }, "<C-.>", toggle_aibo, "[aibo] Toggle default CLI")
 
 		map("n", "<leader>at", function()
