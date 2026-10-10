@@ -333,5 +333,26 @@
     );
 
     formatter = forAllSystems mkFormatter;
+
+    checks = forAllSystems (system: let
+      pkgs = mkPkgs {inherit system;};
+    in
+      {
+        fmt = pkgs.runCommand "fmt-check" {nativeBuildInputs = [pkgs.alejandra];} ''
+          alejandra --check ${./.} && touch $out
+        '';
+      }
+      // lib.optionalAttrs (system == "x86_64-linux") {
+        niri = pkgs.runCommand "niri-validate" {nativeBuildInputs = [pkgs.niri];} ''
+          niri validate -c ${./niri/config.kdl} && touch $out
+        '';
+        home-ubuntu = self.homeConfigurations.ubuntu.activationPackage;
+        home-nixos-wsl = self.homeConfigurations.nixos-wsl.activationPackage;
+        home-lifebook = self.homeConfigurations.naotaro-lifebook-nix.activationPackage;
+      }
+      // lib.optionalAttrs (system == "aarch64-darwin") {
+        darwin-main = self.darwinConfigurations.kobayashinaotaro.system;
+        darwin-lab = self.darwinConfigurations.naotaro-lab-macmini.system;
+      });
   };
 }
