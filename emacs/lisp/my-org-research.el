@@ -43,16 +43,7 @@
   "Load Citar, Org-roam, and their bridge for note commands."
   (require 'citar)
   (require 'org-roam)
-  (require 'citar-org-roam)
-  (citar-org-roam-mode 1))
-
-(defun my/org-cite-insert ()
-  "Insert an Org citation after loading the Citar processor."
-  (interactive)
-  (require 'org)
-  (require 'citar)
-  (require 'oc-citar nil t)
-  (call-interactively #'org-cite-insert))
+  (require 'citar-org-roam))
 
 (defun my/citar-open-notes ()
   "Open notes for a citation after loading the research workflow."
@@ -75,7 +66,7 @@
   (require 'org-roam)
   (call-interactively #'org-roam-node-insert))
 
-(keymap-set global-map "C-c b" #'my/org-cite-insert)
+(keymap-set global-map "C-c b" #'org-cite-insert)
 (keymap-set global-map "C-c n p" #'my/citar-open-notes)
 (keymap-set global-map "C-c n f" #'my/org-roam-node-find)
 (keymap-set global-map "C-c n i" #'my/org-roam-node-insert)
@@ -90,9 +81,7 @@
   :custom
   (citar-bibliography (list my/org-bibliography-file))
   (citar-file-open-functions '(("html" . citar-file-open-external)
-                               (t . find-file)))
-  :config
-  (require 'oc-citar nil t))
+                               (t . find-file))))
 
 (use-package org-roam
   :ensure t

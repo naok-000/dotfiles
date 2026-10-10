@@ -79,8 +79,7 @@
   :ensure t
   :commands (skk-mode)
   :bind (("C-x C-j" . skk-mode))
-  :hook ((text-mode . my/skk-latin-mode)
-         (org-mode . my/skk-latin-mode))
+  :hook (text-mode . my/skk-latin-mode)
   :custom
   (default-input-method "japanese-skk")
   (skk-user-directory my/skk-directory)
@@ -94,7 +93,6 @@
   (skk-sticky-key ";"))
 
 (with-eval-after-load 'skk
-  (setq-default skk-kutouten-type 'en)
   (setopt skk-rom-kana-rule-list
           (append my/skk-rom-kana-rule-list skk-rom-kana-rule-list))
 
