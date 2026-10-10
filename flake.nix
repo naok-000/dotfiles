@@ -84,7 +84,6 @@
     # Unfree packages are opted into one at a time rather than with a blanket
     # allowUnfree, so that adding one stays a visible decision.
     unfreePackages = [
-      # GitHub Copilot Product Specific Terms.
       "copilot-language-server"
     ];
 
@@ -115,7 +114,6 @@
       embedded = true;
       # Neovim from upstream HEAD; nix/overlays/default.nix says why it is off.
       nightlyEditors = false;
-      # Configure a niri desktop session (nix/modules/desktop/niri.nix).
       # Separate from `gui`: a profile can want graphical applications without
       # niri owning its session.
       niri = false;
@@ -290,10 +288,9 @@
       naotaro-lab-macmini = mkDarwin profiles.naotaro-lab-macmini;
     };
 
-    # The NixOS systems stay on stable nixpkgs without the overlays above: they
-    # only need a base system, and pulling neovim-nightly into them would
-    # rebuild the world for no benefit. User-level packages
-    # come from the standalone Home Manager profiles below, which use unstable.
+    # Stable nixpkgs and no overlays: these provide the base system only.
+    # User-level packages come from the standalone Home Manager profiles below,
+    # on unstable.
     nixosConfigurations = {
       nixos-wsl = nixpkgs-stable.lib.nixosSystem {
         system = "x86_64-linux";

@@ -1,4 +1,3 @@
-# macOS system configuration, the darwin counterpart of nix/nixos/wsl.nix.
 {
   pkgs,
   username,

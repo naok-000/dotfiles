@@ -18,16 +18,13 @@
 (defvar my/skk-user-dictionary
   (expand-file-name "skk-jisyo.utf8" my/skk-directory))
 
-;; skkeleton's user dictionary, read but never written by DDSKK: each editor
-;; rewrites its own dictionary wholesale, so sharing one file loses words (see
-;; nix/modules/dev/skk.nix).  Words registered in Neovim appear here on the
-;; next dictionary load, i.e. after a daemon restart.
+;; skkeleton's user dictionary, searched but never written here (see
+;; nix/modules/dev/skk.nix); its new words appear after a daemon restart.
 (defvar my/skk-skkeleton-dictionary
   (cons (expand-file-name "skk-jisyo.skkeleton.utf8" my/skk-directory) 'utf-8))
 
-;; UTF-8, not upstream's EUC: nix/modules/dev/skk.nix converts every dictionary
-;; at build time because the JIS X 0213 files are euc-jis-2004, which
-;; skkeleton cannot decode.
+;; Mirrors the list in nix/modules/dev/skk.nix, which converts every
+;; dictionary from upstream's EUC to UTF-8.
 (defvar my/skk-global-dictionaries
   (mapcar
    (lambda (file) (cons (expand-file-name file my/skk-directory) 'utf-8))
@@ -111,12 +108,10 @@
   (setopt skk-rom-kana-rule-list
           (append my/skk-rom-kana-rule-list skk-rom-kana-rule-list))
 
-  ;; LIMIT 0 means linear search.  skk-extra-jisyo-file-list is not used
-  ;; because skk-search-extra-jisyo-files hardcodes LIMIT 10000 (binary
-  ;; search), and skkeleton sorts with JavaScript's localeCompare rather than
-  ;; the codepoint order binary search assumes; where the two disagree the
-  ;; search silently finds nothing.  The file is tens of kilobytes, so a linear
-  ;; scan is free.
+  ;; Linear search (LIMIT 0) rather than skk-extra-jisyo-file-list, whose
+  ;; binary search assumes codepoint order: skkeleton sorts with JavaScript's
+  ;; localeCompare, and where the two disagree the lookup silently finds
+  ;; nothing.
   ;;
   ;; Placed right after the personal dictionary so these candidates rank with
   ;; the user's own words instead of behind SKK-JISYO.L.
@@ -136,19 +131,17 @@
                   (append progs (list entry))))))))
 
 ;; DDSKK's autoloads run (ccc-setup) on after-init-hook only when
-;; window-system is set, which it is not in a daemon.  ccc then never
-;; initialises, ccc-default-cursor-color stays nil, and every input-mode cursor
-;; colour change is a no-op.
+;; window-system is set, which it is not in a daemon; every input-mode cursor
+;; colour change is then a no-op.
 ;;
 ;; after-make-frame-functions rather than server-after-make-frame-hook: the
 ;; latter runs after server-execute has visited the client's files, whose
 ;; major-mode hooks (my/skk-latin-mode, hence skk-cursor-set) need ccc already
-;; set up.  It also covers frames made outside the server.
+;; set up.
 ;;
-;; ccc-setup is idempotent, and its own hook entry added while this hook runs
-;; is harmless.  The skk-use-color-cursor setq is insurance: DDSKK only ever
-;; disables it and never re-enables, so a tty `emacsclient -t' frame loading
-;; skk first would break colours for the daemon's lifetime.
+;; skk-use-color-cursor is set back because DDSKK only ever disables it: a tty
+;; `emacsclient -t' frame loading skk first would lose the colours for the
+;; daemon's lifetime.
 (declare-function ccc-setup "ccc")
 
 (defun my/skk-setup-color-cursor (&optional frame)

@@ -1,5 +1,3 @@
-# Fujitsu LIFEBOOK WU2/F3 (FMVWF3U28): Core i5-1135G7, 16GB, dual-booted with
-# a small Windows kept around for Office.
 {
   pkgs,
   username,
@@ -24,10 +22,8 @@
       enable = true;
       configurationLimit = 10;
       # C: is BitLocker-encrypted and sealed to the TPM. Chainloading Windows
-      # from systemd-boot changes the measured boot path, which makes BitLocker
-      # demand the recovery key on every boot. With this set, picking Windows
-      # in the menu sets BootNext and reboots so the firmware starts it
-      # directly.
+      # from systemd-boot changes the measured boot path, so BitLocker would
+      # demand the recovery key on every boot.
       rebootForBitlocker = true;
     };
     efi.canTouchEfiVariables = true;
@@ -40,10 +36,9 @@
     hardwareClockInLocalTime = true;
   };
 
-  # Measured under Windows: the chassis sustains ~15W (all cores at 100% settle
-  # at 2.4GHz / 83C without throttling), but one or two busy threads turbo to
-  # 85-91C. Turbo off held the same two-thread load at 66-71C, and all-core
-  # throughput is power-limited below the turbo range anyway.
+  # Turbo off. Measured under Windows, one or two busy threads turbo to 85-91C
+  # against 66-71C without, and all-core throughput is power-limited (~15W)
+  # below the turbo range anyway.
   services.thermald.enable = true;
   services.tlp = {
     enable = true;

@@ -1,11 +1,7 @@
 {config, ...}: let
-  # The *public* half, on purpose: ssh-keygen strips ".pub" and loads the
-  # private key next to it, falling back to the agent only if that fails, so
-  # this one string signs on every machine with or without an agent. The
-  # `key::<literal>` form from git-config(1) *requires* an agent, and the
-  # private key's path would differ per profile.
-  #
-  # The name is fixed across profiles: see README.md, "SSH keys".
+  # The public half, at a path fixed across profiles (README.md, "SSH keys"):
+  # ssh-keygen loads the private key beside it with no agent running, whereas
+  # the `key::<literal>` form from git-config(1) needs one.
   signingKey = "${config.home.homeDirectory}/.ssh/id_ed25519_sign.pub";
 in {
   programs.git = {
@@ -17,10 +13,9 @@ in {
         email = "naotaro.kobayashi.000@gmail.com";
       };
       core = {
-        # Editor contract: this must track home.sessionVariables.EDITOR from
-        # nix/modules/shell/zsh.nix. core.editor outranks $EDITOR, so leaving a
-        # literal here would silently keep git on a different editor from every
-        # other CLI tool.
+        # Read from nix/modules/shell/zsh.nix rather than written out:
+        # core.editor outranks $EDITOR, so a literal here would silently keep
+        # git on a different editor from every other CLI tool.
         editor = config.home.sessionVariables.EDITOR;
       };
       gpg = {

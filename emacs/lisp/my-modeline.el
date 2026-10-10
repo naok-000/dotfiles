@@ -1,8 +1,7 @@
 ;;; my-modeline.el --- Mode line -*- lexical-binding: t -*-
 
 ;; Segments set no boxes or separators and inherit colours from modus, so tty
-;; and GUI frames render the same construct.  Vertical padding comes from the
-;; mode-line :box that spacious-padding sets (my-ui.el).
+;; and GUI frames render the same construct.
 
 (require 'nerd-icons)
 
@@ -68,9 +67,6 @@
 
 ;; mode-line-front-space and mode-line-end-spaces are omitted because they
 ;; evaluate to "-" and "-%-" on tty, drawing rules across both ends.
-;; mode-line-process is kept for compilation and comint status.
-;; mode-line-misc-info is where eglot pushes itself; global-mode-string is
-;; shown in the tab bar (my-ui.el), so nothing is duplicated.
 (setq-default mode-line-format
               '("%e" " "
                 my/mode-line-state

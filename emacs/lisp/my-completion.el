@@ -20,8 +20,6 @@
   ;; consult leaves narrowing unbound, so consult-buffer's sources are
   ;; unreachable without a key.
   (consult-narrow-key "<")
-  ;; consult-xref is autoloaded, so consult stays deferred until references
-  ;; are first listed.
   (xref-show-xrefs-function #'consult-xref)
   (xref-show-definitions-function #'consult-xref))
 

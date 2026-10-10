@@ -1,15 +1,11 @@
-// niri on naotaro-lifebook-nix. Linked into ~/.config/niri as a mutable
-// symlink by nix/modules/desktop/niri.nix, so edits here are live-reloaded
-// without a Home Manager switch. Check them with `niri validate`.
-//
 // Bindings follow omniwm/settings.toml wherever OmniWM has an equivalent, with
 // Mod (Super) standing in for Left Option, so both machines share one set of
 // habits. Alt is left alone: it is Meta in Emacs.
 
 input {
     keyboard {
-        // No layout means "us", matching the US driver Windows used here. Add
-        // `layout "jp"` if the built-in keyboard turns out to be JIS.
+        // Empty means "us". Unverified on the hardware: add `layout "jp"` if
+        // the built-in keyboard turns out to be JIS.
         xkb {
         }
         repeat-delay 250
@@ -37,7 +33,7 @@ layout {
 
     default-column-width { proportion 0.5; }
 
-    // Modus Operandi Tinted (nix/theme/modus-operandi-tinted.nix).
+    // Must track nix/theme/modus-operandi-tinted.nix.
     focus-ring {
         width 3
         active-color "#0031a9"

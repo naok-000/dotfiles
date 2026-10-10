@@ -1,20 +1,3 @@
-# App launcher hotkeys via nix-darwin's `services.skhd`.
-#
-# Left Option is the window-manager layer: OmniWM owns Left Option+hjkl,
-# u/i, p, digits, Tab, ... (see ~/.config/omniwm/settings.toml, edited via
-# its GUI). skhd only adds one chord on top of that -- Left Option+Space
-# enters a one-shot "launcher" mode where a single bare letter opens or
-# focuses an app, then drops back to the default mode. This keeps every
-# launch at two keystrokes with no simultaneous chord beyond the prefix,
-# which matters on the keyball39 (home-row mods: Left Option = hold S).
-#
-# Emacs is special: it runs as a daemon (nix/modules/dev/emacs.nix), so
-# `open Emacs.app` would spawn a second instance. Reuse an existing GUI
-# frame if there is one, otherwise ask the daemon for a new frame.
-#
-# skhd is ad-hoc signed and runs from its /nix/store path, so its
-# Accessibility grant is keyed on that path: a version bump can require
-# re-approving it in System Settings.
 {
   config,
   pkgs,
@@ -26,8 +9,18 @@
 
   run = cmd: "${cmd}; ${skhd} -k escape";
 
+  # Emacs runs as a daemon (nix/modules/dev/emacs.nix), so `open -a Emacs`
+  # would start a second instance.
   focusEmacs = ''if ${emacsclient} -e '(seq-some (function display-graphic-p) (frame-list))' 2>/dev/null | /usr/bin/grep -q t; then /usr/bin/osascript -e 'tell application id "org.gnu.Emacs" to activate'; else ${emacsclient} -c -n; fi'';
 in {
+  # A one-shot launcher mode behind Left Option+Space rather than direct
+  # chords: Left Option is OmniWM's layer (omniwm/settings.toml), and on the
+  # keyball39's home-row mods (Left Option = hold S) a launch stays two
+  # sequential keystrokes.
+  #
+  # skhd is ad-hoc signed and runs from its store path, which is what its
+  # Accessibility grant is keyed on: a version bump can require re-approving
+  # it in System Settings.
   services.skhd = {
     enable = true;
     skhdConfig = ''

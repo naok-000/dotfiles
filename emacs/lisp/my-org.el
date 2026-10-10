@@ -180,9 +180,6 @@
   :ensure t
   :hook (org-mode . mixed-pitch-mode))
 
-;; org-modern-hide-stars and org-modern-block-fringe are left unset:
-;; org-modern disables both while org-indent-mode is on, which
-;; my/org-mode-setup enables.
 (use-package org-modern
   :ensure t
   :hook ((org-mode . org-modern-mode)

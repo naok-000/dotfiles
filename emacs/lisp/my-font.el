@@ -26,8 +26,6 @@
       :variable-pitch-height 1.0
       :bold-weight regular
       :italic-slant italic
-      ;; This `t' preset is the fallback for every preset, so the spacing reaches
-      ;; all of them.  Buffer-local values still win (my-org.el).
       :line-spacing 0.12)))
   :config
   (fontaine-set-preset 'regular))

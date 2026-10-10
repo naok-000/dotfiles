@@ -4,17 +4,10 @@
   lib,
   ...
 }: let
-  # Editor contract: nix/modules/dev/git.nix reads this back out of
-  # home.sessionVariables as core.editor.
-  #
-  # emacsclient attaches to the launchd daemon from nix/modules/dev/emacs.nix
-  # instead of paying a cold Emacs startup on every `git commit`.
-  #
   # `--alternate-editor=` (empty) makes emacsclient start a daemon itself when
-  # none is running, covering the hosts with no launchd agent (WSL, NixOS). It
-  # equals `-a ''` but needs no quotes: Claude Code splits the value on spaces
-  # and spawns it directly, so a quoted empty argument would reach emacsclient
-  # as a literal `''`.
+  # none is running, for the hosts with no launchd agent. Spelled without
+  # `-a ''`: Claude Code splits the value on spaces and spawns it directly, so
+  # a quoted empty argument would reach emacsclient as a literal `''`.
   #
   # Darwin falls back to Neovim instead: a daemon that emacsclient spawns
   # during a restart takes the socket before launchd's agent, whose Emacs then
@@ -44,9 +37,7 @@ in {
       COLORTERM = "truecolor";
       LANG = "en_US.UTF-8";
       EDITOR = editorCommand;
-      # VISUAL outranks EDITOR in Claude Code and many other CLI tools, so it
-      # must be set too: long-lived shells and tmux servers started before the
-      # switch still carry VISUAL=nvim and would keep opening Neovim.
+      # VISUAL outranks EDITOR in Claude Code and many other CLI tools.
       VISUAL = editorCommand;
     }
     // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
@@ -103,7 +94,6 @@ in {
 
     initContent = ''
 
-      # Auto-complete function for AWSume
       fpath=(~/.awsume/zsh-autocomplete/ $fpath)
 
       bindkey -e
