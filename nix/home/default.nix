@@ -3,7 +3,6 @@
     ./packages.nix
     ./config-files.nix
     ../modules/shell/zsh.nix
-    ../modules/shell/starship.nix
     ../modules/shell/tmux.nix
     ../modules/shell/lazygit.nix
     ../modules/shell/bat.nix
