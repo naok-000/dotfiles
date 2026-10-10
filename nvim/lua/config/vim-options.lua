@@ -4,8 +4,6 @@ vim.opt.softtabstop = 2
 vim.opt.shiftwidth = 2
 vim.g.markdown_recommended_style = 0
 
-vim.g.mapleader = " "
-vim.g.background = "dark"
 vim.opt.termguicolors = true
 
 vim.opt.swapfile = false

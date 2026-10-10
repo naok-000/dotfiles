@@ -1,16 +1,5 @@
 return {
 	{
-		"yasunori0418/statusline_skk.vim",
-		lazy = false,
-		enabled = false,
-		dependencies = {
-			"vim-skk/skkeleton",
-		},
-		config = function()
-			vim.g.lightline_skk_announce = true
-		end,
-	},
-	{
 		"nvim-lualine/lualine.nvim",
 		dependencies = {
 			"nvim-tree/nvim-web-devicons",
