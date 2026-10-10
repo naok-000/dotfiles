@@ -34,17 +34,3 @@ M-x my/treesit-install-all
 文法がない状態では，利用可能な従来の major mode へ戻し，tree-sitter の初期化エラーで編集を止めない．
 ただし，LSP server，SKK 辞書，フォント，その他の外部コマンドは Nix が提供しているため，非 Nix 環境で必要なものだけを個別に導入する．
 この手順は macOS と完全に同じ環境を再現するものではない．
-
-## package.el archive cache
-
-`package-initialize` は，ローカルにある installed package と archive cache を読むだけで，起動時に `package-refresh-contents` は実行しない．
-
-新しいパッケージを追加するときや，MELPA/ELPA の tarball が `Not found` になるときは，先に package archive の索引を更新する．
-
-```text
-M-x package-refresh-contents
-M-x package-install RET package-name RET
-```
-
-`package-refresh-contents` は init に入れず，必要なときに手で実行する．
-起動時に実行すると，Emacs の起動がネットワークと外部 package archive の状態に依存し，起動失敗の原因になる．

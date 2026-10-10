@@ -24,6 +24,9 @@
              '("melpa" . "https://melpa.org/packages/")
              t)
 
+;; `package-refresh-contents' stays out of init: startup would then hang on
+;; the network and the archives' state.  Run it by hand before installing a
+;; new package or when a tarball comes back `Not found'.
 (package-initialize)
 
 (use-package no-littering
