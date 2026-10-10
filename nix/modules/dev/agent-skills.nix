@@ -9,6 +9,8 @@
     enable = true;
 
     sources = {
+      # cognitive-rhythm-writing and japanese-tech-writing are copies of
+      # external skills; editing them here loses the diff against their source.
       local.path = ../../../skills;
 
       openai = {

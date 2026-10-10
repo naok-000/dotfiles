@@ -26,5 +26,13 @@ lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
   # OmniWM rewrites settings.toml in place from its GUI, so the directory is
   # linked from the checkout: GUI edits land in the working tree instead of
   # being clobbered by a store copy on the next switch.
+  #
+  # Bindings sit on Left Option plus right-hand keys: on the keyball39 Right
+  # Alt is a hold on L, so Right Alt+hjkl cannot be pressed, and Right Option
+  # stays free for the Emacs Meta chords OmniWM takes. Every action must appear
+  # exactly once in [[hotkeys]], or OmniWM rejects the whole file. An OmniWM
+  # older than the one that wrote the file moves it aside as `.corrupt` and
+  # resets the hotkeys; reapply the bindings to the rewritten file rather than
+  # pinning the old version.
   xdg.configFile."omniwm".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesMutableRoot}/omniwm";
 }
