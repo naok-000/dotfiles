@@ -9,6 +9,10 @@
   ;; window-system is nil at daemon init; without the `daemonp' branch the
   ;; daemon keeps launchd's bare PATH and cannot find LSP servers or rg.
   :if (or (daemonp) (memq window-system '(mac ns x pgtk)))
+  :custom
+  ;; No "-i": an interactive shell costs about a second per daemon start, and
+  ;; PATH is set in the login files.
+  (exec-path-from-shell-arguments '("-l"))
   :config
   (exec-path-from-shell-initialize))
 
