@@ -34,5 +34,7 @@ jobs:
         run: nix build .#packages.x86_64-linux.czg
       - name: Build Ubuntu home-manager activation package
         run: nix build .#homeConfigurations.ubuntu.activationPackage
-      - name: Build NixOS-WSL home-manager activation package
-        run: nix build .#homeConfigurations.nixos-wsl.activationPackage
+      - name: Build LIFEBOOK home-manager activation package
+        run: nix build .#homeConfigurations.naotaro-lifebook-nix.activationPackage
+      - name: Evaluate NixOS systems
+        run: nix flake check
