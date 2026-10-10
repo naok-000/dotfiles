@@ -53,9 +53,10 @@
       ${pkgs.python3}/bin/python3 ${toUtf8} ${source} $out
     '';
 
-  # Order is candidate priority. macSKK's list is generated from this one; the
-  # DDSKK and skkeleton lists are hand-mirrored in emacs/lisp/my-japanese.el
-  # and nvim/lua/plugins/skkeleton.lua, so keep all three in sync.
+  # Order is candidate priority. macSKK's list and the `dictionaries' file the
+  # editors read (emacs/lisp/my-japanese.el, nvim/lua/plugins/skkeleton.lua)
+  # are generated from this one. A file rather than environment variables,
+  # which do not reach the launchd Emacs daemon.
   dictionaries = [
     {
       package = "l";
@@ -164,7 +165,11 @@
       utf8Dictionaries));
 in {
   home.file =
-    lib.listToAttrs
+    {
+      "${skkDataDir}/dictionaries".text =
+        lib.concatMapStrings (dictionary: "${dictionary.file}\n") dictionaries;
+    }
+    // lib.listToAttrs
     (map (dictionary:
       lib.nameValuePair "${skkDataDir}/${dictionary.file}" {
         inherit (dictionary) source;
