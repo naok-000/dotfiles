@@ -8,7 +8,7 @@ return {
 			"Shougo/ddc-ui-pum",
 			"Shougo/ddc-ui-native",
 			"Shougo/ddc-source-around",
-			"Shougo/ddc-file",
+			"LumaKernel/ddc-source-file",
 			"Shougo/ddc-source-lsp",
 			"Shougo/ddc-filter-matcher_head",
 			"Shougo/ddc-filter-sorter_rank",
