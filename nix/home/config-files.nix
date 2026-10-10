@@ -12,10 +12,8 @@ in {
   xdg.configFile =
     {
       "awsume/config.yaml".source = dotfilesRoot + /awsume/config.yaml;
-      "bottom/bottom.toml".source = dotfilesRoot + /bottom/bottom.toml;
       "gh/config.yml".source = dotfilesRoot + /gh/config.yml;
       "ghostty/config".source = dotfilesRoot + /ghostty/config;
-      "ghostty/image/1363709.png".source = dotfilesRoot + /ghostty/image/1363709.png;
       "git/ignore".source = dotfilesRoot + /git/ignore;
       "wezterm/config".source = dotfilesRoot + /wezterm/config;
       "wezterm/wezterm.lua".source = dotfilesRoot + /wezterm/wezterm.lua;
