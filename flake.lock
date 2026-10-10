@@ -535,6 +535,22 @@
         "type": "github"
       }
     },
+    "ponytail": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1791603246,
+        "narHash": "sha256-9GTqyORCPH6JFNm51IOlibQgxninAK6wVEw/8o8wYFs=",
+        "owner": "DietrichGebert",
+        "repo": "ponytail",
+        "rev": "88cedebb3c1f8d024ef361e13232bdf98c071481",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DietrichGebert",
+        "repo": "ponytail",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "agent-skills": "agent-skills",
@@ -549,7 +565,8 @@
         "nixpkgs": "nixpkgs_6",
         "nixpkgs-stable": "nixpkgs-stable",
         "openai-skills": "openai-skills",
-        "orgo": "orgo"
+        "orgo": "orgo",
+        "ponytail": "ponytail"
       }
     },
     "rust-analyzer-src": {

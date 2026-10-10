@@ -44,6 +44,10 @@
       url = "github:mattpocock/skills";
       flake = false;
     };
+    ponytail = {
+      url = "github:DietrichGebert/ponytail";
+      flake = false;
+    };
     markdown-formatter-ja.url = "github:naok-000/markdown-formatter-ja";
     orgo = {
       url = "github:naok-000/orgo";
