@@ -143,8 +143,7 @@ $ sudo nixos-rebuild switch --flake .#naotaro-lifebook-nix
 $ home-manager switch --flake .#naotaro-lifebook-nix
 ```
 
-`niri/config.kdl` is live-reloaded, so changing it needs no switch; run
-`niri validate` after editing.
+`niri/config.kdl` is live-reloaded, so changing it needs no switch.
 
 Windows is started from the systemd-boot menu. `rebootForBitlocker` makes that
 entry set BootNext and reboot, so the firmware starts Windows Boot Manager
@@ -300,20 +299,13 @@ to *every* host, not just GitHub. Add `IdentitiesOnly yes` to a host block if
 you would rather not present the GitHub key to it, or if the server closes the
 connection after too many offered keys.
 
-## Package management
-
-- CLI and development tools come from Nix (`nix/home/packages.nix` and
-  modules); fonts from nixpkgs through `nix/modules/dev/fonts.nix`.
-- GUI apps on workstation profiles are Homebrew Casks declared through the
-  nix-darwin `homebrew` options. Declare a cask there rather than running
-  `brew install` by hand.
-
 ## WSL
 
 - NixOS-WSL is the default development environment.
 - Ubuntu 26.04 is for projects that require apt, a conventional FHS layout, or
   Ubuntu-specific vendor tooling. Whether it gets the `ubuntu` profile is
   decided per machine: apt and project-local setup where that is enough, the
-  profile when the same dotfiles are wanted there.
+  profile when the same dotfiles are wanted there. Without the profile,
+  `emacs/README.md` lists what the Emacs configuration needs from apt.
 - Each distribution has its own clones, synchronized through Git rather than a
   shared `/mnt/c` working tree.

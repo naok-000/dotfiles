@@ -2,7 +2,7 @@
 
 ## Nix を使わない Ubuntu
 
-この設定は Emacs 30 以上を要求する．
+この設定は Emacs 31 以上を要求する．
 tree-sitter を使うには，Emacs 自体も tree-sitter 対応でビルドされている必要がある．
 Emacs で次を評価し，`t` が返ることを確認する．
 

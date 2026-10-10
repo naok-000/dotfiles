@@ -5,67 +5,55 @@ description: Analyze an agent mistake where behavior diverged from the user's im
 
 # Repair Rules
 
-Use this skill to prevent a repeated agent mistake by repairing the rule system, not by adding a reflexive patch.
+An agent mistake that could recur is a defect in the rule system. Repair the
+system that made the wrong behavior look reasonable; a new rule is the last
+resort.
+
+"Why did this happen?" asks for analysis: do steps 1–2, then report the
+mismatch, the root cause, the recommended repair and its risks or tradeoffs,
+with the rules left as they are. "Make sure this does not happen again" asks
+for the whole workflow.
 
 ## Workflow
 
-1. Identify the mismatch.
-   - State what the agent did.
-   - State what the user expected.
-   - Distinguish explicit instructions from implicit intent.
-   - If the mismatch is unclear, ask one concise clarification before editing rules.
+1. **Mismatch.** State what the agent did and what the user expected, marking
+   which expectations were explicit instructions and which were implicit
+   intent. If you cannot state both, ask one concise clarifying question
+   before going on.
 
-2. Find the root cause.
-   - Inspect the relevant existing rules before proposing new ones.
-   - Look for stale, misplaced, duplicated, contradictory, or overly broad rules.
-   - Prefer causes in the rule system over ad hoc explanations such as "the agent forgot" or "one detail was missing."
-   - Name the smallest mechanism that would have prevented the mistake.
+2. **Root cause.** Read every rule that governed the behavior before proposing
+   anything. Name the cause as a defect in the rule system (a stale,
+   misplaced, duplicated, contradictory or overly broad rule) and the smallest
+   mechanism that would have prevented the mistake. "The agent forgot" and
+   "one detail was missing" name no defect; keep looking.
 
-3. Remove rule debt first.
-   - Delete or move obsolete rules that made the wrong behavior seem locally reasonable.
-   - Collapse duplicate rules into one source of truth.
-   - Keep rule documents scoped to their role; do not mix execution rules, domain policy, background rationale, and user-facing navigation unless that is the documented purpose.
-   - Prefer deleting or relocating misplaced rules over adding new constraints.
+3. **Rule debt.** Pay debt down before adding anything:
+   - Delete or move the rules that made the wrong behavior locally reasonable.
+   - Give each policy one owner, and replace every other copy with a pointer
+     to it.
+   - Return each rule document to its role (execution rules, domain policy,
+     background rationale or user-facing navigation). Content outside that
+     role moves out, including debt that predates this mistake.
 
-4. Add the least new rule needed.
-   - Add a rule only when deletion, relocation, or clearer ownership is insufficient.
-   - Make the rule action-oriented and testable.
-   - Point to the source of truth instead of copying detailed policy into multiple files.
-   - Avoid encoding the single incident too narrowly; write the general prevention mechanism.
-   - Write rules as stable policy for future readers, not as references to the incident that triggered the change.
-   - Use present-state wording for durable rules and knowledge; avoid wording that assumes a prior state, previous version, or triggering incident unless writing an incident log.
+4. **Least new rule.** Add a rule only when step 3 leaves the mechanism from
+   step 2 still missing. The rule is:
+   - action-oriented and testable;
+   - general: it states the prevention mechanism, wider than the one incident;
+   - durable: present-state policy that makes sense to a reader who never saw
+     this conversation. A fix that only makes sense relative to a prior state,
+     a previous version or the incident is rewritten as context-independent
+     policy or left out;
+   - a pointer to the source of truth wherever the detailed policy already
+     lives elsewhere.
 
-5. Be conservative with mechanical enforcement.
-   - Add or change scripts only for stable invariants that should remain true independent of the triggering incident.
-   - Do not add a linter/checker case just to prevent the exact mistake that happened once.
-   - If the problem is misplaced content, fix the placement first; a checker is secondary and often unnecessary.
+   It has to reduce future judgment cost; a rule that is only one more place
+   to remember is new debt.
 
-6. Validate and report.
-   - Run any repository checks that apply to the edited rule files.
-   - Review the diff for accidental policy duplication or scope creep.
-   - Report the mismatch, root cause, debt removed, new or changed rule, and validation result.
+5. **Mechanical enforcement.** A script or checker is for a stable invariant
+   that should hold whatever triggered this repair. Misplaced content is fixed
+   by moving it, and a mistake that happened once by steps 3–4.
 
-## Heuristics
-
-- A good rule reduces future judgment cost; a bad rule creates another place to remember.
-- A durable rule should make sense to someone who has not seen the conversation that created it.
-- If a rule file already contains content outside its intended scope, fix that existing debt while updating the rule.
-- If the same policy appears in two places, choose one owner and replace the other with a pointer.
-- If the proposed fix depends on a prior state, previous version, regression, or specific incident, rewrite it as context-independent policy or do not make it a rule.
-- If the user says "why did this happen?", analyze before editing.
-- If the user says "make sure this does not happen again", perform the workflow end to end.
-
-## Output Shape
-
-When the user asks for analysis only, answer with:
-
-- mismatch
-- root cause
-- recommended rule repair
-- risks or tradeoffs
-
-When the user asks to update rules, implement the change and then summarize:
-
-- what changed
-- what debt was removed
-- what validation passed or could not be run
+6. **Validate and report.** Run the repository checks that apply to the edited
+   files, and review the diff for duplicated policy and scope creep. Report
+   the mismatch, the root cause, the debt removed, the rule added or changed,
+   and which validation passed or could not be run.
