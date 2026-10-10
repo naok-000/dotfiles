@@ -3,8 +3,4 @@ theme = "Modus Operandi Tinted"
 macos-titlebar-style = "hidden"
 window-padding-y = 0
 
-background-image-opacity = 0.15
-background-image-position = "center"
-background-image-fit = "cover"
-
 macos-option-as-alt = true

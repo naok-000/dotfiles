@@ -112,9 +112,6 @@
     qemu
   ];
 
-  guiPackages = with pkgs; [
-  ];
-
   embeddedPackages = with pkgs; [
     minicom
     openocd
@@ -144,7 +141,6 @@ in {
     commonPackages
     ++ lib.optionals features.llmAgents llmAgentPackages
     ++ lib.optionals features.latex latexPackages
-    ++ lib.optionals features.gui guiPackages
     ++ lib.optionals features.cloud cloudPackages
     ++ lib.optionals features.containers containerPackages
     ++ lib.optionals features.virtualization virtualizationPackages
