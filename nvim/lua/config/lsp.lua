@@ -9,7 +9,6 @@ vim.lsp.config("*", {
 })
 
 local servers = {
-	"solargraph",
 	"html",
 	"lua_ls",
 	"clangd",

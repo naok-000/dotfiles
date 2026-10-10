@@ -64,7 +64,11 @@
 
   languageToolPackages = with pkgs; [
     # For copilot.vim: see nvim/lua/plugins/copilot.lua.
+    clang-tools
+    clippy
     copilot-language-server
+    gopls
+    gotools
     lua-language-server
     markdown-formatter-ja
     nil
@@ -73,6 +77,7 @@
     pyright
     ruff
     rust-analyzer
+    rustfmt
     stylua
     taplo
     texlab
