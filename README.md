@@ -11,16 +11,7 @@
 | `ubuntu` | Ubuntu | `homeConfigurations` | `home-manager` |
 
 Clone this repository to `~/workspace/ghq/github.com/naok-000/dotfiles` on
-every machine. Emacs, Karabiner, OmniWM and niri configs are symlinked straight
-to that checkout so they can be edited without a switch, and the links dangle
-anywhere else.
-
-Optional package groups are selected per profile through the `features`
-attrset in `flake.nix`. The main Mac enables every group. The other profiles
-start from a headless set without LaTeX, GUI applications, cloud tooling,
-containers, virtualization or embedded tooling; the LIFEBOOK adds GUI
-applications and the niri session back. `nightlyEditors` builds Neovim from
-upstream HEAD and is off everywhere.
+every machine; some configs are linked to that path.
 
 ### Main Mac (`kobayashinaotaro`)
 
@@ -31,139 +22,34 @@ $ sudo darwin-rebuild switch --flake .#kobayashinaotaro          # afterwards
 
 ### Lab Mac mini (`naotaro-lab-macmini`)
 
-The profile manages the system `tailscaled` daemon, the WebDAV launch daemon,
-power settings, the same interactive zsh and herdr setup as the main Mac, and a
-lightweight Home Manager environment for Codex and Claude Code. Emacs runs as a
-daemon, terminal `emacsclient` is the editor for Git and the agents'
-external-editor shortcuts, and DDSKK dictionaries are provisioned under
-`~/.local/skk`. Homebrew, GUI applications, Colima and Docker are deliberately
-left out.
-
-Machine-local state stays outside the repository: the WebDAV configuration and
-data under `~/services/webdav/` (`config.yml` must exist there before the first
-switch), Tailscale login and Serve, GitHub keys, and agent login tokens.
-
-First time, after installing Determinate Nix and cloning:
-
-1. Remove the standalone GUI Tailscale app, empty the Trash, and reboot, as
-   Tailscale's macOS variant migration guide describes, so the GUI and system
-   variants never run together. Keep a local console at hand: the reboot cuts
-   the current Tailscale path.
-2. Apply the profile and bring Tailscale up:
-
-   ```console
-   $ sudo nix run nix-darwin -- switch --flake .#naotaro-lab-macmini
-   $ sudo tailscale up --hostname naotaro-lab-macmini --ssh
-   ```
-
-3. Verify SSH through the new CLI node, then remove the old node from the
-   Tailscale admin console.
-
-Afterwards:
+`~/services/webdav/config.yml` must exist before the first switch.
 
 ```console
-$ sudo darwin-rebuild switch --flake .#naotaro-lab-macmini
+$ sudo nix run nix-darwin -- switch --flake .#naotaro-lab-macmini   # first time
+$ sudo darwin-rebuild switch --flake .#naotaro-lab-macmini          # afterwards
 ```
 
 ### NixOS-WSL (`nixos-wsl`)
 
-The NixOS system is on stable nixpkgs; the standalone Home Manager profile is
-on unstable. First time:
-
 ```console
 $ sudo nixos-rebuild switch --flake .#nixos-wsl
-$ nix run home-manager -- switch --flake .#nixos-wsl
-```
-
-Afterwards:
-
-```console
-$ sudo nixos-rebuild test --flake .#nixos-wsl
-$ sudo nixos-rebuild switch --flake .#nixos-wsl
-$ home-manager switch --flake .#nixos-wsl
+$ nix run home-manager -- switch --flake .#nixos-wsl   # first time
+$ home-manager switch --flake .#nixos-wsl              # afterwards
 ```
 
 ### LIFEBOOK (`naotaro-lifebook-nix`)
 
-A Fujitsu LIFEBOOK WU2/F3 dual-booted with a small Windows kept for Office.
-NixOS is the main system there because of thermals: see the comment in
-`nix/nixos/lifebook.nix`.
-
-In Windows, before touching the disk:
-
-1. Back up anything on `C:` that matters, and save the BitLocker recovery key
-   somewhere off the machine. The key only unlocks the volume; it is not a
-   backup.
-2. Turn hibernation, and with it Fast Startup, off (`powercfg /h off`). A
-   hibernated Windows still considers the ESP and its NTFS volumes mounted, so
-   Linux must leave them alone in that state.
-3. Suspend BitLocker until told otherwise, from an elevated PowerShell:
-   `Suspend-BitLocker -MountPoint C: -RebootCount 0`.
-4. Shrink `C:` in Disk Management and leave the freed space unallocated.
-5. Reboot into the firmware setup and disable Secure Boot.
-6. Boot Windows once more, run `Resume-BitLocker -MountPoint C:`, and check
-   with `manage-bde -status C:` that protection is on. Changing Secure Boot can
-   still cost a recovery-key prompt, which is what step 1 is for.
-
-From the NixOS installer, create an ext4 partition labelled `nixos` in the
-free space, mount it at `/mnt`, and mount the *existing* EFI system partition
-at `/mnt/boot` without formatting it. Then:
+The committed `nix/nixos/lifebook-hardware.nix` is a placeholder; replace it
+with the output of `nixos-generate-config --show-hardware-config` on the
+machine.
 
 ```console
-$ git clone https://github.com/naok-000/dotfiles /tmp/dotfiles && cd /tmp/dotfiles
-$ nixos-generate-config --root /mnt --show-hardware-config > nix/nixos/lifebook-hardware.nix
-$ sudo nixos-install --flake .#naotaro-lifebook-nix
-```
-
-The committed `lifebook-hardware.nix` is a placeholder that only exists so the
-profile can be built ahead of time. `nixos-install` asks for root's password
-only, and the user account is created locked, so before rebooting give it a
-password and move the checkout, generated hardware file included, to the
-standard location:
-
-```console
-$ repo=/home/naotaro-kobayashi/workspace/ghq/github.com/naok-000
-$ sudo mkdir -p /mnt$repo && sudo cp -a /tmp/dotfiles /mnt$repo/
-$ sudo nixos-enter --root /mnt -c 'chown -R naotaro-kobayashi:users /home/naotaro-kobayashi/workspace'
-$ sudo nixos-enter --root /mnt -c 'passwd naotaro-kobayashi'
-```
-
-After the first boot, log in, commit the generated hardware file, and apply
-the user profile:
-
-```console
-$ nix run home-manager -- switch --flake .#naotaro-lifebook-nix
-```
-
-Afterwards:
-
-```console
-$ sudo nixos-rebuild test --flake .#naotaro-lifebook-nix
 $ sudo nixos-rebuild switch --flake .#naotaro-lifebook-nix
-$ home-manager switch --flake .#naotaro-lifebook-nix
-```
-
-`niri/config.kdl` is live-reloaded, so changing it needs no switch.
-
-Windows is started from the systemd-boot menu. `rebootForBitlocker` makes that
-entry set BootNext and reboot, so the firmware starts Windows Boot Manager
-directly instead of systemd-boot chainloading it; that avoids one cause of
-BitLocker recovery prompts, not all of them. If a Windows feature update puts
-Windows Boot Manager back in front, that is a boot-order problem and nothing
-is lost: pick "Linux Boot Manager" from the firmware boot menu (F12) and run
-`sudo bootctl install`.
-
-Turbo boost is off by default (`nix/nixos/lifebook.nix`). To get it back for
-one heavy job, and to return to the configured policy afterwards:
-
-```console
-$ echo 0 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo
-$ sudo tlp start
+$ nix run home-manager -- switch --flake .#naotaro-lifebook-nix   # first time
+$ home-manager switch --flake .#naotaro-lifebook-nix              # afterwards
 ```
 
 ### Ubuntu (`ubuntu`)
-
-Standalone Home Manager only; there is no system configuration to apply:
 
 ```console
 $ nix run home-manager -- switch --flake .#ubuntu   # first time
@@ -182,130 +68,12 @@ then switch as above.
 
 ## SSH keys
 
-Two keys per machine, at **fixed names shared by every profile**. The names are
-what make the setup work with no configuration at all, so keep them:
+Every profile expects these keys on each machine:
 
-| Purpose | Path | Why this name |
-| --- | --- | --- |
-| GitHub authentication | `~/.ssh/id_ed25519` | An OpenSSH default identity, so `ssh` offers it without an `IdentityFile` line — a fresh machine clones with no `~/.ssh/config` and no agent |
-| GitHub commit signing | `~/.ssh/id_ed25519_sign` | Same path on every machine, so `nix/modules/dev/git.nix` needs no per-profile branch |
+| Purpose | Path |
+| --- | --- |
+| GitHub authentication | `~/.ssh/id_ed25519` |
+| GitHub commit signing | `~/.ssh/id_ed25519_sign`, without a passphrase |
 
-Set up a new machine:
-
-```console
-$ ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -C "$(hostname)"
-$ ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_sign -C "$(hostname) signing"
-```
-
-Register both at GitHub → Settings → SSH and GPG keys, as **two separate
-entries**: the first as an *Authentication key*, the second as a *Signing key*.
-A key registered only for authentication will not verify signatures, and the
-commit shows up as unverified with no local error.
-
-Git is pointed at the *public* half, `~/.ssh/id_ed25519_sign.pub`, which is how
-signing works with no agent running: `ssh-keygen` trims the `.pub` suffix from
-the path and loads the private key beside it, consulting an agent only if that
-fails. For the same reason the signing key has no passphrase: with no agent
-holding it, a passphrase would be prompted for on every commit.
-
-Private keys stay on the machine that generated them; each machine gets its own
-pair, and this repository records only the paths above.
-
-### Migrating a machine that predates the fixed names
-
-Machines set up before this scheme have per-machine key names
-(`id_ed25519-github_sign`, `id_ed25519-github_sign_ubuntu`,
-`id_ed25519-github_login_mac`, …). Delete this section once every machine has
-been through it.
-
-**Rename before applying the profile.** After the switch, Git looks for
-`~/.ssh/id_ed25519_sign.pub` immediately, so renaming afterwards leaves every
-commit failing to sign in between.
-
-1. Find the keys currently in use, so the right pair gets renamed:
-
-   ```console
-   $ git config --get user.signingKey
-   $ ssh -G github.com 2>/dev/null | grep -i '^identityfile'
-   ```
-
-   `ssh -G` reports the key it would actually offer. A single entry outside the
-   stock `id_rsa` / `id_ecdsa` / `id_ed25519` / … list is the authentication key
-   this machine is on; seeing that stock list instead means no explicit key is
-   configured, and only the rename in step 2 is needed.
-
-2. Rename both pairs, private and public half together:
-
-   ```console
-   $ cd ~/.ssh
-   $ mv <old-signing-key> id_ed25519_sign && mv <old-signing-key>.pub id_ed25519_sign.pub
-   $ mv <old-auth-key> id_ed25519 && mv <old-auth-key>.pub id_ed25519.pub
-   ```
-
-   GitHub needs no re-registration: keys are registered by content, not by
-   filename.
-
-3. Drop the now-redundant `Host github.com` block from `~/.ssh/config`. The
-   authentication key is at a default name, so `IdentityFile` is what this
-   change exists to remove.
-
-4. Apply the profile. Standalone Home Manager has no `backupFileExtension`, so
-   pass `-b` on Linux:
-
-   ```console
-   $ sudo darwin-rebuild switch --flake .#kobayashinaotaro      # macOS
-   $ home-manager switch -b backup --flake .#ubuntu             # Linux
-   ```
-
-5. On macOS, reload the agent so Keychain holds the key under its new path:
-
-   ```console
-   $ ssh-add -D && ssh-add --apple-use-keychain ~/.ssh/id_ed25519
-   ```
-
-6. Verify, then push and confirm GitHub still marks the commit verified:
-
-   ```console
-   $ env -u SSH_AUTH_SOCK git commit --allow-empty -m 'signing smoke test'
-   $ env -u SSH_AUTH_SOCK ssh -T git@github.com
-   $ gh api repos/naok-000/dotfiles/commits/HEAD --jq .commit.verification
-   ```
-
-   Unsetting `SSH_AUTH_SOCK` is the point of the first two: they prove signing
-   and authentication no longer depend on an agent being alive. A machine with
-   no dedicated signing key yet — NixOS-WSL used to resolve one at runtime with
-   `ssh-add -L` — needs one generated and registered as above before step 1.
-
-While you are in `~/.ssh`, check for stale keys left over from earlier setups:
-
-```console
-$ for f in ~/.ssh/*.pub; do echo "$(ssh-keygen -lf "$f" | awk '{print $2}')  $f"; done
-$ gh api /user/keys --jq '.[] | "\(.title)"'
-```
-
-A local key whose fingerprint matches nothing registered on GitHub and that no
-`~/.ssh/config` entry names is dead weight, and having two similarly named keys
-around is how the wrong one ends up in a config.
-
-### Machine-local SSH configuration
-
-`~/.ssh/config` is deliberately left to each machine. This repository is
-public, and the host entries that matter in practice — lab machines, HPC
-accounts, internal container names — must stay out of it. GitHub needs no
-entry there, so what is left is machine-specific by nature.
-
-One caveat from using a default identity name: `~/.ssh/id_ed25519` is offered
-to *every* host, not just GitHub. Add `IdentitiesOnly yes` to a host block if
-you would rather not present the GitHub key to it, or if the server closes the
-connection after too many offered keys.
-
-## WSL
-
-- NixOS-WSL is the default development environment.
-- Ubuntu 26.04 is for projects that require apt, a conventional FHS layout, or
-  Ubuntu-specific vendor tooling. Whether it gets the `ubuntu` profile is
-  decided per machine: apt and project-local setup where that is enough, the
-  profile when the same dotfiles are wanted there. Without the profile,
-  `emacs/README.md` lists what the Emacs configuration needs from apt.
-- Each distribution has its own clones, synchronized through Git rather than a
-  shared `/mnt/c` working tree.
+Register the signing key at GitHub as a *Signing key*, or commits show as
+unverified.
