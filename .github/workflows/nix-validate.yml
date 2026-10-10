@@ -20,6 +20,8 @@ permissions:
   contents: read
   id-token: write
 
+# No darwinConfigurations: a macOS runner costs far more to reproduce the
+# setup, and the darwin profiles are built locally on every switch.
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -32,9 +34,5 @@ jobs:
           github-token: ${{ github.token }}
       - name: Build czg package
         run: nix build .#packages.x86_64-linux.czg
-      - name: Build Ubuntu home-manager activation package
-        run: nix build .#homeConfigurations.ubuntu.activationPackage
-      - name: Build LIFEBOOK home-manager activation package
-        run: nix build .#homeConfigurations.naotaro-lifebook-nix.activationPackage
-      - name: Evaluate NixOS systems
+      - name: Run flake checks
         run: nix flake check
