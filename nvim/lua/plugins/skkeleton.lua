@@ -5,9 +5,8 @@ return {
 		config = function()
 			local skk_dir = vim.fn.expand("~/.local/skk")
 
-			-- All dictionaries are UTF-8: JIS X 0213 ones (JIS3_4 etc.) ship as
-			-- euc-jis-2004, which skkeleton cannot decode, so nix/modules/dev/skk.nix
-			-- converts them at build time. Keep the encoding explicit: skkeleton's
+			-- Mirrors the list in nix/modules/dev/skk.nix, which converts every
+			-- dictionary to UTF-8. The encoding stays explicit: skkeleton's
 			-- encoding.detect misreads JIS3_4 as "UNICODE".
 			local function dictionary(name)
 				return { skk_dir .. "/" .. name, "utf-8" }
@@ -34,19 +33,15 @@ return {
 					dictionary("SKK-JISYO.jinmei"),
 					dictionary("SKK-JISYO.fullname"),
 					dictionary("SKK-JISYO.assoc"),
-					-- ddskk のユーザ辞書．読み取り専用の検索対象として登録して
-					-- おくことで，Emacs で登録した語をここでも変換できる．
-					-- 反映は次回起動時．
+					-- DDSKK's user dictionary, read-only here; its new words appear
+					-- on the next start.
 					dictionary("skk-jisyo.utf8"),
 				},
 				completionRankFile = skk_dir .. "/rank.json",
 				eggLikeNewline = true,
 				markerHenkan = "",
 				markerHenkanSelect = "",
-				-- ddskk とは別ファイル．両者とも確定のたびにユーザ辞書を丸ごと
-				-- 書き換える（skkeleton は immediatelyDictionaryRW，ddskk は
-				-- skk-save-jisyo-instantly）ので，共有すると後に保存した側が
-				-- 相手の登録語を黙って捨てる．詳細は nix/modules/dev/skk.nix．
+				-- Separate from DDSKK's: see nix/modules/dev/skk.nix.
 				userDictionary = skk_dir .. "/skk-jisyo.skkeleton.utf8",
 			}
 

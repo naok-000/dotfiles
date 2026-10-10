@@ -82,7 +82,7 @@
   :hook (dired-mode . nerd-icons-dired-mode))
 
 (defun my/ghq-dired ()
-  "ghq のリポジトリを選んで，ルートを Dired で開く．"
+  "Pick a ghq repository and open its root in Dired."
   (interactive)
   (let* ((repos (split-string
                  (shell-command-to-string "ghq list -p")

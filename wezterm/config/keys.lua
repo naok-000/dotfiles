@@ -106,8 +106,8 @@ end
 
 function M.apply(config)
 	-- CMD, not CTRL: macOS never delivers CMD chords to terminal applications,
-	-- so the leader cannot collide with a TUI. C-s was taken from Emacs
-	-- (isearch). Karabiner's "Tap Left Command for ESC" rule only fires on a
+	-- so the leader cannot collide with a TUI the way C-s does with Emacs'
+	-- isearch. Karabiner's "Tap Left Command for ESC" rule only fires on a
 	-- lone tap, so CMD-s still arrives here.
 	config.leader = { key = "s", mods = "SUPER", timeout_milliseconds = 1000 }
 	config.keys = {

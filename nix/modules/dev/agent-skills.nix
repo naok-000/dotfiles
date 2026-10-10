@@ -41,12 +41,10 @@
       ];
     };
 
-    # `link` hands the skill directories to home.file, so the rest of each
-    # skills directory stays untouched: Claude Code keeps `synced/` and Codex
-    # keeps `.system/` there. The default symlink-tree runs rsync --delete in
-    # activation and needs an ownership marker in the same directory. `link`
-    # cannot expand the $CLAUDE_CONFIG_DIR/$CODEX_HOME defaults, hence the
-    # static paths.
+    # `link`, not the default symlink-tree: that one runs rsync --delete over
+    # the whole skills directory in activation, where Claude Code keeps
+    # `synced/` and Codex `.system/`. `link` cannot expand the
+    # $CLAUDE_CONFIG_DIR/$CODEX_HOME defaults, hence the static paths.
     targets = {
       claude = {
         enable = true;

@@ -40,8 +40,6 @@
   nvimLua = pkgs.neovim-unwrapped.lua;
   nvimLuaEnv = nvimLua.withPackages (ps: [ps.magick]);
 in {
-  # package is left at the Home Manager default, pkgs.neovim-unwrapped, so the
-  # nightly overlay swaps the build in without this module knowing about it.
   programs.neovim = {
     enable = true;
     # defaultEditor would define home.sessionVariables.EDITOR, which
@@ -64,21 +62,15 @@ in {
 
   home.sessionVariables.NVIM_LAZY_LOCKFILE = "${dotfilesMutableRoot}/nvim/lazy-lock.json";
 
-  # Keep copilot-language-server's token-encryption master key out of the macOS
-  # keychain, where every nvim launch popped a password prompt.
+  # Keeps copilot-language-server's token-encryption key out of the macOS
+  # keychain, where every nvim launch popped a password prompt: the keychain
+  # ACL trusts a client by code signature, and nixpkgs' ad-hoc signed node has
+  # only a cdhash, which changes on every nodejs bump and undoes "Always
+  # Allow". The variable is the server's internal.auth.tokenEncryption
+  # setting.
   #
-  # The keychain ACL trusts a client by code signature, which for nixpkgs'
-  # ad-hoc signed node is a bare cdhash. Every nodejs bump changes the store
-  # path and cdhash, so the ACL stops matching and "Always Allow" is undone.
-  # pkgs.copilot-language-server does not help: it wraps the same nix node.
-  #
-  # The server's own switch (internal.auth.tokenEncryption, set through the
-  # GITHUB_COPILOT_-prefixed screaming-snake-case env var) skips the keychain
-  # entirely, so no node churn can bring the prompt back.
-  #
-  # Trade-off: the OAuth token is stored unencrypted, which it effectively
-  # was already -- ~/.config/github-copilot/apps.json holds ghu_ tokens in
-  # plaintext regardless.
+  # Trade-off: the OAuth token is stored unencrypted, which it effectively was
+  # already: ~/.config/github-copilot/apps.json holds ghu_ tokens in plaintext.
   home.sessionVariables.GITHUB_COPILOT_AUTH_TOKEN_ENCRYPTION = "false";
 
   xdg.configFile."nvim".source = dotfilesRoot + /nvim;

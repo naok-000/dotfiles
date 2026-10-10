@@ -48,9 +48,8 @@
   (treesit-auto-add-to-auto-mode-alist)
   (my/treesit-register-extra-file-modes))
 
-;; Modes without an eglot hook (c/c++, go, bash, yaml, dockerfile) get
-;; tree-sitter highlighting only: nix/home/packages.nix (languageToolPackages)
-;; provisions no server for them.
+;; Hooked only where nix/home/packages.nix (languageToolPackages) provides a
+;; server.
 (use-package eglot
   :ensure nil
   :hook ((python-base-mode

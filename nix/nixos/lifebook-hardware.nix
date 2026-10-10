@@ -1,11 +1,7 @@
-# PLACEHOLDER, written before the machine was installed so the profile could be
-# evaluated and built ahead of time. Replace the whole file during install:
-#
-#   $ nixos-generate-config --root /mnt --show-hardware-config \
-#       > nix/nixos/lifebook-hardware.nix
-#
-# The root label is what README.md tells the installer to create; the ESP is
-# the existing Windows one, identified by its GPT partition GUID.
+# PLACEHOLDER so the profile evaluates before the machine is installed; the
+# install steps in README.md replace the whole file. The root label is the one
+# README.md has the installer create, and the ESP is the existing Windows one,
+# identified by its GPT partition GUID.
 {
   lib,
   modulesPath,

@@ -1,13 +1,3 @@
-# User-level half of the niri desktop; the system-level half is in
-# nix/nixos/lifebook.nix.
-#
-# - ~/.config/niri is a mutable symlink into this repo (same pattern as
-#   omniwm and karabiner): niri live-reloads config.kdl, so an edit takes
-#   effect on save instead of on the next switch. That is also why the file is
-#   hand-written KDL rather than generated from Nix: the only generator is the
-#   third-party niri-flake, which would trade live reload for a switch per edit.
-# - Guarded with mkIf rather than a conditional import, for the same reason
-#   as nix/modules/dev/omniwm.nix.
 {
   config,
   pkgs,
@@ -25,6 +15,9 @@
   lock = "${config.programs.swaylock.package}/bin/swaylock -f";
 in
   lib.mkIf features.niri {
+    # Linked from the checkout and hand-written KDL, not generated from Nix:
+    # niri live-reloads config.kdl, and the only generator (the third-party
+    # niri-flake) would trade that for a switch per edit.
     xdg.configFile."niri".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesMutableRoot}/niri";
 
     home.packages = with pkgs; [

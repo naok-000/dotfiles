@@ -7,10 +7,7 @@ in {
     settings = {
       onboarding = false;
 
-      # The default ctrl+b is backward-char in the Emacs running inside its
-      # panes; ctrl+t only costs transpose-chars. Same as the tmux prefix in
-      # ./tmux.nix; pressing it twice sends a literal C-t, so nested tmux and
-      # Emacs still see the key.
+      # Same key, for the same reason, as the tmux prefix in ./tmux.nix.
       keys.prefix = "ctrl+t";
 
       theme = {

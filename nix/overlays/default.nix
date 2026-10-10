@@ -6,9 +6,8 @@
   orgo,
   nightlyEditors,
 }:
-# Neovim HEAD is rebuilt against our own nixpkgs: a full local build on every
-# input bump that occasionally fails outright. Only features.nightlyEditors
-# opts in; everyone else keeps the cached nixpkgs release.
+# Opt-in: Neovim HEAD is rebuilt against our own nixpkgs, a full local build on
+# every input bump that occasionally fails outright.
 lib.optional nightlyEditors neovim-nightly-overlay.overlays.default
 ++ [
   (final: _: {
