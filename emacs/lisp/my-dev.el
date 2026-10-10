@@ -64,9 +64,9 @@
           rust-ts-mode)
          . eglot-ensure)
   :bind (:map eglot-mode-map
-              ("C-c l r" . eglot-rename)
-              ("C-c l a" . eglot-code-actions)
-              ("C-c l f" . eglot-format))
+              ("C-c e r" . eglot-rename)
+              ("C-c e a" . eglot-code-actions)
+              ("C-c e f" . eglot-format))
   :custom
   (eglot-autoshutdown t)
   :config
