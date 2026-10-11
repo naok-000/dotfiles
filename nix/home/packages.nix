@@ -135,7 +135,6 @@
   darwinOnlyPackages = with pkgs; [
     colima
     docker-credential-helpers
-    macskk
   ];
 
   linuxOnlyPackages = with pkgs; [

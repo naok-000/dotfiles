@@ -150,6 +150,23 @@
   # (upstream declined link support: mtgto/macSKK#234).
   macskkDir = "${config.home.homeDirectory}/Library/Containers/net.mtgto.inputmethod.macSKK/Data/Documents/Dictionaries";
 
+  # nixpkgs re-signs the bundle ad hoc, which drops the developer signature
+  # and with it the app-sandbox entitlement: macSKK would then read nothing
+  # from the container above. The bundle is kept as upstream signed it, minus
+  # the AppleDouble files cpio leaves where the installer would set xattrs.
+  macskk = pkgs.macskk.overrideAttrs {
+    nativeBuildInputs = with pkgs; [_7zz cpio xar];
+    dontFixup = true;
+    postInstall = ''
+      find "$out" -name '._*' -delete
+    '';
+  };
+
+  # Copied rather than linked into the store, as home-manager does for fonts
+  # and apps: the bundle macOS registers has to live in Library/Input Methods.
+  macskkApp = "${macskk}/Library/Input Methods/macSKK.app";
+  macskkAppDir = "${config.home.homeDirectory}/Library/Input Methods/macSKK.app";
+
   # encoding is a String.Encoding rawValue: 4 is .utf8. macSKK's own EUC
   # decoder gives up on the combining characters in SKK-JISYO.JIS3_4 and drops
   # the whole dictionary at load (mtgto/macSKK#160).
@@ -192,6 +209,18 @@ in {
         '';
     }
     // lib.optionalAttrs (pkgs.stdenv.hostPlatform.isDarwin && features.gui) {
+      # --checksum because store mtimes are all equal; flags follow
+      # home-manager's copyApps.
+      macskkApp =
+        lib.hm.dag.entryAfter [
+          "writeBoundary"
+        ] ''
+          run mkdir -p ${lib.escapeShellArg (builtins.dirOf macskkAppDir)}
+          run ${lib.getExe pkgs.rsync} --recursive --checksum --perms --links \
+            --copy-unsafe-links --delete --chmod=+w \
+            ${lib.escapeShellArg "${macskkApp}/"} ${lib.escapeShellArg macskkAppDir}
+        '';
+
       # Unchanged files are skipped rather than rewritten: macSKK watches the
       # directory and reloads every dictionary it sees touched.
       macskkDictionaries =
