@@ -37,11 +37,7 @@
   (org-indent-mode 1)
   (setq-local truncate-lines nil)
   (setq-local line-spacing 0.2)
-  (setq-local word-wrap-by-category t)
-  (face-remap-add-relative 'default :weight 'regular)
-  ;; default moves up a weight, so bold must too or the two coincide and
-  ;; emphasis disappears.
-  (face-remap-add-relative 'bold :weight 'semibold))
+  (setq-local word-wrap-by-category t))
 
 (use-package olivetti
   :ensure t
@@ -176,10 +172,6 @@
   :ensure t
   :hook (org-mode . org-fragtog-mode))
 
-(use-package mixed-pitch
-  :ensure t
-  :hook (org-mode . mixed-pitch-mode))
-
 (use-package org-modern
   :ensure t
   :hook ((org-mode . org-modern-mode)
@@ -190,7 +182,7 @@
   ;; the text.
   (org-modern-star nil)
   ;; org-modern rules tables with pixel-width :box, which drifts against
-  ;; mixed-pitch and the mixed-width glyphs of Japanese tables.
+  ;; the mixed-width glyphs of Japanese tables.
   (org-modern-table nil))
 
 (use-package ox-latex

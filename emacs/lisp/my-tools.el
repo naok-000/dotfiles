@@ -17,10 +17,7 @@
 (use-package markdown-mode
   :ensure t
   :mode ("\\.md\\'" . markdown-mode)
-  :hook ((markdown-mode . visual-line-mode)
-         ;; mixed-pitch rather than variable-pitch: code spans, blocks and
-         ;; tables have to stay monospaced to keep their alignment.
-         (markdown-mode . mixed-pitch-mode)))
+  :hook (markdown-mode . visual-line-mode))
 
 (use-package magit
   :ensure t

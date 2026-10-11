@@ -3,6 +3,7 @@
     nerd-fonts.fira-code
     hackgen-font
     hackgen-nf-font
+    (callPackage ../../pkgs/meroit-hb.nix {})
     jetbrains-mono
     nerd-fonts.jetbrains-mono
     udev-gothic-nf
@@ -10,7 +11,6 @@
     inter
     noto-fonts-color-emoji
     nerd-fonts.symbols-only
-    sarasa-gothic
     atkinson-hyperlegible
     noto-fonts
   ];
