@@ -51,7 +51,6 @@ launchd job from `nix/modules/dev/emacs.nix`.
        (switch-to-buffer buf)
        (erase-buffer)
        (org-mode)
-       (mixed-pitch-mode 1)
        (insert "日本語 /日本語/ A /A/ ~code日本語~")
        (font-lock-ensure)
        (list :org-ja (font-xlfd-name (font-at 1) t)
@@ -68,7 +67,5 @@ Report the exact XLFD strings `font-xlfd-name` returned.
 
 ## Gotchas
 
-- `mixed-pitch-mode` remaps `default` to the `:family` of `variable-pitch`
-  only; a fontset attached to `variable-pitch` does not carry over.
 - `set-fontset-font` with `FONTSET` `nil` changes the selected frame's
   fontset; with `t`, the default fontset.

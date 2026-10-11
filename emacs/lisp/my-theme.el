@@ -7,15 +7,10 @@
   :config
   (setopt modus-themes-bold-constructs t
           modus-themes-italic-constructs t
-          modus-themes-mixed-fonts t
-          modus-themes-variable-pitch-ui nil
           modus-themes-prompts '(bold)
           modus-themes-headings
-          '((1 . (variable-pitch 1.0))
-            (2 . (variable-pitch 1.0))
-            (3 . (variable-pitch 1.0))
-            (agenda-date . (1.15))
-            (agenda-structure . (variable-pitch light 1.20))
+          '((agenda-date . (1.15))
+            (agenda-structure . (1.20))
             (t . (1.0))))
 
   ;; Flatten the mode line and tab bar through palette overrides, not
