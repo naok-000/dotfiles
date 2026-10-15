@@ -88,6 +88,9 @@
   (skk-jisyo-code 'utf-8)
   (skk-large-jisyo (car my/skk-global-dictionaries))
   (skk-extra-jisyo-file-list (cdr my/skk-global-dictionaries))
+  ;; DDSKK takes a (FILE . CODE) large jisyo for a missing one and falls back
+  ;; to leim/ja-dic, which answers "，" with the candidates of "い".
+  (skk-inhibit-ja-dic-search t)
   (skk-auto-insert-paren t)
   (skk-kutouten-type 'en)
   (skk-save-jisyo-instantly t)
@@ -117,7 +120,18 @@
                     progs
                   ;; Personal-dictionary entry missing from the default list:
                   ;; append rather than drop the dictionary.
-                  (append progs (list entry))))))))
+                  (append progs (list entry)))))))
+
+  (add-to-list 'skk-search-prog-list '(my/skk-search-ascii-key) t))
+
+(defun my/skk-search-ascii-key ()
+  "Search the large jisyo with the half-width form of the henkan key.
+The romanization rules insert \"，\" and \"．\" in ▽ mode, while SKK-JISYO.L
+lists their alternatives under \",\" and \".\"."
+  (let ((key (japanese-hankaku skk-henkan-key t)))
+    (unless (equal key skk-henkan-key)
+      (let ((skk-henkan-key key))
+        (skk-search-jisyo-file skk-large-jisyo 10000)))))
 
 ;; DDSKK's autoloads run (ccc-setup) on after-init-hook only when
 ;; window-system is set, which it is not in a daemon; every input-mode cursor
