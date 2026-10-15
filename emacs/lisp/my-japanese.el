@@ -125,7 +125,15 @@
                   ;; append rather than drop the dictionary.
                   (append progs (list entry)))))))
 
-  (add-to-list 'skk-search-prog-list '(my/skk-search-ascii-key) t))
+  (add-to-list 'skk-search-prog-list '(my/skk-search-ascii-key) t)
+
+  ;; context-skk matches `context-skk-programming-mode' by exact major mode,
+  ;; which misses every *-ts-mode; checking prog-mode ancestry covers them.
+  (require 'context-skk)
+  (remove-hook 'context-skk-context-check-hook
+               'context-skk-out-of-string-or-comment-in-programming-mode-p)
+  (add-hook 'context-skk-context-check-hook
+            #'my/skk-outside-prog-string-or-comment-p))
 
 (defun my/skk-search-ascii-key ()
   "Search the large jisyo with the half-width form of the henkan key.
@@ -135,6 +143,11 @@ lists their alternatives under \",\" and \".\"."
     (unless (equal key skk-henkan-key)
       (let ((skk-henkan-key key))
         (skk-search-jisyo-file skk-large-jisyo 10000)))))
+
+(defun my/skk-outside-prog-string-or-comment-p ()
+  "Return non-nil in program code outside strings and comments."
+  (and (derived-mode-p 'prog-mode)
+       (not (nth 8 (syntax-ppss)))))
 
 ;; DDSKK's autoloads run (ccc-setup) on after-init-hook only when
 ;; window-system is set, which it is not in a daemon; every input-mode cursor
