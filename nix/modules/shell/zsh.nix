@@ -91,31 +91,39 @@ in {
       }
     ];
 
-    initContent = ''
+    initContent = lib.mkMerge [
+      # TRAMP connects with TERM=dumb and waits for a plain prompt. Pure's
+      # `❯` and its terminal-title escapes break that detection, so stop
+      # before loading the prompt and the plugins.
+      (lib.mkBefore ''
+        [[ $TERM == dumb ]] && unsetopt zle && PS1='$ ' && return
+      '')
+      ''
 
-      fpath=(~/.awsume/zsh-autocomplete/ $fpath)
+        fpath=(~/.awsume/zsh-autocomplete/ $fpath)
 
-      bindkey -e
+        bindkey -e
 
-      zstyle ':fzf-tab:complete:*' fzf-preview 'bat --style=numbers --color=always $realpath'
+        zstyle ':fzf-tab:complete:*' fzf-preview 'bat --style=numbers --color=always $realpath'
 
-      function __fzf_ghq_cd() {
-        local src=$(ghq list | fzf --preview "bat --color=always --style=header,grid --line-range :80 $(ghq root)/{}/README.*")
-        if [ -n "$src" ]; then
-          BUFFER="cd $(ghq root)/$src"
-          zle accept-line
-        fi
-        zle -R -c
-      }
-      zle -N __fzf_ghq_cd
-      bindkey '^G' __fzf_ghq_cd
+        function __fzf_ghq_cd() {
+          local src=$(ghq list | fzf --preview "bat --color=always --style=header,grid --line-range :80 $(ghq root)/{}/README.*")
+          if [ -n "$src" ]; then
+            BUFFER="cd $(ghq root)/$src"
+            zle accept-line
+          fi
+          zle -R -c
+        }
+        zle -N __fzf_ghq_cd
+        bindkey '^G' __fzf_ghq_cd
 
-      bindkey -r '^[c'
-      bindkey '^[c' fzf-cd-widget
+        bindkey -r '^[c'
+        bindkey '^[c' fzf-cd-widget
 
-      fpath+=("${pkgs.pure-prompt}/share/zsh/site-functions")
-      autoload -U promptinit; promptinit
-      prompt pure
-    '';
+        fpath+=("${pkgs.pure-prompt}/share/zsh/site-functions")
+        autoload -U promptinit; promptinit
+        prompt pure
+      ''
+    ];
   };
 }

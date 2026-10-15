@@ -89,13 +89,6 @@
   :config
   (recentf-mode 1))
 
-(use-package tramp
-  :ensure nil
-  :config
-  (setopt tramp-shell-prompt-pattern
-          (concat tramp-shell-prompt-pattern
-                  "\\|\\(?:^\\|\r\\).*❯.*")))
-
 (windmove-default-keybindings 'control)
 
 (provide 'my-core)
