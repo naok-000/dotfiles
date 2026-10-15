@@ -91,6 +91,9 @@
   ;; DDSKK takes a (FILE . CODE) large jisyo for a missing one and falls back
   ;; to leim/ja-dic, which answers "，" with the candidates of "い".
   (skk-inhibit-ja-dic-search t)
+  ;; A standalone Emacs next to the daemon would otherwise overwrite the
+  ;; daemon's newly registered words, and the reverse.
+  (skk-share-private-jisyo t)
   (skk-auto-insert-paren t)
   (skk-kutouten-type 'en)
   (skk-save-jisyo-instantly t)
