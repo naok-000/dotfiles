@@ -48,6 +48,10 @@
       url = "github:DietrichGebert/ponytail";
       flake = false;
     };
+    i-have-adhd = {
+      url = "github:ayghri/i-have-adhd";
+      flake = false;
+    };
     markdown-formatter-ja.url = "github:naok-000/markdown-formatter-ja";
     orgo = {
       url = "github:naok-000/orgo";
