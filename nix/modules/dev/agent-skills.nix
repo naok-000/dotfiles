@@ -28,6 +28,11 @@
         subdir = "skills";
       };
 
+      i-have-adhd = {
+        input = "i-have-adhd";
+        subdir = "skills";
+      };
+
       # Reading a package output at evaluation time is import-from-derivation,
       # but herdr comes from the binary cache and vendoring its SKILL.md would
       # let it drift from the installed herdr.
@@ -35,7 +40,7 @@
     };
 
     skills = {
-      enableAll = ["local" "herdr" "ponytail"];
+      enableAll = ["local" "herdr" "ponytail" "i-have-adhd"];
       enable = [
         "gh-address-comments"
         "linear"

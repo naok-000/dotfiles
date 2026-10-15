@@ -210,6 +210,22 @@
         "type": "github"
       }
     },
+    "i-have-adhd": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1791329026,
+        "narHash": "sha256-5EYLKtrg0RQN0CHR51Sc2qSkgYklu6lqzuH87Dp3gv4=",
+        "owner": "ayghri",
+        "repo": "i-have-adhd",
+        "rev": "723af7d9afaf43eb871dbcce6129e2bf80de90d5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ayghri",
+        "repo": "i-have-adhd",
+        "type": "github"
+      }
+    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -555,6 +571,7 @@
       "inputs": {
         "agent-skills": "agent-skills",
         "home-manager": "home-manager",
+        "i-have-adhd": "i-have-adhd",
         "llm-agents": "llm-agents",
         "markdown-formatter-ja": "markdown-formatter-ja",
         "mattpocock-skills": "mattpocock-skills",
