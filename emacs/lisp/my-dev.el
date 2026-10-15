@@ -73,8 +73,6 @@
   (add-to-list 'eglot-server-programs '(nix-ts-mode . ("nil")))
   (add-to-list 'eglot-server-programs '(toml-ts-mode . ("taplo" "lsp" "stdio"))))
 
-(add-hook 'prog-mode-hook #'electric-pair-local-mode)
-
 (provide 'my-dev)
 
 ;;; my-dev.el ends here

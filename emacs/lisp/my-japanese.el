@@ -88,6 +88,7 @@
   (skk-jisyo-code 'utf-8)
   (skk-large-jisyo (car my/skk-global-dictionaries))
   (skk-extra-jisyo-file-list (cdr my/skk-global-dictionaries))
+  (skk-auto-insert-paren t)
   (skk-kutouten-type 'en)
   (skk-save-jisyo-instantly t)
   (skk-sticky-key ";"))

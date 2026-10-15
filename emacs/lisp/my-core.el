@@ -79,6 +79,8 @@
 
 (delete-selection-mode 1)
 
+(electric-pair-mode 1)
+
 (use-package recentf
   :ensure nil
   :custom
