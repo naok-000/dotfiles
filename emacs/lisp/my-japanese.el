@@ -149,6 +149,24 @@ lists their alternatives under \",\" and \".\"."
   (and (derived-mode-p 'prog-mode)
        (not (nth 8 (syntax-ppss)))))
 
+;; The MELPA build of DDSKK omits skk-setup.el, which installs these hooks.
+(declare-function skk-isearch-mode-setup "skk-isearch")
+(declare-function skk-isearch-mode-cleanup "skk-isearch")
+(defvar skk-isearch-mode-enable)
+
+(defun my/skk-isearch-setup ()
+  "Search with DDSKK when isearch starts in a buffer using it."
+  (when (and (bound-and-true-p skk-mode) skk-isearch-mode-enable)
+    (skk-isearch-mode-setup)))
+
+(defun my/skk-isearch-cleanup ()
+  "Undo `my/skk-isearch-setup' when isearch ends."
+  (when (and (featurep 'skk-isearch) skk-isearch-mode-enable)
+    (skk-isearch-mode-cleanup)))
+
+(add-hook 'isearch-mode-hook #'my/skk-isearch-setup)
+(add-hook 'isearch-mode-end-hook #'my/skk-isearch-cleanup)
+
 ;; DDSKK's autoloads run (ccc-setup) on after-init-hook only when
 ;; window-system is set, which it is not in a daemon; every input-mode cursor
 ;; colour change is then a no-op.
