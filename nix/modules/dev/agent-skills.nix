@@ -33,6 +33,11 @@
         subdir = "skills";
       };
 
+      agent-rules-review = {
+        input = "agent-rules-review";
+        subdir = "skills";
+      };
+
       # Reading a package output at evaluation time is import-from-derivation,
       # but herdr comes from the binary cache and vendoring its SKILL.md would
       # let it drift from the installed herdr.
@@ -40,7 +45,7 @@
     };
 
     skills = {
-      enableAll = ["local" "herdr" "ponytail" "i-have-adhd"];
+      enableAll = ["local" "herdr" "ponytail" "i-have-adhd" "agent-rules-review"];
       enable = [
         "gh-address-comments"
         "linear"
