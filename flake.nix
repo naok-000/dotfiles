@@ -56,10 +56,6 @@
       url = "github:shokai/agent-skills";
       flake = false;
     };
-    orgo = {
-      url = "github:naok-000/orgo";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs = inputs @ {
@@ -72,7 +68,6 @@
     neovim-nightly-overlay,
     home-manager,
     llm-agents,
-    orgo,
     ...
   }: let
     inherit (nixpkgs) lib;
@@ -84,7 +79,7 @@
 
     overlaysFor = {nightlyEditors}:
       import ./nix/overlays/default.nix {
-        inherit lib neovim-nightly-overlay llm-agents orgo nightlyEditors;
+        inherit lib neovim-nightly-overlay llm-agents nightlyEditors;
       };
 
     # Unfree packages are opted into one at a time rather than with a blanket

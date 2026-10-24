@@ -86,7 +86,6 @@
   appPackages = with pkgs; [
     hugo
     imagemagick
-    orgo
     pandoc
     poppler-utils
   ];

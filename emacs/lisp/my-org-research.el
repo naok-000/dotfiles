@@ -153,11 +153,6 @@
   :config
   (citar-org-roam-mode 1))
 
-(use-package orgo
-  :vc (:url "https://github.com/naok-000/orgo" :rev :newest)
-  :custom
-  (orgo-directory my/org-notes-directory))
-
 (provide 'my-org-research)
 
 ;;; my-org-research.el ends here
