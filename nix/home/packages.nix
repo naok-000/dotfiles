@@ -95,7 +95,6 @@
   llmAgentPackages = with pkgs; [
     llm-agents.claude-code
     llm-agents.codex
-    llm-agents.codex-acp
   ];
 
   latexPackages = with pkgs; [
