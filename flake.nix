@@ -56,7 +56,6 @@
       url = "github:shokai/agent-skills";
       flake = false;
     };
-    markdown-formatter-ja.url = "github:naok-000/markdown-formatter-ja";
     orgo = {
       url = "github:naok-000/orgo";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -73,7 +72,6 @@
     neovim-nightly-overlay,
     home-manager,
     llm-agents,
-    markdown-formatter-ja,
     orgo,
     ...
   }: let
@@ -86,7 +84,7 @@
 
     overlaysFor = {nightlyEditors}:
       import ./nix/overlays/default.nix {
-        inherit lib neovim-nightly-overlay llm-agents markdown-formatter-ja orgo nightlyEditors;
+        inherit lib neovim-nightly-overlay llm-agents orgo nightlyEditors;
       };
 
     # Unfree packages are opted into one at a time rather than with a blanket

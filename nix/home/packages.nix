@@ -70,7 +70,6 @@
     gopls
     gotools
     lua-language-server
-    markdown-formatter-ja
     nil
     prettier
     prettierd
