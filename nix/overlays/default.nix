@@ -2,7 +2,6 @@
   lib,
   neovim-nightly-overlay,
   llm-agents,
-  markdown-formatter-ja,
   orgo,
   nightlyEditors,
 }:
@@ -17,11 +16,5 @@ lib.optional nightlyEditors neovim-nightly-overlay.overlays.default
 
   (final: _: {
     czg = final.callPackage ../pkgs/czg.nix {};
-    markdown-formatter-ja = final.rustPlatform.buildRustPackage {
-      pname = "markdown-formatter-ja";
-      version = "0.1.0";
-      src = markdown-formatter-ja;
-      cargoHash = "sha256-UwVk6Y/1ewdzo7ehJCKKW8sv4TX7orQdTtQCRR4EjRs=";
-    };
   })
 ]
