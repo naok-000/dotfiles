@@ -84,6 +84,13 @@
       # Google Chrome Terms of Service. naotaro-lifebook-nix only
       # (nix/modules/desktop/niri.nix).
       "google-chrome"
+      # Slack Terms of Service. naotaro-lifebook-nix only
+      # (nix/modules/desktop/niri.nix).
+      "slack"
+      # Microsoft's own licence on the Microsoft build of Visual Studio Code;
+      # only the source it is built from is MIT. naotaro-lifebook-nix only
+      # (nix/modules/desktop/niri.nix).
+      "vscode"
     ];
 
     # The nixpkgs `config` every profile shares. It has to be handed out twice:

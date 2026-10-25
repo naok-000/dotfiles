@@ -124,6 +124,23 @@
   # common.nix so every host resolves keys the same way.
   services.gnome.gcr-ssh-agent.enable = false;
 
+  # nixpkgs wraps the Electron applications (Slack, Visual Studio Code, Chrome)
+  # so that they pass their Wayland, input-method and PipeWire flags only when
+  # this is set; without it they run through XWayland, where fcitx5 cannot
+  # reach them. It has to be a system session variable: home.sessionVariables
+  # reaches a shell, not the graphical session (nix/modules/dev/emacs.nix).
+  environment.sessionVariables.NIXOS_OZONE_WL = "1";
+
+  # programs.niri already puts nautilus in the closure as
+  # xdg-desktop-portal-gnome's file chooser. This is what also puts it on PATH
+  # and in the launcher; installing it from Home Manager instead would pull a
+  # second copy out of unstable nixpkgs.
+  environment.systemPackages = [pkgs.nautilus];
+
+  # Trash and removable media in nautilus: without gvfs, deleting a file there
+  # fails instead of moving it aside.
+  services.gvfs.enable = true;
+
   services.greetd = {
     enable = true;
     # Colour names are the console's 16, which console.colors below maps to
