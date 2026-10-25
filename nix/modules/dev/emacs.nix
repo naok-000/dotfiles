@@ -5,13 +5,23 @@
   features,
   dotfilesMutableRoot,
   ...
-}: {
+}: let
+  # pkgs.emacs is built against X11/Lucid, so under niri it is an XWayland
+  # client: the compositor rasterises it at scale 1 and stretches it on the
+  # 1.25 panel, and it never sees the Wayland input method. pgtk is the same
+  # 31.1 as a native Wayland client. Darwin keeps the Cocoa build, which is
+  # the one with the .app the launchd agent below reaches into.
+  emacs =
+    if features.niri
+    then pkgs.emacs-pgtk
+    else pkgs.emacs;
+in {
   home.file = {
     ".emacs.d".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesMutableRoot}/emacs";
   };
 
   home.packages = [
-    pkgs.emacs
+    emacs
   ];
 
   # Path contract: consumed by emacs/lisp/my-dev.el via treesit-extra-load-path.
@@ -42,6 +52,7 @@
   # turns that into a busy loop.
   services.emacs = {
     enable = features.niri;
+    package = emacs;
     startWithUserSession = "graphical";
   };
   systemd.user.services.emacs.Service = lib.mkIf features.niri {
