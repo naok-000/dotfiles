@@ -63,6 +63,11 @@
     };
   };
 
+  # NixOS defaults to grayscale antialiasing (10-sub-pixel-none.conf). Both
+  # panels here are RGB-stripe LCDs, at roughly 90 and 170 DPI, where the
+  # three subpixels are worth having.
+  fonts.fontconfig.subpixel.rgba = "rgb";
+
   hardware.enableRedistributableFirmware = true;
 
   hardware.bluetooth.enable = true;
