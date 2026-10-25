@@ -108,9 +108,19 @@ binds {
     // OmniWM's command palette, on the same chord. Entries are the `menu`
     // attrset in nix/modules/desktop/niri.nix.
     Mod+P hotkey-overlay-title="Palette: Wi-Fi, audio, power" { spawn "niri-palette"; }
+    // cliphist keeps the history; services.cliphist in
+    // nix/modules/desktop/niri.nix is what fills it.
+    Mod+Shift+C hotkey-overlay-title="Clipboard history" { spawn-sh "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }
     // Where OmniWM toggles its quake terminal.
     Mod+Grave hotkey-overlay-title="Terminal: WezTerm" { spawn "wezterm"; }
     Super+Alt+L hotkey-overlay-title="Lock the screen" { spawn "swaylock"; }
+    // The bar takes 38 rows off every window on a panel that has few to spare,
+    // so it is worth hiding. waybar's own hide mode wants Sway's IPC, which
+    // niri does not speak; SIGUSR1 is what it toggles on by default, and its
+    // systemd unit keeps SIGUSR2 for reload. --kill-whom=main because the
+    // default is the whole cgroup, and the TUIs the bar's own on-click
+    // handlers spawn live there: SIGUSR1 would kill them.
+    Mod+B hotkey-overlay-title="Bar: show or hide" { spawn "systemctl" "--user" "kill" "--kill-whom=main" "--signal=SIGUSR1" "waybar.service"; }
 
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ --limit 1.0"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
@@ -204,6 +214,9 @@ binds {
     Print { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
+    // niri's screenshot UI writes to a file and the clipboard and cannot pipe
+    // its result anywhere, so the annotated route selects with slurp instead.
+    Shift+Print hotkey-overlay-title="Screenshot: annotate a region" { spawn-sh "grim -g \"$(slurp)\" - | satty --filename - --output-filename '~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png' --copy-command wl-copy --early-exit all"; }
 
     // Lets an app that grabs the keyboard (a VM, a remote desktop) be escaped.
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
