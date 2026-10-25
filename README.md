@@ -39,9 +39,9 @@ $ home-manager switch --flake .#nixos-wsl              # afterwards
 
 ### LIFEBOOK (`naotaro-lifebook-nix`)
 
-The committed `nix/nixos/lifebook-hardware.nix` is a placeholder; replace it
-with the output of `nixos-generate-config --show-hardware-config` on the
-machine.
+`nix/nixos/lifebook-hardware.nix` is the installed machine's own
+`nixos-generate-config --show-hardware-config`, root filesystem UUID included,
+so a reinstall has to regenerate it.
 
 ```console
 $ sudo nixos-rebuild switch --flake .#naotaro-lifebook-nix

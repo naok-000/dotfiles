@@ -93,6 +93,16 @@
     # allowUnfree, so that adding one stays a visible decision.
     unfreePackages = [
       "copilot-language-server"
+      # Google Chrome Terms of Service. naotaro-lifebook-nix only
+      # (nix/modules/desktop/niri.nix).
+      "google-chrome"
+      # Slack Terms of Service. naotaro-lifebook-nix only
+      # (nix/modules/desktop/niri.nix).
+      "slack"
+      # Microsoft's own licence on the Microsoft build of Visual Studio Code;
+      # only the source it is built from is MIT. naotaro-lifebook-nix only
+      # (nix/modules/desktop/niri.nix).
+      "vscode"
     ];
 
     # darwinSystem builds its own pkgs through the nixpkgs module instead of
