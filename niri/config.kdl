@@ -33,11 +33,19 @@ layout {
 
     default-column-width { proportion 0.5; }
 
-    // Must track nix/theme/modus-operandi-tinted.nix.
+    // Must track nix/theme/modus-vivendi-tinted.nix.
     focus-ring {
-        width 3
-        active-color "#0031a9"
-        inactive-color "#c2bcb5"
+        width 2
+        active-gradient from="#2fafff" to="#b6a0ff" angle=45
+        inactive-color "#4a4f69"
+    }
+
+    // Workspaces are see-through so that the wallpaper, which the layer-rule
+    // below moves into the backdrop, shows behind them.
+    background-color "transparent"
+
+    shadow {
+        on
     }
 
     border {
@@ -46,6 +54,38 @@ layout {
 }
 
 prefer-no-csd
+
+// Same theme and size as home.pointerCursor in nix/modules/desktop/niri.nix,
+// which covers the applications.
+cursor {
+    xcursor-theme "Bibata-Modern-Classic"
+    xcursor-size 24
+}
+
+overview {
+    backdrop-color "#0d0e1c"
+}
+
+// wpaperd. In the backdrop the wallpaper stays put while workspaces slide over
+// it, and the overview shows them floating on it instead of on a flat colour.
+layer-rule {
+    match namespace="^wpaperd-"
+    place-within-backdrop true
+}
+
+window-rule {
+    geometry-corner-radius 8
+    clip-to-geometry true
+}
+
+// TUIs opened from the bar and the Mod+P palette (nmtui, wiremix), which start
+// WezTerm with this class.
+window-rule {
+    match app-id="^tui-popup$"
+    open-floating true
+    default-column-width { fixed 900; }
+    default-window-height { fixed 560; }
+}
 
 screenshot-path "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
 
@@ -58,8 +98,19 @@ binds {
 
     // niri has no modes, so OmniWM's Left Option+Space launcher mode becomes a direct chord.
     Mod+Space hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel"; }
+    // Entries are the `menu` attrset in nix/modules/desktop/niri.nix.
+    Mod+P hotkey-overlay-title="Palette: Wi-Fi, audio, power" { spawn "niri-palette"; }
+    // services.cliphist in nix/modules/desktop/niri.nix is what fills it.
+    Mod+Shift+C hotkey-overlay-title="Clipboard history" { spawn-sh "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }
     Mod+Grave hotkey-overlay-title="Terminal: WezTerm" { spawn "wezterm"; }
     Super+Alt+L hotkey-overlay-title="Lock the screen" { spawn "swaylock"; }
+    // The bar takes 38 rows off every window on a panel that has few to spare,
+    // so it is worth hiding. waybar's own hide mode wants Sway's IPC, which
+    // niri does not speak; SIGUSR1 is what it toggles on by default, and its
+    // systemd unit keeps SIGUSR2 for reload. --kill-whom=main because the
+    // default is the whole cgroup, and the TUIs the bar's own on-click
+    // handlers spawn live there: SIGUSR1 would kill them.
+    Mod+B hotkey-overlay-title="Bar: show or hide" { spawn "systemctl" "--user" "kill" "--kill-whom=main" "--signal=SIGUSR1" "waybar.service"; }
 
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ --limit 1.0"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
@@ -153,6 +204,9 @@ binds {
     Print { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
+    // niri's screenshot UI writes to a file and the clipboard and cannot pipe
+    // its result anywhere, so the annotated route selects with slurp instead.
+    Shift+Print hotkey-overlay-title="Screenshot: annotate a region" { spawn-sh "grim -g \"$(slurp)\" - | satty --filename - --output-filename '~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png' --copy-command wl-copy --early-exit all"; }
 
     // Escape hatch from apps that grab the keyboard (VM, remote desktop).
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
