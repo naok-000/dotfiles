@@ -7,18 +7,18 @@
 ;; under Wayland) on Linux, so the same :height draws a third larger on Linux.
 ;; 160 on a Mac and 120 on Linux are both 16 pixels.  Same reasoning as
 ;; font_size in wezterm/config/appearance.lua.
-(defconst my-font-height (if (eq system-type 'darwin) 160 120))
+(defconst my/font-height (if (eq system-type 'darwin) 160 120))
 
 (use-package fontaine
   :ensure t
   :custom
   (fontaine-presets
    `((regular
-      :default-height ,my-font-height)
+      :default-height ,my/font-height)
      (large
-      :default-height ,(+ my-font-height 20))
+      :default-height ,(+ my/font-height 20))
      (prose
-      :default-height ,(+ my-font-height 10)
+      :default-height ,(+ my/font-height 10)
       :line-spacing 0.18)
      (t
       :default-family ,my/font-family
