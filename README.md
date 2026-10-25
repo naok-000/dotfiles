@@ -166,6 +166,11 @@ There is no settings application. `Mod+P` opens a fuzzel palette with Wi-Fi
 network or volume module in the bar opens the same tools. `Mod+Shift+/` lists
 the key bindings.
 
+`Mod+B` hides and restores the bar, which is worth doing on a panel this
+short. `Mod+Shift+C` picks from the clipboard history, and `Shift+Print`
+selects a region and opens it in an annotator, next to the plain `Print`
+screenshots.
+
 ## Update (Ubuntu)
 
 ```console
