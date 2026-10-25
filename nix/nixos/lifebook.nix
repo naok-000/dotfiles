@@ -83,6 +83,38 @@
     enable = true;
     alsa.enable = true;
     pulse.enable = true;
+
+    # The UCM profiles this card exposes are mutually exclusive and each one
+    # bundles the three HDMI outputs with exactly one analog output:
+    #
+    #   HiFi (HDMI1, HDMI2, HDMI3, Headphones, Mic1)  priority 10100
+    #   HiFi (HDMI1, HDMI2, HDMI3, Mic1, Speaker)     priority 10000
+    #
+    # so the internal speaker only exists in the second one. With nothing in
+    # the headphone jack its route reports available=no, but the HDMI1 route
+    # in the same profile reports yes, which is enough for WirePlumber to call
+    # the whole Headphones profile available and keep it for its higher
+    # priority. The result is a card with no speaker sink whenever a monitor
+    # is plugged in -- unplug HDMI and every output of that profile goes away,
+    # it drops to the Speaker one and the speaker comes back.
+    #
+    # device.profile wins over the priorities in find-best-profile.lua as long
+    # as the named profile is not unavailable, so pinning it here keeps the
+    # speaker. Headphones then need a manual switch (wiremix, or
+    # `wpctl set-profile <card> <n>`); no setting gets both, because the two
+    # outputs never live in the same profile.
+    wireplumber.extraConfig."50-lifebook-speaker" = {
+      "monitor.alsa.rules" = [
+        {
+          matches = [
+            {
+              "device.name" = "alsa_card.pci-0000_00_1f.3-platform-skl_hda_dsp_generic";
+            }
+          ];
+          actions.update-props."device.profile" = "HiFi (HDMI1, HDMI2, HDMI3, Mic1, Speaker)";
+        }
+      ];
+    };
   };
 
   # Pulls in the portals, polkit and keyring a bare compositor lacks.
