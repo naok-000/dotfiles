@@ -102,14 +102,73 @@ in
   lib.mkIf features.niri {
     xdg.configFile."niri".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesMutableRoot}/niri";
 
+    # These take their Wayland, input-method and PipeWire flags from
+    # NIXOS_OZONE_WL (nix/nixos/lifebook.nix), except where noted below.
+    # nautilus is not here: programs.niri already pulls the system one in
+    # (nix/nixos/lifebook.nix).
     home.packages = with pkgs; [
       brightnessctl
+      # grim and slurp are what feed satty: niri's own screenshot UI writes to
+      # a file and the clipboard, and cannot pipe into an annotator.
+      grim
+      imv
+      mpv
       palette
       playerctl
+      satty
+      # nixpkgs' wrapper stops at --enable-wayland-ime, and Chromium then
+      # negotiates text-input v1, which niri does not implement: fcitx5 could
+      # not type into Slack at all. Chrome takes the same flag through its own
+      # commandLineArgs option below; the Slack package has no such argument,
+      # and its .desktop file runs $out/bin/slack, so the flag has to go into
+      # that path rather than into a wrapper beside it.
+      (slack.overrideAttrs {
+        postInstall = ''
+          wrapProgram $out/bin/slack --add-flags --wayland-text-input-version=3
+        '';
+      })
+      slurp
+      vscode
       wl-clipboard
       # niri starts this on demand for X11 clients once it is on PATH.
       xwayland-satellite
+      zathura
     ];
+
+    # Read back by the Mod+Shift+C binding in niri/config.kdl.
+    services.cliphist.enable = true;
+
+    # Without these, xdg-open picks whichever .desktop file sorts first, and
+    # with Firefox installed system-wide next to Chrome that is a coin toss.
+    # The browser and claude-cli lines were the hand-written ~/.config/
+    # mimeapps.list this replaces; the file becomes read-only, so the file
+    # manager's "always open with" stops taking and a default changes here.
+    xdg.mimeApps = {
+      enable = true;
+      defaultApplications = let
+        browser = ["google-chrome.desktop"];
+        image = ["imv.desktop"];
+        video = ["mpv.desktop"];
+      in {
+        # The core zathura .desktop declares no MIME type of its own; this is
+        # the one the PDF plugin registers.
+        "application/pdf" = ["org.pwmt.zathura-pdf-mupdf.desktop"];
+        "image/gif" = image;
+        "image/jpeg" = image;
+        "image/png" = image;
+        "image/webp" = image;
+        "inode/directory" = ["org.gnome.Nautilus.desktop"];
+        "text/html" = browser;
+        "video/mp4" = video;
+        "video/x-matroska" = video;
+        # Written by Claude Code into ~/.local/share/applications.
+        "x-scheme-handler/claude-cli" = ["claude-code-url-handler.desktop"];
+        "x-scheme-handler/about" = browser;
+        "x-scheme-handler/http" = browser;
+        "x-scheme-handler/https" = browser;
+        "x-scheme-handler/unknown" = browser;
+      };
+    };
 
     services.wpaperd = {
       enable = true;
@@ -175,9 +234,9 @@ in
       };
     };
 
-    # Chrome draws its own Wayland window but leaves the input-method protocol
-    # off, so without these fcitx5 (SKK) cannot type into it. v3 is the
-    # text-input version niri speaks.
+    # NIXOS_OZONE_WL (nix/nixos/lifebook.nix) already gets Chrome onto Wayland
+    # with an input method, but it stops at text-input v1; v3 is the version
+    # niri speaks, and nothing but this list passes it.
     programs.google-chrome = {
       enable = true;
       commandLineArgs = [
