@@ -213,6 +213,7 @@ in
     # bar's taskbar asks for Papirus-Dark itself. niri takes the cursor from
     # config.kdl, which has to name the same theme and size.
     home.pointerCursor = {
+      enable = true;
       package = pkgs.bibata-cursors;
       name = "Bibata-Modern-Classic";
       size = 24;
@@ -224,6 +225,11 @@ in
         package = pkgs.adw-gtk3;
         name = "adw-gtk3";
       };
+      # adw-gtk3 ships no GTK 4 assets, and the libadwaita applications this
+      # machine has ignore a theme name anyway. Home Manager's pre-26.05
+      # default pointed GTK 4 at the GTK 3 theme; null is what it defaults to
+      # now, and naming it here is what settles the option either way.
+      gtk4.theme = null;
       iconTheme = {
         package = pkgs.papirus-icon-theme;
         name = "Papirus";
