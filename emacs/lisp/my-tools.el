@@ -14,10 +14,15 @@
   (ghostel-module-directory
    (expand-file-name "ghostel/" no-littering-var-directory)))
 
+(defun my/markdown-completion-setup ()
+  "Complete file paths, such as link targets, in Markdown buffers."
+  (add-hook 'completion-at-point-functions #'cape-file nil t))
+
 (use-package markdown-mode
   :ensure t
   :mode ("\\.md\\'" . markdown-mode)
-  :hook (markdown-mode . visual-line-mode))
+  :hook ((markdown-mode . visual-line-mode)
+         (markdown-mode . my/markdown-completion-setup)))
 
 (use-package magit
   :ensure t
