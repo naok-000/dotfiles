@@ -39,6 +39,16 @@
   :config
   (advice-add 'create-image :around #'my/create-image-read-remote))
 
+;; Display-only: wrapping the source would split rows for real renderers.
+(use-package markdown-table-wrap
+  :ensure t
+  :after markdown-mode
+  :hook (markdown-mode . markdown-table-wrap-pretty-mode)
+  :bind (:map markdown-mode-map
+         ("C-c C-x C-k" . markdown-table-wrap-pretty-toggle))
+  :custom
+  (markdown-table-wrap-pretty-default-on-major-modes '(markdown-mode)))
+
 (use-package magit
   :ensure t
   :bind (("C-x g" . magit-status)))
