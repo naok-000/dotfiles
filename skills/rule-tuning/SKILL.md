@@ -31,7 +31,7 @@ description: agent向けの規則を、素のharnessとの比較実験で確か�
    - 出なければ、規則を足さずに報告へ進む。
 5. 候補を作る。
    - 欠陥を直す規則を、文言を変えて複数作る。
-   - 規則の文と置き場所は、AGENTS.mdやruleならpersistent-instructions skillに、skillならagent-skill skillに従って決める。文の書き方はwriting skillに従う。
+   - 規則の文と置き場所は、AGENTS.mdやruleならpersistent-instructions skillに、skillならagent-skill skillとwriting-for-agents skillに従って決める。文の書き方はwriting skillに従う。
    - formatterやlinterで直せる事は、規則にせず道具に任せる。
 6. 検証する。
    - 比べる条件は、1つの規則の有無か文言だけが違うようにする。
