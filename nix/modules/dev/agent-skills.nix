@@ -31,11 +31,6 @@
         subdir = "skills";
       };
 
-      agent-rules-review = {
-        input = "agent-rules-review";
-        subdir = "skills";
-      };
-
       kuden = {
         input = "shokai-skills";
         subdir = "plugins/kuden/skills";
@@ -48,7 +43,7 @@
     };
 
     skills = {
-      enableAll = ["local" "herdr" "ponytail" "i-have-adhd" "agent-rules-review"];
+      enableAll = ["local" "herdr" "ponytail" "i-have-adhd"];
       enable = [
         "gh-address-comments"
         "linear"

@@ -1,21 +1,5 @@
 {
   "nodes": {
-    "agent-rules-review": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792065479,
-        "narHash": "sha256-iT2NDv0qzh1jTIiDDrjFNG/TPN9D51Ug78htAgm27ok=",
-        "owner": "naok-000",
-        "repo": "agent-rules-review",
-        "rev": "f0e320ace6208706b0850cc7c765144867f871e9",
-        "type": "github"
-      },
-      "original": {
-        "owner": "naok-000",
-        "repo": "agent-rules-review",
-        "type": "github"
-      }
-    },
     "agent-skills": {
       "inputs": {
         "nixpkgs": [
@@ -585,7 +569,6 @@
     },
     "root": {
       "inputs": {
-        "agent-rules-review": "agent-rules-review",
         "agent-skills": "agent-skills",
         "home-manager": "home-manager",
         "i-have-adhd": "i-have-adhd",

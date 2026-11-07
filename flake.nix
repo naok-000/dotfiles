@@ -52,10 +52,6 @@
       url = "github:ayghri/i-have-adhd";
       flake = false;
     };
-    agent-rules-review = {
-      url = "github:naok-000/agent-rules-review";
-      flake = false;
-    };
     shokai-skills = {
       url = "github:shokai/agent-skills";
       flake = false;
