@@ -1,0 +1,4 @@
+interface:
+  display_name: "Argument Review"
+  short_description: "Check how evidence leads to claims in an analysis document"
+  default_prompt: "Use $argument-review to check the links between claims and evidence in this analysis."
