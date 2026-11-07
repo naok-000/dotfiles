@@ -9,8 +9,6 @@
     enable = true;
 
     sources = {
-      # cognitive-rhythm-writing and japanese-tech-writing are copies of
-      # external skills; editing them here loses the diff against their source.
       local.path = ../../../skills;
 
       openai = {
@@ -38,6 +36,11 @@
         subdir = "skills";
       };
 
+      kuden = {
+        input = "shokai-skills";
+        subdir = "plugins/kuden/skills";
+      };
+
       # Reading a package output at evaluation time is import-from-derivation,
       # but herdr comes from the binary cache and vendoring its SKILL.md would
       # let it drift from the installed herdr.
@@ -50,6 +53,8 @@
         "gh-address-comments"
         "linear"
         "writing-for-agents"
+        "writing"
+        "code-comment"
       ];
     };
 

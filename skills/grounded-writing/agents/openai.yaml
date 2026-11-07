@@ -1,0 +1,4 @@
+interface:
+  display_name: "Grounded Writing"
+  short_description: "Write Japanese documents without adding to or conflating their sources"
+  default_prompt: "Use $grounded-writing to write or revise this Japanese document from its sources."
