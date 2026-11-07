@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rule Tuning"
+  short_description: "Add, revise, or remove agent rules based on blind comparison experiments"
+  default_prompt: "Use $rule-tuning to test whether these agent rules change behavior against the bare harness."
