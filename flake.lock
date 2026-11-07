@@ -600,7 +600,8 @@
         "nixpkgs-stable": "nixpkgs-stable",
         "openai-skills": "openai-skills",
         "orgo": "orgo",
-        "ponytail": "ponytail"
+        "ponytail": "ponytail",
+        "shokai-skills": "shokai-skills"
       }
     },
     "rust-analyzer-src": {
@@ -634,6 +635,22 @@
         "owner": "rust-lang",
         "ref": "nightly",
         "repo": "rust-analyzer",
+        "type": "github"
+      }
+    },
+    "shokai-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793893121,
+        "narHash": "sha256-rrJRNort/HOVC6r9SGfvU1xYvBqKhu7EvqzZUEYZVPY=",
+        "owner": "shokai",
+        "repo": "agent-skills",
+        "rev": "2cf4d099c66afe9aa2811f0348ff1c544b0459e2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "shokai",
+        "repo": "agent-skills",
         "type": "github"
       }
     },

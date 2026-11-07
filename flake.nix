@@ -56,6 +56,10 @@
       url = "github:naok-000/agent-rules-review";
       flake = false;
     };
+    shokai-skills = {
+      url = "github:shokai/agent-skills";
+      flake = false;
+    };
     markdown-formatter-ja.url = "github:naok-000/markdown-formatter-ja";
     orgo = {
       url = "github:naok-000/orgo";

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Cognitive Rhythm Writing"
-  short_description: "Design engaging rhythm in Japanese explanatory prose"
-  default_prompt: "Use $cognitive-rhythm-writing to revise this Japanese article for stronger pacing and reader momentum."
