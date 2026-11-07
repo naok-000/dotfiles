@@ -55,6 +55,9 @@
         "writing-for-agents"
         "writing"
         "code-comment"
+        "common-rules-for-agent-instructions"
+        "persistent-instructions"
+        "agent-skill"
       ];
     };
 
