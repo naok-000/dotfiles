@@ -70,7 +70,6 @@
     gopls
     gotools
     lua-language-server
-    markdown-formatter-ja
     nil
     prettier
     prettierd
@@ -87,7 +86,6 @@
   appPackages = with pkgs; [
     hugo
     imagemagick
-    orgo
     pandoc
     poppler-utils
   ];
@@ -95,7 +93,6 @@
   llmAgentPackages = with pkgs; [
     llm-agents.claude-code
     llm-agents.codex
-    llm-agents.codex-acp
   ];
 
   latexPackages = with pkgs; [

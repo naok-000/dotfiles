@@ -47,6 +47,10 @@
   :init
   (global-corfu-mode))
 
+(use-package cape
+  :ensure t
+  :bind ("C-c p" . cape-prefix-map))
+
 (use-package nerd-icons
   :ensure t)
 

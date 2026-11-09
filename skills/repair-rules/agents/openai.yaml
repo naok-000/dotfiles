@@ -1,4 +1,0 @@
-interface:
-  display_name: "Repair Rules"
-  short_description: "Analyze mistakes and repair rule systems"
-  default_prompt: "Use $repair-rules to analyze a recurring agent mistake and update the rules with minimal durable changes."
