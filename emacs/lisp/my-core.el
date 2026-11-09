@@ -64,6 +64,18 @@
          (my/ensure-directory
           (expand-file-name "auto-save-list/" state-directory)))))
 
+;; Auto-saving a remote buffer queries the remote file's modes, which
+;; blocks Emacs whenever the TRAMP connection stalls.
+(setopt remote-file-name-inhibit-auto-save t)
+
+;; Record remote commands and replies to diagnose stalled connections.
+(use-package tramp
+  :ensure nil
+  :defer t
+  :custom
+  (tramp-verbose 6)
+  (tramp-debug-to-file t))
+
 (setq version-control t
       kept-new-versions 5
       kept-old-versions 1
@@ -72,7 +84,8 @@
 
 (setopt auto-revert-avoid-polling t)
 (setopt auto-revert-interval 5)
-(setopt auto-revert-check-vc-info t)
+;; Periodic VC checks access TRAMP even when auto-revert-remote-files is nil.
+(setopt auto-revert-check-vc-info nil)
 (global-auto-revert-mode)
 
 (savehist-mode)

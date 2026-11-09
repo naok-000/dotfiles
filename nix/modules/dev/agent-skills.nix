@@ -9,8 +9,6 @@
     enable = true;
 
     sources = {
-      # cognitive-rhythm-writing and japanese-tech-writing are copies of
-      # external skills; editing them here loses the diff against their source.
       local.path = ../../../skills;
 
       openai = {
@@ -33,9 +31,9 @@
         subdir = "skills";
       };
 
-      agent-rules-review = {
-        input = "agent-rules-review";
-        subdir = "skills";
+      kuden = {
+        input = "shokai-skills";
+        subdir = "plugins/kuden/skills";
       };
 
       # Reading a package output at evaluation time is import-from-derivation,
@@ -45,11 +43,16 @@
     };
 
     skills = {
-      enableAll = ["local" "herdr" "ponytail" "i-have-adhd" "agent-rules-review"];
+      enableAll = ["local" "herdr" "ponytail" "i-have-adhd"];
       enable = [
         "gh-address-comments"
         "linear"
         "writing-for-agents"
+        "writing"
+        "code-comment"
+        "common-rules-for-agent-instructions"
+        "persistent-instructions"
+        "agent-skill"
       ];
     };
 

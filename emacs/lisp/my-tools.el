@@ -14,10 +14,40 @@
   (ghostel-module-directory
    (expand-file-name "ghostel/" no-littering-var-directory)))
 
+(defun my/markdown-completion-setup ()
+  "Complete file paths, such as link targets, in Markdown buffers."
+  (add-hook 'completion-at-point-functions #'cape-file nil t))
+
+;; Emacs's image loader cannot open TRAMP file names, so markdown-mode's inline
+;; images fail on remote files unless the contents are passed as data.
+(defun my/create-image-read-remote (create file &optional type data-p &rest props)
+  "Call CREATE with the contents of FILE when FILE is remote."
+  (if (and (not data-p) (file-remote-p file))
+      (apply create
+             (with-temp-buffer
+               (set-buffer-multibyte nil)
+               (insert-file-contents-literally file)
+               (buffer-string))
+             type t props)
+    (apply create file type data-p props)))
+
 (use-package markdown-mode
   :ensure t
   :mode ("\\.md\\'" . markdown-mode)
-  :hook (markdown-mode . visual-line-mode))
+  :hook ((markdown-mode . visual-line-mode)
+         (markdown-mode . my/markdown-completion-setup))
+  :config
+  (advice-add 'create-image :around #'my/create-image-read-remote))
+
+;; Display-only: wrapping the source would split rows for real renderers.
+(use-package markdown-table-wrap
+  :ensure t
+  :after markdown-mode
+  :hook (markdown-mode . markdown-table-wrap-pretty-mode)
+  :bind (:map markdown-mode-map
+         ("C-c C-x C-k" . markdown-table-wrap-pretty-toggle))
+  :custom
+  (markdown-table-wrap-pretty-default-on-major-modes '(markdown-mode)))
 
 (use-package magit
   :ensure t
