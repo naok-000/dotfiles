@@ -49,6 +49,12 @@ function M.apply(config)
 		-- macos_forward_to_ime_modifier_mask stays at its default (SHIFT):
 		-- adding CTRL sends every CTRL chord to an active IME and breaks C-b/C-s/C-n
 		-- in Emacs. Cost: macSKK's own CTRL bindings (C-j) do not work in kana mode here.
+	else
+		-- Subpixel antialiasing with light hinting, as Chrome draws from
+		-- fontconfig: WezTerm's own greyscale with full hinting looks blurred
+		-- on the 1x external monitor.
+		config.freetype_load_target = "Light"
+		config.freetype_render_target = "HorizontalLcd"
 	end
 end
 
