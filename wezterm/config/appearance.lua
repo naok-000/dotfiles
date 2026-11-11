@@ -4,21 +4,19 @@ local M = {}
 
 function M.apply(config)
 	config.use_ime = true
+	-- Emacs's Meroit (emacs/lisp/my-font.el) in its terminal variant
+	-- (nix/pkgs/meroit.nix). Its half-width glyphs are exactly half its
+	-- full-width ones, so Japanese sits in two cells without the gap a 3:5
+	-- font like UDEV Gothic leaves after every character.
 	config.font = wezterm.font_with_fallback({
-		"UDEV Gothic 35NFLG",
-		"HackGen Console NF",
-		"PlemolJP35 Console NF",
-		"JetBrainsMono Nerd Font Mono",
+		"Meroit TM",
 		"Noto Color Emoji",
-		"Symbols Nerd Font Mono",
 	})
 	-- A point is 1/72 inch on macOS and 1/96 inch on Linux, so the same size
-	-- draws a third larger there: 16.0 is 16 pixels on a Mac, 11.25 is 15 on
-	-- Linux. 15 because the cells are whole pixels and UDEV Gothic's advance
-	-- is 0.6 em: 15 makes it 9, where 16 made it 9.6 and every cell gained a
-	-- gap, which on the 1x external monitor read as coarse next to Chrome.
-	-- The Emacs heights in emacs/lisp/my-font.el follow the same reasoning.
-	config.font_size = wezterm.target_triple:find("darwin") and 16.0 or 11.25
+	-- draws a third larger there: 16.0 is 16 pixels on a Mac, 10.5 is 14 on
+	-- Linux, as in Emacs. Both are even because the cells are whole pixels and
+	-- Meroit's advance is half an em; an odd size leaves a gap in every cell.
+	config.font_size = wezterm.target_triple:find("darwin") and 16.0 or 10.5
 	config.line_height = 1.1
 
 	config.window_background_opacity = 1.0
