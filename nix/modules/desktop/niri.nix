@@ -140,6 +140,12 @@ in
       };
     };
 
+    # pgtk Emacs takes its antialiasing from here rather than from fontconfig,
+    # and the default is greyscale; subpixel is what Chrome and WezTerm
+    # (wezterm/config/appearance.lua) draw with, and what reads sharpest on
+    # the 1x external monitor.
+    dconf.settings."org/gnome/desktop/interface".font-antialiasing = "rgba";
+
     # NIXOS_OZONE_WL (nix/nixos/lifebook.nix) already gets Chrome onto Wayland
     # with an input method, but it stops at text-input v1; v3 is the version
     # niri speaks, and nothing but this list passes it.
