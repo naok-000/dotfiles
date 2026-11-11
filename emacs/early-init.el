@@ -13,6 +13,12 @@
 ;; DDSKK emits unresolved-function warnings during async native compilation.
 (add-to-list 'warning-suppress-types '(native-compiler))
 
+;; Japanese comes from DDSKK, so the pgtk build stays off the system input
+;; method: while fcitx5 is attached it takes C-SPC as its trigger key before
+;; set-mark-command sees it.  Here because the initial frame's connection is
+;; made before init.el loads.
+(setq pgtk-use-im-context-on-new-connection nil)
+
 (setq frame-resize-pixelwise t)
 (menu-bar-mode -1)
 (tool-bar-mode -1)
