@@ -1,6 +1,5 @@
 {
   pkgs,
-  lib,
   username,
   ...
 }: {
@@ -151,34 +150,8 @@
 
   services.greetd = {
     enable = true;
-    # Colour names are the console's 16, which console.colors below maps to
-    # the desktop's palette.
     settings.default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --theme 'border=blue;title=blue;time=blue;prompt=cyan;action=darkgray;button=blue' --cmd niri-session";
   };
-
-  # Black is the theme's background rather than its pure black, which is what
-  # makes the console match the desktop chrome.
-  console.colors = let
-    theme = import ../theme/modus-vivendi-tinted.nix;
-  in
-    map (lib.removePrefix "#") (with theme.ansi; [
-      theme.background
-      red
-      green
-      yellow
-      blue
-      magenta
-      cyan
-      white
-      brightBlack
-      brightRed
-      brightGreen
-      brightYellow
-      brightBlue
-      brightMagenta
-      brightCyan
-      brightWhite
-    ]);
 
   i18n.inputMethod = {
     enable = true;

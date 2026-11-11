@@ -6,49 +6,31 @@
   dotfilesMutableRoot,
   ...
 }: let
-  # DankMaterialShell (nix/nixos/lifebook.nix) owns the bar, launcher,
-  # notifications, lock screen and wallpaper, and keeps their settings in its
-  # own files. Only the wallpapers come from here, in the theme the rest of
-  # the chrome used to take: modus-vivendi-tinted.
-  theme = import ../../theme/modus-vivendi-tinted.nix;
-
-  # Generated from the theme so it follows a palette change, and so no binary
-  # lives in the repository.
-  generatedWallpaper = pkgs.runCommand "wallpaper.png" {nativeBuildInputs = [pkgs.resvg];} ''
-    resvg ${pkgs.writeText "wallpaper.svg" ''
-      <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
-        <defs>
-          <radialGradient id="glow" cx="50%" cy="40%" r="75%">
-            <stop offset="0" stop-color="${theme.surface}"/>
-            <stop offset="1" stop-color="${theme.background}"/>
-          </radialGradient>
-          <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">
-            <circle cx="16" cy="16" r="1.2" fill="${theme.surfaceHover}"/>
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#glow)"/>
-        <rect width="100%" height="100%" fill="url(#dots)"/>
-      </svg>
-    ''} $out
-  '';
-
-  # Offered in DMS's wallpaper picker: the generated one plus the dark ones out
-  # of nixos-artwork.
+  # Offered in DMS's wallpaper picker, which takes JPEG XL but not SVG: GNOME's
+  # set, each in a light and a dark version, and nixos-artwork's.
   wallpapers = pkgs.runCommand "wallpapers" {} ''
     mkdir $out
-    cp ${generatedWallpaper} $out/generated.png
+    cp ${pkgs.gnome-backgrounds}/share/backgrounds/gnome/*.{jxl,png} $out/
     cp ${lib.concatMapStringsSep " " (name: pkgs.nixos-artwork.wallpapers.${name}.gnomeFilePath) [
       "binary-black"
       "binary-blue"
+      "binary-white"
+      "catppuccin-latte"
       "catppuccin-macchiato"
       "catppuccin-mocha"
       "dracula"
       "moonscape"
       "mosaic-blue"
+      "nineish"
+      "nineish-catppuccin-latte"
       "nineish-catppuccin-mocha"
       "nineish-dark-gray"
       "nineish-solarized-dark"
+      "nineish-solarized-light"
       "simple-dark-gray"
+      "simple-light-gray"
+      "waterfall"
+      "watersplash"
     ]} $out/
   '';
 in

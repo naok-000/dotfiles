@@ -33,11 +33,8 @@ layout {
 
     default-column-width { proportion 0.5; }
 
-    // Must track nix/theme/modus-vivendi-tinted.nix.
     focus-ring {
         width 2
-        active-gradient from="#2fafff" to="#b6a0ff" angle=45
-        inactive-color "#4a4f69"
     }
 
     // Workspaces are see-through so that the wallpaper, which the layer-rule
@@ -53,6 +50,11 @@ layout {
     }
 }
 
+// The focus ring and the other window chrome in the colours of DMS's theme,
+// rewritten whenever that changes. Optional because DMS only writes it once
+// it has run.
+include optional=true "dms/colors.kdl"
+
 prefer-no-csd
 
 // Same theme and size as home.pointerCursor in nix/modules/desktop/niri.nix,
@@ -60,10 +62,6 @@ prefer-no-csd
 cursor {
     xcursor-theme "Bibata-Modern-Classic"
     xcursor-size 24
-}
-
-overview {
-    backdrop-color "#0d0e1c"
 }
 
 // DMS's second, blurred copy of the wallpaper, drawn once "Blur layer" is on
