@@ -1,3 +1,6 @@
 **/.DS_Store
 gh/hosts.yml
 result
+# DMS writes its niri snippets here through the ~/.config/niri symlink;
+# config.kdl does not include them.
+niri/dms/

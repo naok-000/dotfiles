@@ -6,43 +6,11 @@
   dotfilesMutableRoot,
   ...
 }: let
-  # Dark chrome around light applications: editors and terminals keep
-  # modus-operandi-tinted, the bar, launcher, notifications, lock screen and
-  # wallpaper take its dark sibling. niri/config.kdl repeats three of these
-  # colours by hand because it is not generated.
+  # DankMaterialShell (nix/nixos/lifebook.nix) owns the bar, launcher,
+  # notifications, lock screen and wallpaper, and keeps their settings in its
+  # own files. Only the wallpapers come from here, in the theme the rest of
+  # the chrome used to take: modus-vivendi-tinted.
   theme = import ../../theme/modus-vivendi-tinted.nix;
-  # Monospace so the numbers in the bar do not jitter, with Japanese glyphs
-  # for window titles.
-  font = "HackGen Console NF";
-
-  hex = lib.removePrefix "#";
-  # fuzzel takes RRGGBBAA with no leading "#".
-  fuzzelColor = color: "${hex color}ff";
-
-  # Nerd Font glyphs by code point, so the source stays readable ASCII instead
-  # of private-use characters no editor font is guaranteed to show.
-  icon = code: builtins.fromJSON ''"\u${code}"'';
-
-  lock = "${config.programs.swaylock.package}/bin/swaylock -f";
-  # Matched by a window-rule in config.kdl that floats it.
-  tui = "wezterm start --class tui-popup --";
-
-  # Mod+P. niri has no command palette, and this machine has no settings app:
-  # this is where Wi-Fi, Bluetooth and the power actions are reached from.
-  menu = {
-    "Audio mixer" = "${tui} ${pkgs.wiremix}/bin/wiremix";
-    "Bluetooth" = "blueman-manager";
-    "Lock" = lock;
-    "Power off" = "systemctl poweroff";
-    "Reboot" = "systemctl reboot";
-    "Suspend" = "systemctl suspend";
-    "Wi-Fi" = "${tui} nmtui";
-  };
-  palette = pkgs.writeShellScriptBin "niri-palette" ''
-    case "$(printf '%s\n' ${lib.escapeShellArgs (lib.attrNames menu)} | fuzzel --dmenu)" in
-    ${lib.concatStrings (lib.mapAttrsToList (label: command: "  ${lib.escapeShellArg label}) exec ${command} ;;\n") menu)}
-    esac
-  '';
 
   # Generated from the theme so it follows a palette change, and so no binary
   # lives in the repository.
@@ -64,8 +32,8 @@
     ''} $out
   '';
 
-  # What wpaperd rotates through: the generated one plus the dark ones out of
-  # nixos-artwork. Copied, not linked, in case wpaperd skips symlinks.
+  # Offered in DMS's wallpaper picker: the generated one plus the dark ones out
+  # of nixos-artwork.
   wallpapers = pkgs.runCommand "wallpapers" {} ''
     mkdir $out
     cp ${generatedWallpaper} $out/generated.png
@@ -101,7 +69,6 @@ in
       grim
       imv
       mpv
-      palette
       playerctl
       satty
       # nixpkgs' wrapper stops at --enable-wayland-ime, and Chromium then
@@ -122,9 +89,6 @@ in
       xwayland-satellite
       zathura
     ];
-
-    # Read back by the Mod+Shift+C binding in niri/config.kdl.
-    services.cliphist.enable = true;
 
     # Without these, xdg-open picks whichever .desktop file sorts first, and
     # with Firefox installed system-wide next to Chrome that is a coin toss.
@@ -158,47 +122,10 @@ in
       };
     };
 
-    services.wpaperd = {
-      enable = true;
-      settings.default = {
-        path = wallpapers;
-        duration = "30m";
-        sorting = "random";
-      };
-    };
-
-    programs.fuzzel = {
-      enable = true;
-      settings = {
-        main = {
-          font = "${font}:size=12";
-          terminal = "wezterm start --";
-          prompt = "'> '";
-          width = 40;
-          horizontal-pad = 16;
-          vertical-pad = 12;
-        };
-        border = {
-          width = 1;
-          radius = 10;
-        };
-        colors = {
-          background = fuzzelColor theme.background;
-          text = fuzzelColor theme.foreground;
-          prompt = fuzzelColor theme.ansi.blue;
-          input = fuzzelColor theme.foreground;
-          match = fuzzelColor theme.ansi.blue;
-          selection = fuzzelColor theme.surfaceDim;
-          selection-text = fuzzelColor theme.foreground;
-          selection-match = fuzzelColor theme.ansi.blue;
-          border = fuzzelColor theme.surfaceHover;
-        };
-      };
-    };
+    home.file."Pictures/Wallpapers".source = wallpapers;
 
     # Applications stay light, so this is the light adw-gtk3 (GTK 3 made to
-    # look like libadwaita) and the Papirus variant for light backgrounds; the
-    # bar's taskbar asks for Papirus-Dark itself. niri takes the cursor from
+    # look like libadwaita) and the Papirus variant for light backgrounds. niri takes the cursor from
     # config.kdl, which has to name the same theme and size.
     home.pointerCursor = {
       enable = true;
@@ -237,180 +164,5 @@ in
         "--enable-wayland-ime"
         "--wayland-text-input-version=3"
       ];
-    };
-
-    # niri enables polkit but nothing that can show its password prompt.
-    services.polkit-gnome.enable = true;
-
-    services.mako = {
-      enable = true;
-      settings = {
-        font = "${font} 11";
-        background-color = theme.background;
-        text-color = theme.foreground;
-        border-color = theme.surfaceHover;
-        border-size = 1;
-        border-radius = 10;
-        padding = "10,14";
-        default-timeout = 5000;
-      };
-    };
-
-    # swaylock-effects for the blurred screenshot and the clock: plain
-    # swaylock shows a bare ring, which does not say "type your password".
-    programs.swaylock = {
-      enable = true;
-      package = pkgs.swaylock-effects;
-      settings = {
-        screenshots = true;
-        effect-blur = "8x4";
-        effect-vignette = "0.4:0.6";
-        clock = true;
-        timestr = "%H:%M";
-        datestr = "%m/%d %a";
-        indicator = true;
-        indicator-radius = 100;
-        font = font;
-        # Fallback when the screenshot fails, e.g. with the monitors off.
-        color = hex theme.background;
-        inside-color = "${hex theme.background}cc";
-        ring-color = hex theme.surfaceHover;
-        key-hl-color = hex theme.ansi.blue;
-        text-color = hex theme.foreground;
-        show-failed-attempts = true;
-      };
-    };
-
-    services.swayidle = {
-      enable = true;
-      timeouts = [
-        {
-          timeout = 300;
-          command = lock;
-        }
-        {
-          timeout = 600;
-          command = "${pkgs.niri}/bin/niri msg action power-off-monitors";
-        }
-      ];
-      events.before-sleep = lock;
-    };
-
-    programs.waybar = {
-      enable = true;
-      systemd.enable = true;
-      settings.main = {
-        layer = "top";
-        position = "top";
-        height = 30;
-        # Same inset as niri's gaps, so the bar lines up with the windows.
-        margin-top = 8;
-        margin-left = 8;
-        margin-right = 8;
-        modules-left = ["niri/workspaces" "wlr/taskbar"];
-        modules-center = ["clock"];
-        modules-right = ["tray" "cpu" "temperature" "network" "wireplumber" "battery"];
-
-        # Every open window as an icon; the title is in the tooltip and a
-        # click focuses the window.
-        "wlr/taskbar" = {
-          format = "{icon}";
-          icon-size = 16;
-          icon-theme = "Papirus-Dark";
-          tooltip-format = "{title}";
-          on-click = "activate";
-        };
-        clock = {
-          format = "{:%m/%d %a %H:%M}";
-          tooltip-format = "<tt>{calendar}</tt>";
-        };
-        cpu.format = "${icon "f2db"} {usage}%";
-        # Without a path waybar reads thermal_zone0, which need not be the CPU;
-        # coretemp's temp1 is the package sensor ("Package id 0" in
-        # temp1_label).
-        temperature = {
-          hwmon-path-abs = "/sys/devices/platform/coretemp.0/hwmon";
-          input-filename = "temp1_input";
-          format = "${icon "f2c9"} {temperatureC}°C";
-          critical-threshold = 85;
-        };
-        network = {
-          format-wifi = "${icon "f1eb"} {essid}";
-          format-ethernet = "${icon "f1e6"} eth";
-          format-disconnected = "${icon "f1eb"} offline";
-          tooltip-format-wifi = "{essid} {signalStrength}% {ipaddr}";
-          on-click = menu."Wi-Fi";
-        };
-        wireplumber = {
-          format = "${icon "f028"} {volume}%";
-          format-muted = "${icon "f026"} mute";
-          on-click = menu."Audio mixer";
-        };
-        battery = {
-          format = "{icon} {capacity}%";
-          format-charging = "${icon "f0e7"} {capacity}%";
-          format-icons = map icon ["f244" "f243" "f242" "f241" "f240"];
-          states = {
-            warning = 30;
-            critical = 15;
-          };
-        };
-        tray.spacing = 8;
-      };
-      # Three pills floating over the wallpaper rather than a full-width strip.
-      style = ''
-        * {
-          font-family: "${font}", "Symbols Nerd Font";
-          font-size: 13px;
-          min-height: 0;
-        }
-
-        window#waybar {
-          background: transparent;
-          color: ${theme.foreground};
-        }
-
-        .modules-left, .modules-center, .modules-right {
-          background: ${theme.background};
-          border: 1px solid ${theme.surfaceHover};
-          border-radius: 10px;
-          padding: 0 6px;
-        }
-
-        tooltip {
-          background: ${theme.background};
-          border: 1px solid ${theme.surfaceHover};
-        }
-
-        #workspaces button {
-          padding: 0 6px;
-          color: ${theme.ansi.brightBlack};
-        }
-
-        #workspaces button.active {
-          color: ${theme.ansi.blue};
-        }
-
-        #taskbar button {
-          padding: 0 5px;
-          border-radius: 6px;
-        }
-
-        #taskbar button.active {
-          background: ${theme.surfaceDim};
-        }
-
-        #clock, #tray, #cpu, #temperature, #network, #wireplumber, #battery {
-          padding: 0 10px;
-        }
-
-        #battery.warning, #network.disconnected {
-          color: ${theme.ansi.yellow};
-        }
-
-        #temperature.critical, #battery.critical {
-          color: ${theme.ansi.red};
-        }
-      '';
     };
   }

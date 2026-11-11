@@ -71,7 +71,6 @@
   hardware.enableRedistributableFirmware = true;
 
   hardware.bluetooth.enable = true;
-  services.blueman.enable = true;
 
   security.rtkit.enable = true;
   services.pipewire = {
@@ -95,7 +94,7 @@
     #
     # device.profile wins over the priorities in find-best-profile.lua as long
     # as the named profile is not unavailable, so pinning it here keeps the
-    # speaker. Headphones then need a manual switch (wiremix, or
+    # speaker. Headphones then need a manual switch (DMS's audio panel, or
     # `wpctl set-profile <card> <n>`); no setting gets both, because the two
     # outputs never live in the same profile.
     wireplumber.extraConfig."50-lifebook-speaker" = {
@@ -117,6 +116,17 @@
   # to run next to programs.ssh.startAgent. Keep the OpenSSH one from
   # common.nix so every host resolves keys the same way.
   services.gnome.gcr-ssh-agent.enable = false;
+
+  # Bar, launcher, notifications, lock screen, wallpaper and the settings
+  # panels this machine otherwise lacks (Wi-Fi, Bluetooth, audio), in one
+  # process. Here rather than in Home Manager because only NixOS has a module
+  # for it, and the module also turns on the system services it reads
+  # (accounts-daemon, i2c for external monitors' brightness). Its settings are
+  # made in its own GUI and kept in ~/.config/DankMaterialShell, unmanaged.
+  programs.dms-shell.enable = true;
+  # The module turns this on for its power-profile switch, but TLP above
+  # already owns the CPU policy and NixOS refuses to run both.
+  services.power-profiles-daemon.enable = false;
 
   # nixpkgs wraps the Electron applications (Slack, Visual Studio Code, Chrome)
   # so that they pass their Wayland, input-method and PipeWire flags only when
