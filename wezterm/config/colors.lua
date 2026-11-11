@@ -1,34 +1,22 @@
-local wezterm = require("wezterm")
-
+-- WezTerm's built-in scheme sets selection_bg to the background, and its
+-- ANSI white is the foreground, so the tab bar and the selection take their
+-- colours from https://rosepinetheme.com/palette by role instead.
 local M = {
-	color_scheme = "Modus-Operandi-Tinted-Dotfiles",
-	palette = {},
+	color_scheme = "rose-pine-dawn",
+	palette = {
+		bg = "#faf4ed",
+		tab_bar = "#faf4ed",
+		surface = "#f2e9e1",
+		surface_hover = "#dfdad9",
+		active_tab = "#dfdad9",
+		active_tab_text = "#575279",
+		text = "#575279",
+		subtext = "#797593",
+		accent = "#286983",
+		warning = "#b4637a",
+		success = "#56949f",
+	},
 }
-
-local function first(...)
-	for i = 1, select("#", ...) do
-		local value = select(i, ...)
-		if value then
-			return value
-		end
-	end
-end
-
-local function palette_from_scheme(scheme)
-	return {
-		bg = scheme.background,
-		tab_bar = scheme.background,
-		surface = scheme.ansi[8],
-		surface_hover = first(scheme.selection_bg, scheme.brights[8], scheme.ansi[8]),
-		active_tab = first(scheme.selection_bg, scheme.brights[8], scheme.ansi[8]),
-		active_tab_text = scheme.foreground,
-		text = scheme.foreground,
-		subtext = first(scheme.brights[8], scheme.ansi[8], scheme.foreground),
-		accent = scheme.ansi[5],
-		warning = scheme.brights[2],
-		success = scheme.ansi[3],
-	}
-end
 
 local function apply_tab_bar_colors(config, palette)
 	config.colors = config.colors or {}
@@ -59,14 +47,9 @@ local function apply_tab_bar_colors(config, palette)
 end
 
 function M.apply(config)
-	local scheme_file = wezterm.config_dir .. "/colors/" .. M.color_scheme .. ".toml"
-	local scheme = wezterm.color.load_scheme(scheme_file)
-
-	M.palette = palette_from_scheme(scheme)
-	config.color_schemes = config.color_schemes or {}
-	config.color_schemes[M.color_scheme] = scheme
 	config.color_scheme = M.color_scheme
 	apply_tab_bar_colors(config, M.palette)
+	config.colors.selection_bg = M.palette.surface_hover
 end
 
 return M

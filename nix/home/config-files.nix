@@ -5,10 +5,7 @@
   dotfilesRoot,
   dotfilesMutableRoot,
   ...
-}: let
-  theme = import ../theme/modus-operandi-tinted.nix;
-  deltaGitconfig = import ../theme/delta-gitconfig.nix {inherit theme;};
-in {
+}: {
   xdg.configFile =
     {
       "awsume/config.yaml".source = dotfilesRoot + /awsume/config.yaml;
@@ -23,7 +20,6 @@ in {
     };
 
   home.file = {
-    ".gitconfig.d/modus-operandi-tinted.gitconfig".text = deltaGitconfig;
     ".npmrc".source = dotfilesRoot + /npm/npmrc;
   };
 

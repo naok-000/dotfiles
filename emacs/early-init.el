@@ -24,7 +24,7 @@
                             (horizontal-scroll-bars . nil)
 
                             ;; Set before the theme activates to avoid a flash of
-                            ;; color.  Must track nix/theme/modus-operandi-tinted.nix.
+                            ;; color.  Must track modus-operandi-tinted.
                             (background-color . "#fbf7f0")
                             (foreground-color . "#000000")
 
