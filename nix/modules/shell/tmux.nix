@@ -1,5 +1,5 @@
 {pkgs, ...}: let
-  theme = import ../../theme/rose-pine-dawn.nix;
+  theme = import ../../theme/flexoki-light.nix;
 in {
   programs.tmux = {
     enable = true;
@@ -48,19 +48,19 @@ in {
 
       set -g renumber-windows on
 
-      set -g @thm_bg "${theme.base}"
-      set -g @thm_fg "${theme.text}"
-      set -g @thm_red "${theme.love}"
-      set -g @thm_green "${theme.pine}"
-      set -g @thm_yellow "${theme.gold}"
-      set -g @thm_blue "${theme.foam}"
-      set -g @thm_magenta "${theme.iris}"
-      set -g @thm_bright_magenta "${theme.iris}"
-      set -g @thm_bright_red "${theme.rose}"
-      set -g @thm_bright_yellow "${theme.gold}"
-      set -g @thm_cyan "${theme.foam}"
-      set -g @thm_overlay_0 "${theme.muted}"
-      set -g @thm_surface_0 "${theme.highlightMed}"
+      set -g @thm_bg "${theme.bg}"
+      set -g @thm_fg "${theme.tx}"
+      set -g @thm_red "${theme.red}"
+      set -g @thm_green "${theme.green}"
+      set -g @thm_yellow "${theme.yellow}"
+      set -g @thm_blue "${theme.blue}"
+      set -g @thm_magenta "${theme.magenta}"
+      set -g @thm_bright_magenta "${theme.purple}"
+      set -g @thm_bright_red "${theme.orange}"
+      set -g @thm_bright_yellow "${theme.yellow}"
+      set -g @thm_cyan "${theme.cyan}"
+      set -g @thm_overlay_0 "${theme.tx2}"
+      set -g @thm_surface_0 "${theme.ui}"
 
       set -g @online_icon "ok"
       set -g @offline_icon "nok"
