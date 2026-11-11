@@ -3,8 +3,8 @@
     nerd-fonts.fira-code
     hackgen-font
     hackgen-nf-font
-    # Emacs's and WezTerm's font (emacs/lisp/my-font.el,
-    # wezterm/config/appearance.lua).
+    (callPackage ../../pkgs/meroit-hb.nix {})
+    # WezTerm's font (wezterm/config/appearance.lua).
     explex
     jetbrains-mono
     nerd-fonts.jetbrains-mono

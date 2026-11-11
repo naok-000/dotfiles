@@ -8,11 +8,11 @@ function M.apply(config)
 	-- two cells without the gap a 3:5 font like UDEV Gothic leaves after every
 	-- character; ambiguous-width symbols and Nerd Font icons in the one cell
 	-- terminals give them; real italic faces; and strokes heavy enough to stay
-	-- sharp on a 1x monitor, where thin ones like PlemolJP's turn grey. Meroit
-	-- has the one-cell symbols only in its TM variant, which also underlines
-	-- full-width forms with no way to turn it off. HackGen has no italic, and
-	-- WezTerm's synthesised bold italic shrank some kana and kanji to a dot;
-	-- Sarasa's and UDEV Gothic's own italics do the same here.
+	-- sharp on a 1x monitor, where thin ones like PlemolJP's turn grey. Meroit,
+	-- which Emacs uses, has the one-cell symbols only in its TM variant, which
+	-- also underlines full-width forms with no way to turn it off. HackGen has
+	-- no italic, and WezTerm's synthesised bold italic shrank some kana and
+	-- kanji to a dot; Sarasa's and UDEV Gothic's own italics do the same here.
 	config.font = wezterm.font_with_fallback({
 		"Explex Console",
 		"Noto Color Emoji",

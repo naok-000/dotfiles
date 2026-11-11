@@ -1,15 +1,15 @@
 ;;; my-font.el --- Font and language settings -*- lexical-binding: t -*-
 
-(defconst my/font-family "Explex Console"
+(defconst my/font-family "Meroit HB"
   "Font family for every face, monospaced text and prose alike.")
 
 ;; A point is 1/72 inch on macOS and 1/96 inch (at the 96 DPI Emacs assumes
 ;; under Wayland) on Linux, so the same :height draws a third larger on Linux.
-;; 160 on a Mac is 16 pixels and 110 on Linux is 15, the whole pixel size
-;; Emacs rounds it to: Explex's advance of 525/1000 em is then 7.9 pixels in
-;; an 8-pixel cell, the cell wezterm/config/appearance.lua sizes its font to.
-;; 105 rounds to 14, whose 7.4-pixel advance crowds a 7-pixel cell.
-(defconst my/font-height (if (eq system-type 'darwin) 160 110))
+;; 160 on a Mac is 16 pixels and 105 on Linux is 14: Meroit's advance is half
+;; an em, and 14 keeps it a whole 7 pixels where 15 would leave a gap after
+;; every character.  Same reasoning as font_size in
+;; wezterm/config/appearance.lua.
+(defconst my/font-height (if (eq system-type 'darwin) 160 105))
 
 (use-package fontaine
   :ensure t
