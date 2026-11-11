@@ -122,11 +122,15 @@
   # process. Here rather than in Home Manager because only NixOS has a module
   # for it, and the module also turns on the system services it reads
   # (accounts-daemon, i2c for external monitors' brightness). Its settings are
-  # made in its own GUI and kept in ~/.config/DankMaterialShell, unmanaged.
+  # made in its own GUI and land in DankMaterialShell/ of this checkout
+  # (nix/modules/desktop/niri.nix).
   programs.dms-shell.enable = true;
   # The module turns this on for its power-profile switch, but TLP above
   # already owns the CPU policy and NixOS refuses to run both.
   services.power-profiles-daemon.enable = false;
+  # DMS learns about the battery only through UPower; without the daemon its
+  # bar and control center show none.
+  services.upower.enable = true;
 
   # nixpkgs wraps the Electron applications (Slack, Visual Studio Code, Chrome)
   # so that they pass their Wayland, input-method and PipeWire flags only when
