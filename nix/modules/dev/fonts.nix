@@ -4,6 +4,8 @@
     hackgen-font
     hackgen-nf-font
     (callPackage ../../pkgs/meroit-hb.nix {})
+    # WezTerm's font (wezterm/config/appearance.lua).
+    moralerspace-hw
     jetbrains-mono
     nerd-fonts.jetbrains-mono
     udev-gothic-nf
