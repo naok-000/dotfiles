@@ -66,6 +66,31 @@ $ nix flake update llm-agents
 
 then switch as above.
 
+## Removing old generations
+
+Every switch leaves the previous generation behind. Old generations live in
+two places, so clean both, then let the store drop what nothing refers to:
+
+```console
+$ sudo nix-collect-garbage --delete-older-than 14d   # NixOS / nix-darwin system generations
+$ nix-collect-garbage --delete-older-than 14d        # standalone Home Manager and `nix profile`
+```
+
+The first covers the profiles under `/nix/var/nix/profiles`, which on the
+Macs include Home Manager. The second covers the ones under
+`~/.local/state/nix/profiles`, where the standalone Home Manager profiles
+(`nixos-wsl`, `naotaro-lifebook-nix`, `ubuntu`) keep theirs; `sudo` alone
+would not reach them. The current generation is never removed. Use `-d` in
+place of `--delete-older-than 14d` to keep only the current one, at the cost
+of having nothing to roll back to.
+
+On NixOS the boot menu keeps listing removed generations until the next
+switch; to rewrite it now:
+
+```console
+$ sudo /run/current-system/bin/switch-to-configuration boot
+```
+
 ## SSH keys
 
 Every profile expects these keys on each machine:
