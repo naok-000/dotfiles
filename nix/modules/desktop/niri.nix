@@ -57,6 +57,9 @@ in
     # niri live-reloads config.kdl, and the only generator (the third-party
     # niri-flake) would trade that for a switch per edit.
     xdg.configFile."niri".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesMutableRoot}/niri";
+    # Linked so that what DMS's settings GUI writes shows up as a diff, to be
+    # committed when worth keeping.
+    xdg.configFile."DankMaterialShell".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesMutableRoot}/DankMaterialShell";
 
     # These take their Wayland, input-method and PipeWire flags from
     # NIXOS_OZONE_WL (nix/nixos/lifebook.nix), except where noted below.
