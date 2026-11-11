@@ -41,6 +41,13 @@
     ''}"
   ];
 
+  # The lid's GPE 0x24 is also its wake GPE (_PRW in the DSDT), and Linux
+  # leaves wake GPEs off at runtime: the firmware's _E24, which notifies LID,
+  # never ran, so neither logind nor niri saw the lid close and the panel
+  # stayed on in clamshell. Windows enables it; check with
+  # `cat /sys/firmware/acpi/interrupts/gpe24`, which counts once it is.
+  systemd.tmpfiles.rules = ["w /sys/firmware/acpi/interrupts/gpe24 - - - - enable"];
+
   time = {
     timeZone = "Asia/Tokyo";
     # Windows keeps the RTC in local time; without this each OS shifts the
