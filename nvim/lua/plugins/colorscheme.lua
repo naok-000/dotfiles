@@ -1,12 +1,11 @@
 return {
 	{
-		"rose-pine/neovim",
-		name = "rose-pine",
+		"kepano/flexoki-neovim",
+		name = "flexoki",
 		lazy = false,
 		priority = 1,
 		config = function()
-			require("rose-pine").setup({ variant = "dawn" })
-			vim.cmd([[colorscheme rose-pine]])
+			vim.cmd([[colorscheme flexoki-light]])
 		end,
 	},
 }

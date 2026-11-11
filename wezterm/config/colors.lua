@@ -1,20 +1,19 @@
--- WezTerm's built-in scheme sets selection_bg to the background, and its
--- ANSI white is the foreground, so the tab bar and the selection take their
--- colours from https://rosepinetheme.com/palette by role instead.
+-- The built-in scheme's bright white is the background, so the tab bar takes
+-- its colours from https://stephango.com/flexoki by role instead.
 local M = {
-	color_scheme = "rose-pine-dawn",
+	color_scheme = "flexoki-light",
 	palette = {
-		bg = "#faf4ed",
-		tab_bar = "#faf4ed",
-		surface = "#f2e9e1",
-		surface_hover = "#dfdad9",
-		active_tab = "#dfdad9",
-		active_tab_text = "#575279",
-		text = "#575279",
-		subtext = "#797593",
-		accent = "#286983",
-		warning = "#b4637a",
-		success = "#56949f",
+		bg = "#fffcf0",
+		tab_bar = "#fffcf0",
+		surface = "#f2f0e5",
+		surface_hover = "#e6e4d9",
+		active_tab = "#dad8ce",
+		active_tab_text = "#100f0f",
+		text = "#100f0f",
+		subtext = "#6f6e69",
+		accent = "#205ea6",
+		warning = "#af3029",
+		success = "#66800b",
 	},
 }
 
@@ -49,7 +48,6 @@ end
 function M.apply(config)
 	config.color_scheme = M.color_scheme
 	apply_tab_bar_colors(config, M.palette)
-	config.colors.selection_bg = M.palette.surface_hover
 end
 
 return M
