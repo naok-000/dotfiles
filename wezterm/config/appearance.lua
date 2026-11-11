@@ -13,9 +13,12 @@ function M.apply(config)
 		"Symbols Nerd Font Mono",
 	})
 	-- A point is 1/72 inch on macOS and 1/96 inch on Linux, so the same size
-	-- draws a third larger there; these two both come out at 16 pixels. The
-	-- Emacs heights in emacs/lisp/my-font.el follow the same split.
-	config.font_size = wezterm.target_triple:find("darwin") and 16.0 or 12.0
+	-- draws a third larger there: 16.0 is 16 pixels on a Mac, 11.25 is 15 on
+	-- Linux. 15 because the cells are whole pixels and UDEV Gothic's advance
+	-- is 0.6 em: 15 makes it 9, where 16 made it 9.6 and every cell gained a
+	-- gap, which on the 1x external monitor read as coarse next to Chrome.
+	-- The Emacs heights in emacs/lisp/my-font.el follow the same reasoning.
+	config.font_size = wezterm.target_triple:find("darwin") and 16.0 or 11.25
 	config.line_height = 1.1
 
 	config.window_background_opacity = 1.0
