@@ -52,6 +52,10 @@
       url = "github:ayghri/i-have-adhd";
       flake = false;
     };
+    rose-pine-delta = {
+      url = "github:rose-pine/delta";
+      flake = false;
+    };
     shokai-skills = {
       url = "github:shokai/agent-skills";
       flake = false;

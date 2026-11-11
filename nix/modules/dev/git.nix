@@ -1,4 +1,8 @@
-{config, ...}: let
+{
+  config,
+  inputs,
+  ...
+}: let
   # The public half, at a path fixed across profiles (README.md, "SSH keys"):
   # ssh-keygen loads the private key beside it with no agent running, whereas
   # the `key::<literal>` form from git-config(1) needs one.
@@ -36,7 +40,7 @@ in {
     };
     includes = [
       {
-        path = "${config.home.homeDirectory}/.gitconfig.d/modus-operandi-tinted.gitconfig";
+        path = "${inputs.rose-pine-delta}/dist/rose-pine.gitconfig";
       }
     ];
     signing = {

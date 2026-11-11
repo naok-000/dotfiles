@@ -1,5 +1,5 @@
 {pkgs, ...}: let
-  theme = import ../../theme/modus-operandi-tinted.nix;
+  theme = import ../../theme/rose-pine-dawn.nix;
 in {
   programs.tmux = {
     enable = true;
@@ -48,19 +48,19 @@ in {
 
       set -g renumber-windows on
 
-      set -g @thm_bg "${theme.background}"
-      set -g @thm_fg "${theme.foreground}"
-      set -g @thm_red "${theme.ansi.red}"
-      set -g @thm_green "${theme.ansi.green}"
-      set -g @thm_yellow "${theme.ansi.yellow}"
-      set -g @thm_blue "${theme.ansi.blue}"
-      set -g @thm_magenta "${theme.ansi.magenta}"
-      set -g @thm_bright_magenta "${theme.ansi.brightMagenta}"
-      set -g @thm_bright_red "${theme.ansi.brightRed}"
-      set -g @thm_bright_yellow "${theme.ansi.brightYellow}"
-      set -g @thm_cyan "${theme.ansi.cyan}"
-      set -g @thm_overlay_0 "${theme.ansi.brightBlack}"
-      set -g @thm_surface_0 "${theme.surface}"
+      set -g @thm_bg "${theme.base}"
+      set -g @thm_fg "${theme.text}"
+      set -g @thm_red "${theme.love}"
+      set -g @thm_green "${theme.pine}"
+      set -g @thm_yellow "${theme.gold}"
+      set -g @thm_blue "${theme.foam}"
+      set -g @thm_magenta "${theme.iris}"
+      set -g @thm_bright_magenta "${theme.iris}"
+      set -g @thm_bright_red "${theme.rose}"
+      set -g @thm_bright_yellow "${theme.gold}"
+      set -g @thm_cyan "${theme.foam}"
+      set -g @thm_overlay_0 "${theme.muted}"
+      set -g @thm_surface_0 "${theme.highlightMed}"
 
       set -g @online_icon "ok"
       set -g @offline_icon "nok"

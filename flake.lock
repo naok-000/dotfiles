@@ -395,7 +395,24 @@
         "nixpkgs-stable": "nixpkgs-stable",
         "openai-skills": "openai-skills",
         "ponytail": "ponytail",
+        "rose-pine-delta": "rose-pine-delta",
         "shokai-skills": "shokai-skills"
+      }
+    },
+    "rose-pine-delta": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1791334996,
+        "narHash": "sha256-Ou23eR4c44ChyQ8FgstE2dg2sGSUYNTQJGAAahprA6I=",
+        "owner": "rose-pine",
+        "repo": "delta",
+        "rev": "38d58cbd01d9d619e2b3d63cdb63005451c8238c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rose-pine",
+        "repo": "delta",
+        "type": "github"
       }
     },
     "shokai-skills": {

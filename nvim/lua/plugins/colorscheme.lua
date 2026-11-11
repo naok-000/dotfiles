@@ -1,14 +1,12 @@
 return {
 	{
-		"miikanissi/modus-themes.nvim",
+		"rose-pine/neovim",
+		name = "rose-pine",
 		lazy = false,
 		priority = 1,
 		config = function()
-			require("modus-themes").setup({
-				style = "modus_operandi",
-				variants = { modus_operandi = "tinted" },
-			})
-			vim.cmd([[colorscheme modus]])
+			require("rose-pine").setup({ variant = "dawn" })
+			vim.cmd([[colorscheme rose-pine]])
 		end,
 	},
 }
