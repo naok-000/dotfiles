@@ -20,8 +20,8 @@ function M.apply(config)
 	-- A point is 1/72 inch on macOS and 1/96 inch on Linux, so the same size
 	-- draws a third larger there. On Linux the cells are whole pixels on a 1x
 	-- monitor and Firple's advance is 615/1000 em, so the size is the one that
-	-- makes it exactly 8 pixels; any other leaves a gap in every cell.
-	config.font_size = wezterm.target_triple:find("darwin") and 16.0 or 8 * 1000 / 615 * 72 / 96
+	-- makes it exactly 9 pixels; any other leaves a gap in every cell.
+	config.font_size = wezterm.target_triple:find("darwin") and 16.0 or 9 * 1000 / 615 * 72 / 96
 	config.line_height = 1.1
 
 	config.window_background_opacity = 1.0
