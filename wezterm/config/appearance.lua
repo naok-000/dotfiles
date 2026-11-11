@@ -4,19 +4,21 @@ local M = {}
 
 function M.apply(config)
 	config.use_ime = true
-	-- Emacs's Meroit (emacs/lisp/my-font.el) in its terminal variant
-	-- (nix/pkgs/meroit.nix). Its half-width glyphs are exactly half its
-	-- full-width ones, so Japanese sits in two cells without the gap a 3:5
-	-- font like UDEV Gothic leaves after every character.
+	-- Half-width glyphs exactly half the full-width ones, so Japanese sits in
+	-- two cells without the gap a 3:5 font like UDEV Gothic leaves after every
+	-- character; and, as the Console variant, ambiguous-width symbols and Nerd
+	-- Font icons in the one cell terminals give them. Meroit, which Emacs
+	-- uses, has that only in its TM variant, which also underlines full-width
+	-- forms with no way to turn it off.
 	config.font = wezterm.font_with_fallback({
-		"Meroit TM",
+		"HackGen Console NF",
 		"Noto Color Emoji",
 	})
 	-- A point is 1/72 inch on macOS and 1/96 inch on Linux, so the same size
-	-- draws a third larger there: 16.0 is 16 pixels on a Mac, 10.5 is 14 on
-	-- Linux, as in Emacs. Both are even because the cells are whole pixels and
-	-- Meroit's advance is half an em; an odd size leaves a gap in every cell.
-	config.font_size = wezterm.target_triple:find("darwin") and 16.0 or 10.5
+	-- draws a third larger there. On Linux the cells are whole pixels on a 1x
+	-- monitor and HackGen's advance is 540/1024 em, so the size is the one that
+	-- makes it exactly 8 pixels; any other leaves a gap in every cell.
+	config.font_size = wezterm.target_triple:find("darwin") and 16.0 or 8 * 1024 / 540 * 72 / 96
 	config.line_height = 1.1
 
 	config.window_background_opacity = 1.0

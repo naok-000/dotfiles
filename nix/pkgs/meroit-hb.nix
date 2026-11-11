@@ -4,7 +4,7 @@
   fetchzip,
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
-  pname = "meroit";
+  pname = "meroit-hb";
   version = "2.0.2";
 
   src = fetchzip {
@@ -15,15 +15,12 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   installPhase = ''
     runHook preInstall
-    install -Dm444 -t "$out/share/fonts/truetype" HB/*.ttf TM/*.ttf
+    install -Dm444 -t "$out/share/fonts/truetype" HB/*.ttf
     runHook postInstall
   '';
 
   meta = with lib; {
-    # HB for Emacs, which draws East Asian ambiguous-width characters wide in
-    # a Japanese language environment; TM for terminals, which count them
-    # one cell, as TM draws them, Nerd Font icons and arrows included.
-    description = "Meroit HB and TM: the plain variant and the terminal variant";
+    description = "Meroit HB, the Meroit variant with visible spaces and glyph tweaks turned off";
     homepage = "https://omonomo.github.io/Meroit/";
     license = licenses.ofl;
     platforms = platforms.all;

@@ -3,7 +3,7 @@
     nerd-fonts.fira-code
     hackgen-font
     hackgen-nf-font
-    (callPackage ../../pkgs/meroit.nix {})
+    (callPackage ../../pkgs/meroit-hb.nix {})
     jetbrains-mono
     nerd-fonts.jetbrains-mono
     udev-gothic-nf
