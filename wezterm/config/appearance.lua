@@ -7,20 +7,18 @@ function M.apply(config)
 	-- Half-width glyphs exactly half the full-width ones, so Japanese sits in
 	-- two cells without the gap a 3:5 font like UDEV Gothic leaves after every
 	-- character; ambiguous-width symbols and Nerd Font icons in the one cell
-	-- terminals give them; real italic faces; and strokes heavy enough to stay
-	-- sharp on a 1x monitor, where thin ones like PlemolJP's turn grey. Meroit,
-	-- which Emacs uses, has the one-cell symbols only in its TM variant, which
-	-- also underlines full-width forms with no way to turn it off. HackGen has
-	-- no italic, and WezTerm's synthesised bold italic shrank some kana and
-	-- kanji to a dot; Sarasa's and UDEV Gothic's own italics do the same here.
+	-- terminals give them; and real italic faces. Meroit, which Emacs uses,
+	-- has the one-cell symbols only in its TM variant, which also underlines
+	-- full-width forms with no way to turn it off, and HackGen has no italic:
+	-- WezTerm's synthesised bold italic shrank some kana and kanji to a dot.
 	config.font = wezterm.font_with_fallback({
-		"Explex Console",
+		"Moralerspace Neon HW",
 		"Noto Color Emoji",
 	})
 	-- A point is 1/72 inch on macOS and 1/96 inch on Linux, so the same size
 	-- draws a third larger there. On Linux the cells are whole pixels on a 1x
-	-- monitor and Explex's advance is 525/1000 em, so the size is the one that
-	-- makes it exactly 8 pixels; any other leaves a gap in every cell.
+	-- monitor and Moralerspace's advance is 525/1000 em, so the size is the one
+	-- that makes it exactly 8 pixels; any other leaves a gap in every cell.
 	config.font_size = wezterm.target_triple:find("darwin") and 16.0 or 8 * 1000 / 525 * 72 / 96
 	config.line_height = 1.1
 
