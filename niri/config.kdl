@@ -66,25 +66,18 @@ overview {
     backdrop-color "#0d0e1c"
 }
 
-// wpaperd. In the backdrop the wallpaper stays put while workspaces slide over
-// it, and the overview shows them floating on it instead of on a flat colour.
+// DMS's second, blurred copy of the wallpaper, drawn once "Blur layer" is on
+// in its wallpaper settings. In the backdrop it stays put while workspaces
+// slide over it, and the overview shows them floating on it instead of on a
+// flat colour.
 layer-rule {
-    match namespace="^wpaperd-"
+    match namespace="^dms:blurwallpaper$"
     place-within-backdrop true
 }
 
 window-rule {
     geometry-corner-radius 8
     clip-to-geometry true
-}
-
-// TUIs opened from the bar and the Mod+P palette (nmtui, wiremix), which start
-// WezTerm with this class.
-window-rule {
-    match app-id="^tui-popup$"
-    open-floating true
-    default-column-width { fixed 900; }
-    default-window-height { fixed 560; }
 }
 
 screenshot-path "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
@@ -97,20 +90,16 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     // niri has no modes, so OmniWM's Left Option+Space launcher mode becomes a direct chord.
-    Mod+Space hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel"; }
-    // Entries are the `menu` attrset in nix/modules/desktop/niri.nix.
-    Mod+P hotkey-overlay-title="Palette: Wi-Fi, audio, power" { spawn "niri-palette"; }
-    // services.cliphist in nix/modules/desktop/niri.nix is what fills it.
-    Mod+Shift+C hotkey-overlay-title="Clipboard history" { spawn-sh "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }
+    Mod+Space hotkey-overlay-title="Launcher" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
+    Mod+P hotkey-overlay-title="Control center: Wi-Fi, audio, Bluetooth" { spawn "dms" "ipc" "call" "control-center" "toggle"; }
+    // Cmd+, as on the Macs.
+    Mod+Comma hotkey-overlay-title="Settings" { spawn "dms" "ipc" "call" "settings" "focusOrToggle"; }
+    Mod+Shift+C hotkey-overlay-title="Clipboard history" { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
     Mod+Grave hotkey-overlay-title="Terminal: WezTerm" { spawn "wezterm"; }
-    Super+Alt+L hotkey-overlay-title="Lock the screen" { spawn "swaylock"; }
-    // The bar takes 38 rows off every window on a panel that has few to spare,
-    // so it is worth hiding. waybar's own hide mode wants Sway's IPC, which
-    // niri does not speak; SIGUSR1 is what it toggles on by default, and its
-    // systemd unit keeps SIGUSR2 for reload. --kill-whom=main because the
-    // default is the whole cgroup, and the TUIs the bar's own on-click
-    // handlers spawn live there: SIGUSR1 would kill them.
-    Mod+B hotkey-overlay-title="Bar: show or hide" { spawn "systemctl" "--user" "kill" "--kill-whom=main" "--signal=SIGUSR1" "waybar.service"; }
+    Super+Alt+L hotkey-overlay-title="Lock the screen" { spawn "dms" "ipc" "call" "lock" "lock"; }
+    // The bar takes rows off every window on a panel that has few to spare,
+    // so it is worth hiding.
+    Mod+B hotkey-overlay-title="Bar: show or hide" { spawn "dms" "ipc" "call" "bar" "toggle" "index" "0"; }
 
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ --limit 1.0"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
