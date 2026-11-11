@@ -2,5 +2,5 @@
 gh/hosts.yml
 result
 # DMS writes its niri snippets here through the ~/.config/niri symlink;
-# config.kdl does not include them.
+# config.kdl includes only colors.kdl, and optionally.
 niri/dms/
