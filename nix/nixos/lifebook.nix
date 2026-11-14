@@ -50,8 +50,10 @@
   # leaves wake GPEs off at runtime: the firmware's _E24, which notifies LID,
   # never ran, so neither logind nor niri saw the lid close and the panel
   # stayed on in clamshell. Windows enables it; check with
-  # `cat /sys/firmware/acpi/interrupts/gpe24`, which counts once it is.
-  systemd.tmpfiles.rules = ["w /sys/firmware/acpi/interrupts/gpe24 - - - - enable"];
+  # `cat /sys/firmware/acpi/interrupts/gpe24`, which counts once it is. The
+  # kernel matches "enable\n" newline and all, and tmpfiles writes none of its
+  # own, so the escape has to reach it.
+  systemd.tmpfiles.rules = ["w /sys/firmware/acpi/interrupts/gpe24 - - - - enable\\n"];
 
   time = {
     timeZone = "Asia/Tokyo";
