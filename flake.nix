@@ -93,6 +93,10 @@
       # DisplayLink's EULA on its USB graphics driver. naotaro-lifebook-nix
       # only (nix/nixos/lifebook.nix).
       "displaylink"
+      # Firefox Terms of Use on Mozilla's binary build, which zotero bundles
+      # as its runtime. naotaro-lifebook-nix only
+      # (nix/modules/desktop/niri.nix).
+      "firefox-esr-140-bin-unwrapped"
       # Google Chrome Terms of Service. naotaro-lifebook-nix only
       # (nix/modules/desktop/niri.nix).
       "google-chrome"
@@ -111,6 +115,9 @@
     nixpkgsConfig = {
       allowUnfreePredicate = pkg:
         builtins.elem (lib.getName pkg) unfreePackages;
+      # zotero still bundles Firefox ESR 140, which went end-of-life on
+      # 2026-10-13. Drop this once nixpkgs moves zotero to a newer ESR.
+      permittedInsecurePackages = ["firefox-esr-140-bin-unwrapped-140.17.0esr"];
     };
 
     mkPkgs = {

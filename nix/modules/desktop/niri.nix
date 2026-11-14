@@ -95,6 +95,7 @@ in
       # niri starts this on demand for X11 clients once it is on PATH.
       xwayland-satellite
       zathura
+      zotero
     ];
 
     # Without these, xdg-open picks whichever .desktop file sorts first, and
