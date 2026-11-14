@@ -215,3 +215,6 @@ binds {
 // Displays as arranged in DMS's settings, which added this line. Optional for
 // the same reason as dms/colors.kdl above; DMS still finds it by its pattern.
 include optional=true "dms/outputs.kdl"
+
+// Cursor theme and size from DMS's settings. Optional for the same reason.
+include optional=true "dms/cursor.kdl"
