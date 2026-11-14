@@ -43,6 +43,17 @@ $ home-manager switch --flake .#nixos-wsl              # afterwards
 `nixos-generate-config --show-hardware-config`, root filesystem UUID included,
 so a reinstall has to regenerate it.
 
+The DisplayLink driver sits behind an EULA, so the first `nixos-rebuild` on a
+fresh store fails until its zip is added by hand. There is no Nix build of it:
+nixpkgs unpacks Synaptics' Ubuntu one, and only the version nixpkgs pins
+matches its hash. The URL below is the one the failing build prints, copied
+from `pkgs/os-specific/linux/displaylink/default.nix`; when nixpkgs moves to
+a newer driver, take the name and URL from that error instead.
+
+```console
+$ nix-prefetch-url --name displaylink-620.zip 'https://www.synaptics.com/sites/default/files/exe_files/2025-09/DisplayLink%20USB%20Graphics%20Software%20for%20Ubuntu6.2-EXE.zip'
+```
+
 ```console
 $ sudo nixos-rebuild switch --flake .#naotaro-lifebook-nix
 $ nix run home-manager -- switch --flake .#naotaro-lifebook-nix   # first time

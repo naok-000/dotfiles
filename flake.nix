@@ -86,6 +86,9 @@
     # allowUnfree, so that adding one stays a visible decision.
     unfreePackages = [
       "copilot-language-server"
+      # DisplayLink's EULA on its USB graphics driver. naotaro-lifebook-nix
+      # only (nix/nixos/lifebook.nix).
+      "displaylink"
       # Google Chrome Terms of Service. naotaro-lifebook-nix only
       # (nix/modules/desktop/niri.nix).
       "google-chrome"
@@ -98,8 +101,9 @@
       "vscode"
     ];
 
-    # darwinSystem builds its own pkgs through the nixpkgs module instead of
-    # mkPkgs, so nix/darwin/system.nix needs this config handed over separately.
+    # darwinSystem and nixosSystem build their own pkgs through the nixpkgs
+    # module instead of mkPkgs, so nix/darwin/system.nix and
+    # nix/nixos/common.nix need this config handed over separately.
     nixpkgsConfig = {
       allowUnfreePredicate = pkg:
         builtins.elem (lib.getName pkg) unfreePackages;
@@ -306,6 +310,7 @@
         system = "x86_64-linux";
         specialArgs = {
           inherit (profiles.nixos-wsl) username;
+          inherit nixpkgsConfig;
         };
         modules = [
           nixos-wsl.nixosModules.default
@@ -318,6 +323,7 @@
         system = "x86_64-linux";
         specialArgs = {
           inherit (profiles.naotaro-lifebook-nix) username;
+          inherit nixpkgsConfig;
         };
         modules = [
           nixos-hardware.nixosModules.common-cpu-intel
