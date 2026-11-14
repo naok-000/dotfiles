@@ -228,6 +228,12 @@
     AttrKeyboardIntegration=internal
   '';
 
+  # Remap (remap-keys.app) reaches the Keyball through WebHID, which opens
+  # /dev/hidraw* as the logged-in user; hidraw nodes are root-only otherwise.
+  services.udev.extraRules = ''
+    KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="5957", TAG+="uaccess"
+  '';
+
   programs.firefox.enable = true;
 
   # Applying the Home Manager profile for the first time already needs git.
