@@ -4,12 +4,34 @@
   lib,
   features,
   dotfilesMutableRoot,
+  inputs,
   ...
 }: let
-  # Offered in DMS's wallpaper picker, which takes JPEG XL but not SVG: GNOME's
-  # set, each in a light and a dark version, and nixos-artwork's.
+  # Offered in DMS's wallpaper picker, which takes JPEG XL but neither SVG nor
+  # HEIC: GNOME's set, each in a light and a dark version, nixos-artwork's,
+  # KDE Plasma's, elementary OS's and Rosé Pine's.
   wallpapers = pkgs.runCommand "wallpapers" {} ''
     mkdir $out
+    shopt -s nullglob
+    # KDE ships each wallpaper at several sizes, some with a dark version
+    # beside it; one landscape size per version is enough.
+    for dir in ${pkgs.kdePackages.plasma-workspace-wallpapers}/share/wallpapers/*; do
+      for variant in images images_dark; do
+        for size in 5120x2880 3840x2160 3200x2000 2560x1600; do
+          srcs=("$dir/contents/$variant/$size".*)
+          if (( ''${#srcs[@]} )); then
+            suffix=""
+            [[ $variant == images_dark ]] && suffix=-dark
+            cp "''${srcs[0]}" "$out/kde-$(basename "$dir")$suffix.''${srcs[0]##*.}"
+            break
+          fi
+        done
+      done
+    done
+    cp ${pkgs.pantheon.elementary-wallpapers}/share/backgrounds/*.jpg $out/
+    find ${inputs.rose-pine-wallpapers} -type f \
+      \( -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' -o -name '*.webp' \) \
+      -exec cp -t $out {} +
     cp ${pkgs.gnome-backgrounds}/share/backgrounds/gnome/*.{jxl,png} $out/
     cp ${lib.concatMapStringsSep " " (name: pkgs.nixos-artwork.wallpapers.${name}.gnomeFilePath) [
       "binary-black"

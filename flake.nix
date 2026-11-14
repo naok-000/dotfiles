@@ -56,6 +56,10 @@
       url = "github:shokai/agent-skills";
       flake = false;
     };
+    rose-pine-wallpapers = {
+      url = "github:rose-pine/wallpapers";
+      flake = false;
+    };
   };
 
   outputs = inputs @ {
