@@ -18,3 +18,5 @@
 \#*\#
 .\#*
 /agent/
+# The theme DMS's matugen templates generate (DankMaterialShell/settings.json).
+/themes/dank-emacs-theme.el
