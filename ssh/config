@@ -1,0 +1,14 @@
+# Shared by every machine. ~/.ssh/config, written by hand on each one,
+# includes this file at its end (README.md, "SSH config"), so the host blocks
+# written there take precedence.
+
+Host *
+  # emacs/lisp/my-core.el leaves connection sharing to this block, so TRAMP
+  # reconnects through a master that outlives its own connection.
+  ControlMaster auto
+  ControlPath ~/.ssh/control-%C
+  ControlPersist 10m
+  # Drop a connection that died while the laptop slept within 45 seconds,
+  # instead of leaving TRAMP waiting on it.
+  ServerAliveInterval 15
+  ServerAliveCountMax 3

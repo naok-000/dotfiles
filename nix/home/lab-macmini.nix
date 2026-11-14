@@ -5,6 +5,7 @@
     ../modules/shell/fzf.nix
     ../modules/shell/herdr.nix
     ../modules/shell/direnv.nix
+    ../modules/shell/ssh.nix
     ../modules/dev/git.nix
     ../modules/dev/emacs.nix
     ../modules/dev/agent-skills.nix
