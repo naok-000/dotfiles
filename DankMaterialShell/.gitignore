@@ -1,6 +1,7 @@
-# DMS's first-run markers and the colours matugen generates, beside the
-# settings worth committing. This file also keeps the directory in a fresh
+# DMS's first-run markers, the colours matugen generates and the themes its
+# registry installs, beside the settings worth committing. This file also keeps the directory in a fresh
 # clone, where ~/.config/DankMaterialShell would otherwise point at nothing.
 .changelog-*
 .firstlaunch
 firefox.css
+themes/
