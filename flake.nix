@@ -107,6 +107,9 @@
       # only the source it is built from is MIT. naotaro-lifebook-nix only
       # (nix/modules/desktop/niri.nix).
       "vscode"
+      # Vivaldi's own EULA; its UI is closed source. naotaro-lifebook-nix only
+      # (nix/modules/desktop/niri.nix).
+      "vivaldi"
     ];
 
     # darwinSystem and nixosSystem build their own pkgs through the nixpkgs
