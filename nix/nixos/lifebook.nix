@@ -66,13 +66,19 @@
   # against 66-71C without, and all-core throughput is power-limited (~15W)
   # below the turbo range anyway.
   services.thermald.enable = true;
+  # TLP names its profiles after the suffixes: _AC is "performance", _BAT
+  # "balanced" and _SAV "power-saver", the last falling back to _BAT. It picks
+  # performance on AC and balanced on battery; pd is the
+  # power-profiles-daemon D-Bus interface that lets DMS switch among them.
   services.tlp = {
     enable = true;
+    pd.enable = true;
     settings = {
       CPU_BOOST_ON_AC = 0;
       CPU_BOOST_ON_BAT = 0;
       CPU_ENERGY_PERF_POLICY_ON_AC = "balance_power";
-      CPU_ENERGY_PERF_POLICY_ON_BAT = "power";
+      CPU_ENERGY_PERF_POLICY_ON_BAT = "balance_power";
+      CPU_ENERGY_PERF_POLICY_ON_SAV = "power";
     };
   };
 
@@ -145,7 +151,7 @@
   # (nix/modules/desktop/niri.nix).
   programs.dms-shell.enable = true;
   # The module turns this on for its power-profile switch, but TLP above
-  # already owns the CPU policy and NixOS refuses to run both.
+  # already owns the CPU policy and serves the same interface through pd.
   services.power-profiles-daemon.enable = false;
   # DMS learns about the battery only through UPower; without the daemon its
   # bar and control center show none.
