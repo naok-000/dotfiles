@@ -163,6 +163,10 @@
   # reach them. It has to be a system session variable: home.sessionVariables
   # reaches a shell, not the graphical session (nix/modules/dev/emacs.nix).
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
+  # DMS opens Terminal=true entries (htop, bottom) as `$TERMINAL -e`, falling
+  # back to xterm, which is not installed. DMS runs as a systemd user service,
+  # so niri's environment block would not reach it either.
+  environment.sessionVariables.TERMINAL = "wezterm";
 
   # programs.niri already puts nautilus in the closure as
   # xdg-desktop-portal-gnome's file chooser. This is what also puts it on PATH
