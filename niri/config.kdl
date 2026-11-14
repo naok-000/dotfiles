@@ -18,6 +18,16 @@ input {
         dwt
     }
 
+    // macOS applies natural scrolling to mice as well as the trackpad.
+    mouse {
+        natural-scroll
+    }
+
+    // libinput classes the MX Ergo as a trackball, which `mouse` does not reach.
+    trackball {
+        natural-scroll
+    }
+
     focus-follows-mouse max-scroll-amount="0%"
 }
 
