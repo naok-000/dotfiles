@@ -23,10 +23,13 @@
     systemd-boot = {
       enable = true;
       configurationLimit = 10;
-      # C: is BitLocker-encrypted and sealed to the TPM. Chainloading Windows
-      # from systemd-boot changes the measured boot path, so BitLocker would
-      # demand the recovery key on every boot.
-      rebootForBitlocker = true;
+      # Fedora keeps its kernels on its own ext4 /boot, which systemd-boot
+      # cannot read, so hand over to the Fedora grub that can.
+      extraEntries."fedora.conf" = ''
+        title Fedora
+        efi /EFI/fedora/shimx64.efi
+        sort-key fedora
+      '';
     };
     efi.canTouchEfiVariables = true;
   };
