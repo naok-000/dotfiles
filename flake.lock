@@ -395,7 +395,24 @@
         "nixpkgs-stable": "nixpkgs-stable",
         "openai-skills": "openai-skills",
         "ponytail": "ponytail",
+        "rose-pine-wallpapers": "rose-pine-wallpapers",
         "shokai-skills": "shokai-skills"
+      }
+    },
+    "rose-pine-wallpapers": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1792769973,
+        "narHash": "sha256-ugCk+NmC4r1C3iDF8tfb5CwGsSSbNBtrcmPLpE2hZOg=",
+        "owner": "rose-pine",
+        "repo": "wallpapers",
+        "rev": "ee39a37b24ab7700cc4d52f50b01a5d13df6a865",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rose-pine",
+        "repo": "wallpapers",
+        "type": "github"
       }
     },
     "shokai-skills": {
