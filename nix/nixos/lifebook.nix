@@ -15,6 +15,8 @@
 
   users.users.${username}.extraGroups = ["networkmanager"];
 
+  services.tailscale.enable = true;
+
   boot.loader = {
     # Shares the 1GB ESP Windows already created, so old generations have to
     # be pruned rather than left to fill it.
