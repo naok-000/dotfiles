@@ -1,5 +1,6 @@
 {
   config,
+  pkgs,
   inputs,
   ...
 }: {
@@ -38,12 +39,13 @@
 
       # Reading a package output at evaluation time is import-from-derivation,
       # but herdr comes from the binary cache and vendoring its SKILL.md would
-      # let it drift from the installed herdr.
+      # let it drift from the installed herdr. The same goes for herdr-core.
       herdr.path = "${config.programs.herdr.package}/share/skills/herdr";
+      herdr-core.path = "${pkgs.llm-agents.herdr-core}/share/skills/herdr-core";
     };
 
     skills = {
-      enableAll = ["local" "herdr" "ponytail" "i-have-adhd"];
+      enableAll = ["local" "herdr" "herdr-core" "ponytail" "i-have-adhd"];
       enable = [
         "gh-address-comments"
         "linear"

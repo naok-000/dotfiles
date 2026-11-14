@@ -1,4 +1,13 @@
-{...}: {
+{
+  pkgs,
+  lib,
+  features,
+  ...
+}: {
+  home.packages =
+    [pkgs.llm-agents.herdr-core]
+    ++ lib.optional features.gui pkgs.llm-agents.herdr-app;
+
   programs.herdr = {
     enable = true;
 
