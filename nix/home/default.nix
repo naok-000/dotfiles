@@ -9,6 +9,7 @@
     ../modules/shell/delta.nix
     ../modules/shell/fzf.nix
     ../modules/shell/direnv.nix
+    ../modules/shell/ssh.nix
     ../modules/shell/fastfetch.nix
     ../modules/shell/herdr.nix
     ../modules/shell/wezterm.nix

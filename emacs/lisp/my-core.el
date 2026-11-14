@@ -68,13 +68,21 @@
 ;; blocks Emacs whenever the TRAMP connection stalls.
 (setopt remote-file-name-inhibit-auto-save t)
 
-;; Record remote commands and replies to diagnose stalled connections.
 (use-package tramp
   :ensure nil
   :defer t
   :custom
-  (tramp-verbose 6)
-  (tramp-debug-to-file t))
+  ;; ~/.ssh/config shares connections (nix/modules/shell/ssh.nix); TRAMP's
+  ;; own options would override it with a master that dies with the
+  ;; connection.
+  (tramp-use-connection-share nil)
+  :config
+  ;; Start async processes (rg, git, language servers) with ssh directly,
+  ;; skipping the remote shell setup TRAMP otherwise runs for each one.
+  (connection-local-set-profile-variables
+   'my/tramp-direct-async-process '((tramp-direct-async-process . t)))
+  (connection-local-set-profiles
+   '(:application tramp :protocol "ssh") 'my/tramp-direct-async-process))
 
 (setq version-control t
       kept-new-versions 5

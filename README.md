@@ -102,3 +102,18 @@ Every profile expects these keys on each machine:
 
 Register the signing key at GitHub as a *Signing key*, or commits show as
 unverified.
+
+## SSH config
+
+`~/.ssh/config` is written by hand on each machine. Every profile links the
+settings shared across machines to `~/.ssh/dotfiles.conf`; end
+`~/.ssh/config` with these lines to read them:
+
+```
+Match all
+Include dotfiles.conf
+```
+
+`Match all` closes the preceding host block, which would otherwise make the
+`Include` apply to that host only. Being last, the host blocks above it take
+precedence. Emacs relies on its connection sharing for TRAMP.
