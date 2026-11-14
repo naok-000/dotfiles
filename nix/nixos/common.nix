@@ -1,8 +1,11 @@
 {
   pkgs,
   username,
+  nixpkgsConfig,
   ...
 }: {
+  nixpkgs.config = nixpkgsConfig;
+
   nix.settings = {
     experimental-features = [
       "nix-command"

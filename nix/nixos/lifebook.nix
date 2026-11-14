@@ -76,6 +76,12 @@
 
   hardware.enableRedistributableFirmware = true;
 
+  # A DisplayLink dock's monitors. Despite the name this needs no X server: it
+  # is what loads the evdi module and starts the dlm service that feeds it.
+  # The driver zip sits behind an EULA, so a fresh store needs it added by hand
+  # first (README.md).
+  services.xserver.videoDrivers = ["displaylink" "modesetting"];
+
   hardware.bluetooth.enable = true;
 
   security.rtkit.enable = true;
