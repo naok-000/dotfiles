@@ -7,7 +7,9 @@
       cleanup = "uninstall";
     };
     taps = [];
-    brews = [];
+    brews = [
+      "freerdp"
+    ];
     casks = [
       "azookey"
       "xquartz"
