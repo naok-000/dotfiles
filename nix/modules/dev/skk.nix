@@ -193,6 +193,16 @@ in {
       })
     utf8Dictionaries);
 
+  # fcitx5-skk otherwise searches SKK-JISYO.L alone. Its own user dictionary
+  # stays first, as in its default list, for the reason the editors keep
+  # theirs apart.
+  xdg.dataFile."fcitx5/skk/dictionary_list" = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && features.gui) {
+    text =
+      "type=file,file=$FCITX_CONFIG_DIR/skk/user.dict,mode=readwrite\n"
+      + lib.concatMapStrings (dictionary: "type=file,file=${dictionary.source},mode=readonly,encoding=UTF-8\n")
+      utf8Dictionaries;
+  };
+
   home.activation =
     {
       skkUserDictionary =
