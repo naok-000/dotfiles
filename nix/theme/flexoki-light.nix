@@ -1,6 +1,7 @@
-# https://stephango.com/flexoki, light mode's roles and its 600 accents, for
-# the places that take colours one by one; everything else names its own
-# built-in or official Flexoki Light.
+# https://stephango.com/flexoki, light mode's roles, its 600 accents and, for
+# the bright half of a terminal palette, its 400 ones, for the places that
+# take colours one by one; everything else names its own built-in or official
+# Flexoki Light.
 {
   bg = "#fffcf0";
   bg2 = "#f2f0e5";
@@ -18,4 +19,14 @@
   blue = "#205ea6";
   purple = "#5e409d";
   magenta = "#a02f6f";
+  bright = {
+    red = "#d14d41";
+    orange = "#da702c";
+    yellow = "#d0a215";
+    green = "#879a39";
+    cyan = "#3aa99f";
+    blue = "#4385be";
+    purple = "#8b7ec8";
+    magenta = "#ce5d97";
+  };
 }
