@@ -121,6 +121,19 @@ function M.apply(config)
 			mods = "SHIFT",
 			action = act.SendString("\n"),
 		},
+		-- WezTerm binds these to PRIMARY by default, so pasting after a
+		-- Ctrl+Insert copy in another app brings back whatever was last
+		-- selected instead of what was copied.
+		{
+			key = "Insert",
+			mods = "CTRL",
+			action = act.CopyTo("Clipboard"),
+		},
+		{
+			key = "Insert",
+			mods = "SHIFT",
+			action = act.PasteFrom("Clipboard"),
+		},
 		{
 			key = "v",
 			mods = "LEADER",
