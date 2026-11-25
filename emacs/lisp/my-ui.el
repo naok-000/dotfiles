@@ -17,6 +17,14 @@
 (pixel-scroll-precision-mode 1)
 (xterm-mouse-mode 1)
 
+;; Claude Code leaves the kitty keyboard protocol on when it opens
+;; emacsclient as its external editor, so keys arrive as CSI u sequences
+;; such as "ESC [120;5u" for C-x, which plain Emacs inserts as text.
+(use-package kkp
+  :ensure t
+  :config
+  (global-kkp-mode 1))
+
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 (setopt display-line-numbers-width 3)
 (setq-default truncate-lines t)
