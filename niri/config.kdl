@@ -102,12 +102,12 @@ binds {
     Mod+P hotkey-overlay-title="Control center: Wi-Fi, audio, Bluetooth" { spawn "dms" "ipc" "call" "control-center" "toggle"; }
     // Cmd+, as on the Macs.
     Mod+Comma hotkey-overlay-title="Settings" { spawn "dms" "ipc" "call" "settings" "focusOrToggle"; }
-    Mod+Shift+C hotkey-overlay-title="Clipboard history" { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
+    Mod+V hotkey-overlay-title="Clipboard history" { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
     Mod+Grave hotkey-overlay-title="Terminal: WezTerm" { spawn "wezterm"; }
     Super+Alt+L hotkey-overlay-title="Lock the screen" { spawn "dms" "ipc" "call" "lock" "lock"; }
     // The bar takes rows off every window on a panel that has few to spare,
     // so it is worth hiding.
-    Mod+B hotkey-overlay-title="Bar: show or hide" { spawn "dms" "ipc" "call" "bar" "toggle" "index" "0"; }
+    Mod+Y hotkey-overlay-title="Bar: show or hide" { spawn "dms" "ipc" "call" "bar" "toggle" "index" "0"; }
 
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ --limit 1.0"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
@@ -186,7 +186,7 @@ binds {
 
     Mod+R { switch-preset-column-width; }
     Mod+Shift+R { switch-preset-window-height; }
-    Mod+Shift+F { maximize-column; }
+    Mod+M { maximize-column; }
     Mod+Return { fullscreen-window; }
     Mod+C { center-column; }
 
@@ -195,7 +195,7 @@ binds {
     Mod+Shift+Minus { set-window-height "-10%"; }
     Mod+Shift+Equal { set-window-height "+10%"; }
 
-    Mod+V { toggle-window-floating; }
+    Mod+F { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
     Print { screenshot; }
