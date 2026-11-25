@@ -230,9 +230,17 @@
 
   # Remap (remap-keys.app) reaches the Keyball through WebHID, which opens
   # /dev/hidraw* as the logged-in user; hidraw nodes are root-only otherwise.
-  services.udev.extraRules = ''
-    KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="5957", TAG+="uaccess"
-  '';
+  # Its firmware is written through Web Serial (promicro-web-updater) to the
+  # Pro Micro's Caterina bootloader, whose /dev/ttyACM* is root:dialout;
+  # ModemManager must not probe it while the bootloader waits.
+  # The uaccess tag only takes effect before 73-seat-late.rules turns it into
+  # ACLs, so these rules can't live in extraRules (99-local.rules).
+  services.udev.packages = [
+    (pkgs.writeTextDir "lib/udev/rules.d/70-keyball.rules" ''
+      KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="5957", TAG+="uaccess"
+      SUBSYSTEM=="tty", ATTRS{idVendor}=="1b4f", ATTRS{idProduct}=="9205", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
+    '')
+  ];
 
   programs.firefox.enable = true;
 
