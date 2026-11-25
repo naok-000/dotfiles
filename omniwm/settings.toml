@@ -876,7 +876,7 @@ binding = "Unassigned"
 id = "cycleWindowSecondarySpanBackward"
 
 [[hotkeys]]
-binding = "Left Option+Shift+F"
+binding = "Left Option+M"
 id = "toggleContainerFullPrimarySpan"
 
 [[hotkeys]]
@@ -1004,7 +1004,7 @@ binding = "Unassigned"
 id = "removeWindowMark"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Left Option+Y"
 id = "toggleWorkspaceBarVisibility"
 
 [[hotkeys]]
