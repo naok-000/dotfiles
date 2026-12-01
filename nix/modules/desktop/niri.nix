@@ -95,18 +95,20 @@ in
       # niri starts this on demand for X11 clients once it is on PATH.
       xwayland-satellite
       zathura
+      # Firefox-based, so on Wayland with an input method by itself.
+      inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
       zotero
     ];
 
     # Without these, xdg-open picks whichever .desktop file sorts first, and
-    # with Firefox installed system-wide next to Chrome that is a coin toss.
+    # with Firefox, Chrome and Zen installed side by side that is a coin toss.
     # The browser and claude-cli lines were the hand-written ~/.config/
     # mimeapps.list this replaces; the file becomes read-only, so the file
     # manager's "always open with" stops taking and a default changes here.
     xdg.mimeApps = {
       enable = true;
       defaultApplications = let
-        browser = ["google-chrome.desktop"];
+        browser = ["zen-beta.desktop"];
         image = ["imv.desktop"];
         video = ["mpv.desktop"];
       in {

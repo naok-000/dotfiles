@@ -132,6 +132,27 @@
         "type": "github"
       }
     },
+    "home-manager_2": {
+      "inputs": {
+        "nixpkgs": [
+          "zen-browser",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794715309,
+        "narHash": "sha256-awkBBs5ctFKgEYjpNGpi3t/VqF589n5EWfdinRb2gNI=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "a1293da7dd8e497e08d26173f97e2976b36a31ea",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
     "i-have-adhd": {
       "flake": false,
       "locked": {
@@ -396,7 +417,8 @@
         "openai-skills": "openai-skills",
         "ponytail": "ponytail",
         "rose-pine-wallpapers": "rose-pine-wallpapers",
-        "shokai-skills": "shokai-skills"
+        "shokai-skills": "shokai-skills",
+        "zen-browser": "zen-browser"
       }
     },
     "rose-pine-wallpapers": {
@@ -464,6 +486,27 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "zen-browser": {
+      "inputs": {
+        "home-manager": "home-manager_2",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796089689,
+        "narHash": "sha256-CjgOAcoQjyoMzN5zrD1r0mNGvRW2gOu3qFLSCQLdmYw=",
+        "owner": "0xc000022070",
+        "repo": "zen-browser-flake",
+        "rev": "cbd51410b65db69661211cdd336d7021818b7279",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0xc000022070",
+        "repo": "zen-browser-flake",
         "type": "github"
       }
     }
