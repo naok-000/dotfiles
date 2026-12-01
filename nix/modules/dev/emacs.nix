@@ -63,10 +63,11 @@ in {
     RestartSec = 300;
   };
 
-  launchd.agents.emacs = {
-    # `enable` rather than lib.mkIf: Home Manager drops disabled agents before
-    # generating any plist, so Linux builds nothing and trips no assertion.
-    enable = pkgs.stdenv.hostPlatform.isDarwin;
+  # lib.mkIf rather than `enable`: services.emacs above defines this agent
+  # with `enable = true` on naotaro-lifebook-nix too, inert there because
+  # launchd.enable is false off Darwin.
+  launchd.agents.emacs = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    enable = true;
     config = {
       # The app-bundle binary, not ${pkgs.emacs}/bin/emacs: macOS derives
       # bundle identity from the enclosing .app, and without org.gnu.Emacs the
