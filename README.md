@@ -60,6 +60,22 @@ $ nix run home-manager -- switch --flake .#naotaro-lifebook-nix   # first time
 $ home-manager switch --flake .#naotaro-lifebook-nix              # afterwards
 ```
 
+The Echo Dot Max keeps a pairing with this machine only if it ran the key
+exchange a phone would (`nix/nixos/lifebook.nix`). Pairing it needs the steps
+below; after that, DMS's Bluetooth panel connects it. Forget this machine in
+the Alexa app, say "Alexa, pair", and then:
+
+```console
+$ sudo hciconfig hci0 lm accept,master
+$ bluetoothctl --timeout 420 advertise on &
+$ bluetoothctl --timeout 420 scan on &
+$ bluetoothctl remove 30:4D:1F:18:8D:95
+$ bluetoothctl trust 30:4D:1F:18:8D:95   # once the scan has found it
+$ bluetoothctl pair 30:4D:1F:18:8D:95
+$ bluetoothctl connect 30:4D:1F:18:8D:95
+$ sudo hciconfig hci0 lm accept          # after the pairing mode ends, ~5 min
+```
+
 ### Ubuntu (`ubuntu`)
 
 ```console

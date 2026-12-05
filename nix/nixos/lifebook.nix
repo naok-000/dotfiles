@@ -95,7 +95,15 @@
   # first (README.md).
   services.xserver.videoDrivers = ["displaylink" "modesetting"];
 
-  hardware.bluetooth.enable = true;
+  hardware.bluetooth = {
+    enable = true;
+    # An Amazon Echo hangs up within seconds of pairing and forgets this
+    # machine unless it also gets an identity key over BR/EDR and can then
+    # reach this machine over LE, as it does with phones. BlueZ hands out the
+    # key only with privacy on, and the kernel starts that exchange only as
+    # central, so pairing an Echo also takes the steps in README.md.
+    settings.General.Privacy = "device";
+  };
 
   security.rtkit.enable = true;
   services.pipewire = {
@@ -133,6 +141,15 @@
           actions.update-props."device.profile" = "HiFi (HDMI1, HDMI2, HDMI3, Mic1, Speaker)";
         }
       ];
+    };
+
+    # With the sink roles on, BlueZ sets the Audio and Rendering bits in this
+    # machine's class of device, and a speaker that can also play to others
+    # (an Echo) takes it for a speaker: it offers only its source endpoints,
+    # so it never shows up as an output here. This machine never needs to be
+    # a Bluetooth speaker or headset, so keep the source-side roles only.
+    wireplumber.extraConfig."51-bluetooth-source-only" = {
+      "monitor.bluez.properties"."bluez5.roles" = ["a2dp_source" "bap_source" "hfp_ag"];
     };
   };
 
