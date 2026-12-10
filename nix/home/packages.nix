@@ -27,6 +27,7 @@
     tldr
     trash-cli
     tree
+    unzip
     wget
   ];
 
