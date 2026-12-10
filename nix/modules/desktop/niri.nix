@@ -90,6 +90,7 @@ in
         '';
       })
       slurp
+      tracecompass
       vscode
       wl-clipboard
       # niri starts this on demand for X11 clients once it is on PATH.
