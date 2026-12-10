@@ -86,6 +86,15 @@
   # panels here are RGB-stripe LCDs, at roughly 90 and 170 DPI, where the
   # three subpixels are worth having.
   fonts.fontconfig.subpixel.rgba = "rgb";
+  # DejaVu, the NixOS default, has no Japanese, and without a Japanese font
+  # named here fontconfig takes whichever installed font covers it, coding
+  # fonts such as Firple included. The CJK fonts come from
+  # fonts.enableDefaultPackages.
+  fonts.fontconfig.defaultFonts = {
+    sansSerif = ["Noto Sans" "Noto Sans CJK JP"];
+    serif = ["Noto Serif" "Noto Serif CJK JP"];
+    monospace = ["Noto Sans Mono" "Noto Sans Mono CJK JP"];
+  };
 
   hardware.enableRedistributableFirmware = true;
 
