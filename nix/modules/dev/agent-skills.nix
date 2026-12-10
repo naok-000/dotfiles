@@ -17,9 +17,12 @@
         subdir = "skills/.curated";
       };
 
+      # Scanning the whole directory would also catalog its `teach`, whose id
+      # collides with pstack's.
       mattpocock = {
         input = "mattpocock-skills";
         subdir = "skills/productivity";
+        filter.nameRegex = "writing-for-agents";
       };
 
       ponytail = {
@@ -37,6 +40,13 @@
         subdir = "plugins/kuden/skills";
       };
 
+      # The Claude Code port of cursor/plugins' pstack. Upstream's skills name
+      # Cursor tools and leave agents to translate them at runtime.
+      pstack = {
+        input = "pstack";
+        subdir = "plugins/pstack/skills";
+      };
+
       # Reading a package output at evaluation time is import-from-derivation,
       # but herdr comes from the binary cache and vendoring its SKILL.md would
       # let it drift from the installed herdr. The same goes for herdr-core.
@@ -45,11 +55,10 @@
     };
 
     skills = {
-      enableAll = ["local" "herdr" "herdr-core" "ponytail" "i-have-adhd"];
+      enableAll = ["local" "herdr" "herdr-core" "ponytail" "i-have-adhd" "mattpocock" "pstack"];
       enable = [
         "gh-address-comments"
         "linear"
-        "writing-for-agents"
         "writing"
         "code-comment"
         "common-rules-for-agent-instructions"

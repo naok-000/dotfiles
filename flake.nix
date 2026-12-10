@@ -61,6 +61,10 @@
       url = "github:shokai/agent-skills";
       flake = false;
     };
+    pstack = {
+      url = "github:michael-denyer/pstack-claude";
+      flake = false;
+    };
     rose-pine-wallpapers = {
       url = "github:rose-pine/wallpapers";
       flake = false;

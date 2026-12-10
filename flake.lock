@@ -401,6 +401,22 @@
         "type": "github"
       }
     },
+    "pstack": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796481309,
+        "narHash": "sha256-tjfLXPJ/AAL5yXXR7HYt3QVK8ncvyzqE3mELJwIsB7M=",
+        "owner": "michael-denyer",
+        "repo": "pstack-claude",
+        "rev": "0c84e39cb78655b98a1d10d6940ab3aa55978ebf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "michael-denyer",
+        "repo": "pstack-claude",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "agent-skills": "agent-skills",
@@ -416,6 +432,7 @@
         "nixpkgs-stable": "nixpkgs-stable",
         "openai-skills": "openai-skills",
         "ponytail": "ponytail",
+        "pstack": "pstack",
         "rose-pine-wallpapers": "rose-pine-wallpapers",
         "shokai-skills": "shokai-skills",
         "zen-browser": "zen-browser"
