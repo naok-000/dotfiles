@@ -1,7 +1,7 @@
 {
-  "currentThemeName": "custom",
+  "currentThemeName": "purple",
   "currentThemeCategory": "registry",
-  "customThemeFile": "",
+  "customThemeFile": "/home/naotaro-kobayashi/.config/DankMaterialShell/themes/flexoki/theme.json",
   "registryThemeVariants": {},
   "matugenScheme": "scheme-tonal-spot",
   "runUserMatugenTemplates": true,
@@ -92,7 +92,7 @@
       "id": "brightnessSlider",
       "enabled": true,
       "width": 50,
-      "deviceName": "backlight:intel_backlight"
+      "deviceName": "ddc:i2c-1"
     },
     {
       "id": "wifi",
@@ -203,7 +203,7 @@
   "iconTheme": "System Default",
   "cursorSettings": {
     "theme": "System Default",
-    "size": 21,
+    "size": 20,
     "niri": {
       "hideWhenTyping": false,
       "hideAfterInactiveMs": 0
@@ -546,7 +546,11 @@
   "desktopWidgetGridSettings": {},
   "desktopWidgetInstances": [],
   "desktopWidgetGroups": [],
-  "builtInPluginSettings": {},
+  "builtInPluginSettings": {
+    "dms_settings_search": {
+      "trigger": "?"
+    }
+  },
   "clipboardEnterToPaste": true,
   "launcherPluginVisibility": {},
   "launcherPluginOrder": [],
