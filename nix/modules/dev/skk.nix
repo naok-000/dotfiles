@@ -188,10 +188,10 @@ in {
     }
     // lib.listToAttrs
     (map (dictionary:
-      lib.nameValuePair "${skkDataDir}/${dictionary.file}" {
-        inherit (dictionary) source;
-      })
-    utf8Dictionaries);
+        lib.nameValuePair "${skkDataDir}/${dictionary.file}" {
+          inherit (dictionary) source;
+        })
+      utf8Dictionaries);
 
   # fcitx5-skk otherwise searches SKK-JISYO.L alone. Its own user dictionary
   # stays first, as in its default list, for the reason the editors keep
