@@ -133,6 +133,7 @@
   darwinOnlyPackages = with pkgs; [
     colima
     docker-credential-helpers
+    xcodegen
   ];
 
   linuxOnlyPackages = with pkgs; [
