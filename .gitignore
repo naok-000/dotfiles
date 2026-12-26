@@ -6,3 +6,8 @@ result
 niri/dms/
 # And the copy it keeps of config.kdl each time it adds an include there.
 niri/config.kdl.backup*
+# OmniWM reinstalls these at launch through the ~/.config/omniwm symlink; only
+# shell.luau there is ours.
+omniwm/shell/.luaurc
+omniwm/shell/omniwm.d.luau
+omniwm/shell/default/

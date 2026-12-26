@@ -70,7 +70,7 @@ in {
     # The app-bundle binary, not the ${pkgs.emacs}/bin/emacs that
     # services.emacs runs: macOS derives bundle identity from the enclosing
     # .app, and without org.gnu.Emacs the `emacsclient -c` frames miss the app
-    # rule in omniwm/settings.toml.
+    # rule in omniwm/settings.luau.
     #
     # The store path restarts the daemon on every Emacs bump. Unsaved buffers
     # are at risk (auto-save files survive), but a stale daemon never keeps

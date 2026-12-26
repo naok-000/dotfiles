@@ -14,7 +14,7 @@
   focusEmacs = ''if ${emacsclient} -e '(seq-some (function display-graphic-p) (frame-list))' 2>/dev/null | /usr/bin/grep -q t; then /usr/bin/osascript -e 'tell application id "org.gnu.Emacs" to activate'; else ${emacsclient} -c -n; fi'';
 in {
   # A one-shot launcher mode behind Left Option+Space rather than direct
-  # chords: Left Option is OmniWM's layer (omniwm/settings.toml), and on the
+  # chords: Left Option is OmniWM's layer (omniwm/settings.luau), and on the
   # keyball39's home-row mods (Left Option = hold S) a launch stays two
   # sequential keystrokes.
   #
