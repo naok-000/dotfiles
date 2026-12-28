@@ -106,6 +106,7 @@
   (org-src-preserve-indentation t)
   (org-edit-src-content-indentation 0)
   (org-preview-latex-default-process 'dvisvgm)
+  (org-latex-packages-alist '(("" "tikz" t)))
   (org-cite-global-bibliography (list my/org-bibliography-file))
   (org-cite-insert-processor 'citar)
   (org-cite-follow-processor 'citar)
@@ -130,6 +131,12 @@
          (process (plist-put process :latex-compiler
                              '("dvilualatex -interaction nonstopmode -output-directory %o %f"))))
     (setf (alist-get 'dvisvgm org-preview-latex-process-alist) process))
+  ;; pgf's default DVI driver emits PostScript, which dvisvgm drops without
+  ;; Ghostscript.  Preview-only: PDF export does not use this header.  Built
+  ;; from the standard value so that reloading does not stack the line.
+  (setq org-format-latex-header
+        (concat "\\def\\pgfsysdriver{pgfsys-dvisvgm.def}\n"
+                (eval (car (get 'org-format-latex-header 'standard-value)) t)))
   (setq org-format-latex-options
         (plist-put org-format-latex-options :scale 1.5))
   (setq org-capture-templates
