@@ -30,6 +30,11 @@
   #
   # The converter reads the coding cookie on line 1 instead of carrying a
   # hand-written list, and rewrites it so the file stays self-describing.
+  #
+  # It also re-sorts the entries. Upstream sorts them by EUC-JP bytes, which
+  # differ from UTF-8 order around ー and some symbols, and libskk
+  # (fcitx5-skk) binary-searches the file in its own byte order: as shipped,
+  # it misses about 2,500 SKK-JISYO.L headwords, れいがい among them.
   toUtf8 = pkgs.writeText "skk-jisyo-to-utf8.py" ''
     import re
     import sys
@@ -44,6 +49,18 @@
         # Matched, not rebuilt: the cookie is allowed more than one space and
         # rebuilding it with exactly one would leave the old name in place.
         text = re.sub("coding: *" + re.escape(encoding), "coding: utf-8", text, count=1)
+
+    # Code point order is UTF-8 byte order. Okuri-ari entries run descending,
+    # as upstream and the binary searches expect.
+    ari_marker, nasi_marker = ";; okuri-ari entries.\n", ";; okuri-nasi entries.\n"
+    head, entries = text.split(ari_marker, 1)
+    ari, nasi = entries.split(nasi_marker, 1)
+
+    def sort(section, reverse):
+        lines = sorted(section.splitlines(), key=lambda line: line.split(" ", 1)[0], reverse=reverse)
+        return "".join(line + "\n" for line in lines)
+
+    text = head + ari_marker + sort(ari, True) + nasi_marker + sort(nasi, False)
 
     open(dst, "w", encoding="utf-8").write(text)
   '';

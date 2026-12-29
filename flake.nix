@@ -220,6 +220,7 @@
         features =
           linuxFeatures
           // {
+            latex = true;
             gui = true;
             niri = true;
           };

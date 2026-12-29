@@ -46,6 +46,16 @@
     ''}"
   ];
 
+  boot.kernelParams = ["mem_sleep_default=deep"];
+
+  # The power button is a control-method one (PNP0C0C) reached through the EC,
+  # and the press that wakes the machine from S3 still arrives as KEY_POWER
+  # once resume is done. Acting on it put the machine straight back to sleep,
+  # and that second suspend, a second after the first resume, never came back.
+  # niri hands the key to logind (niri/config.kdl), which ignores it; a long
+  # press still forces the power off in hardware.
+  services.logind.settings.Login.HandlePowerKey = "ignore";
+
   # The lid's GPE 0x24 is also its wake GPE (_PRW in the DSDT), and Linux
   # leaves wake GPEs off at runtime: the firmware's _E24, which notifies LID,
   # never ran, so neither logind nor niri saw the lid close and the panel
@@ -103,6 +113,16 @@
   # The driver zip sits behind an EULA, so a fresh store needs it added by hand
   # first (README.md).
   services.xserver.videoDrivers = ["displaylink" "modesetting"];
+  # The driver's suspend and shutdown hooks talk to DisplayLinkManager through
+  # two FIFOs in /tmp, and opening a FIFO waits for the other end before any
+  # read timeout starts. /tmp outlives a reboot here, so in a boot without the
+  # dock the previous boot's FIFOs had no manager behind them: suspend never
+  # got past the hooks and shutdown waited out its 90 seconds. "!" removes them
+  # at boot only, never under a manager a dock has already started.
+  systemd.tmpfiles.settings.displaylink = {
+    "/tmp/PmMessagesPort_in"."r!" = {};
+    "/tmp/PmMessagesPort_out"."r!" = {};
+  };
 
   hardware.bluetooth = {
     enable = true;
@@ -254,17 +274,24 @@
     AttrKeyboardIntegration=internal
   '';
 
-  # Remap (remap-keys.app) reaches the Keyball through WebHID, which opens
-  # /dev/hidraw* as the logged-in user; hidraw nodes are root-only otherwise.
-  # Its firmware is written through Web Serial (promicro-web-updater) to the
-  # Pro Micro's Caterina bootloader, whose /dev/ttyACM* is root:dialout;
-  # ModemManager must not probe it while the bootloader waits.
   # The uaccess tag only takes effect before 73-seat-late.rules turns it into
   # ACLs, so these rules can't live in extraRules (99-local.rules).
   services.udev.packages = [
+    # Remap (remap-keys.app) reaches the Keyball through WebHID, which opens
+    # /dev/hidraw* as the logged-in user; hidraw nodes are root-only otherwise.
+    # Its firmware is written through Web Serial (promicro-web-updater) to the
+    # Pro Micro's Caterina bootloader, whose /dev/ttyACM* is root:dialout;
+    # ModemManager must not probe it while the bootloader waits.
     (pkgs.writeTextDir "lib/udev/rules.d/70-keyball.rules" ''
       KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="5957", TAG+="uaccess"
       SUBSYSTEM=="tty", ATTRS{idVendor}=="1b4f", ATTRS{idProduct}=="9205", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
+    '')
+    # ZMK Studio reaches the torabo-tsuki through Web Serial, on the
+    # /dev/ttyACM* its ZMK firmware exposes over USB, root:dialout as well;
+    # ModemManager must not probe it either. 1d50:615e is the USB ID every
+    # ZMK keyboard shares.
+    (pkgs.writeTextDir "lib/udev/rules.d/70-torabo-tsuki.rules" ''
+      SUBSYSTEM=="tty", ATTRS{idVendor}=="1d50", ATTRS{idProduct}=="615e", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
     '')
   ];
 

@@ -29,6 +29,10 @@ input {
     }
 
     focus-follows-mouse max-scroll-amount="0%"
+
+    // niri would suspend on the power key, including the press that wakes the
+    // machine from S3; logind handles it instead (nix/nixos/lifebook.nix).
+    disable-power-key-handling
 }
 
 layout {
